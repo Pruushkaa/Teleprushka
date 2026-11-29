@@ -1,6 +1,26 @@
 {
   "photos": [
     {
+      "id": "IMG-1795972466720",
+      "title": "Машуня",
+      "category": "ИРЛ / АРХИВ",
+      "date": "2026.11",
+      "src": "public/photos/photo_2026-11-28_20-13-41_1795972466718.jpg",
+      "url": "public/photos/photo_2026-11-28_20-13-41_1795972466718.jpg",
+      "fallback": "https://placehold.co/600x600/FF5722/000000?text=PHOTO+ARCHIVE",
+      "desc": "любимая девушка"
+    },
+    {
+      "id": "IMG-1795972441385",
+      "title": "Моя полочка",
+      "category": "ИРЛ / АРХИВ",
+      "date": "2026.11",
+      "src": "public/photos/photo_2026-10-31_19-11-47_1795972441381.jpg",
+      "url": "public/photos/photo_2026-10-31_19-11-47_1795972441381.jpg",
+      "fallback": "https://placehold.co/600x600/FF5722/000000?text=PHOTO+ARCHIVE",
+      "desc": "Крутая полка реально"
+    },
+    {
       "id": "IMG-1793494410477",
       "title": "Артик от Любы",
       "category": "ИРЛ / АРХИВ",
