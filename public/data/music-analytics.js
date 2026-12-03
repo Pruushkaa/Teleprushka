@@ -274,6 +274,88 @@
         };
     }
 
+    const FATAL_LASTFM_ERROR_CODES = new Set([10, 26, 33]); // 10: Invalid key, 26: Suspended key, 33: Pro Required
+    const blockedApiKeys = new Map();
+    const inFlightRequests = new Map();
+
+    function getLastFmApiBase() {
+        const base = (typeof window !== 'undefined' && window.APP_CONFIG && window.APP_CONFIG.LASTFM_API_BASE)
+            ? String(window.APP_CONFIG.LASTFM_API_BASE).trim()
+            : 'https://ws.audioscrobbler.com/2.0/';
+        return base || 'https://ws.audioscrobbler.com/2.0/';
+    }
+
+    function resetApiKeyBlock(apiKey) {
+        if (apiKey) {
+            blockedApiKeys.delete(String(apiKey).trim());
+        } else {
+            blockedApiKeys.clear();
+        }
+    }
+
+    function isApiKeyBlocked(apiKey) {
+        return Boolean(apiKey && blockedApiKeys.has(String(apiKey).trim()));
+    }
+
+    /**
+     * Shared Last.fm JSON fetcher with in-flight deduplication, error-body parsing,
+     * and session circuit-breaker for fatal key errors (401/403, error 10/26/33).
+     */
+    async function fetchLastFmJson(params) {
+        const cleanKey = String(params.api_key || '').trim();
+        if (cleanKey && blockedApiKeys.has(cleanKey)) {
+            throw blockedApiKeys.get(cleanKey);
+        }
+
+        const base = getLastFmApiBase();
+        const search = new URLSearchParams();
+        for (const [k, v] of Object.entries(params)) {
+            if (v !== undefined && v !== null && v !== '') {
+                search.set(k, String(v));
+            }
+        }
+        const sep = base.includes('?') ? '&' : '?';
+        const url = `${base}${sep}${search.toString()}`;
+
+        if (inFlightRequests.has(url)) {
+            return inFlightRequests.get(url);
+        }
+
+        const promise = (async () => {
+            const res = await fetch(url, {
+                headers: { 'Accept': 'application/json' },
+                referrerPolicy: 'no-referrer'
+            });
+
+            let data = null;
+            try {
+                data = await res.json();
+            } catch (e) {
+                data = null;
+            }
+
+            if (!res.ok || data?.error) {
+                const errCode = data?.error ? Number(data.error) : null;
+                const msg = data?.message || `Last.fm API HTTP ${res.status}`;
+                const err = new Error(msg);
+                err.status = res.status;
+                err.code = errCode;
+                err.isFatalKeyError = res.status === 401 || res.status === 403 || (errCode !== null && FATAL_LASTFM_ERROR_CODES.has(errCode));
+                if (err.isFatalKeyError && cleanKey) {
+                    blockedApiKeys.set(cleanKey, err);
+                }
+                throw err;
+            }
+
+            return data;
+        })().finally(() => {
+            inFlightRequests.delete(url);
+        });
+
+        inFlightRequests.set(url, promise);
+        return promise;
+    }
+
     /**
      * Fetch newly listened tracks from Last.fm API since a specific timestamp
      * Paginates through all pages (from page 1 to totalPages) using limit=200
@@ -284,8 +366,8 @@
         }
 
         const fromSec = Math.floor(maxTimestampMs / 1000) + 1;
-        const cleanUser = encodeURIComponent(String(user).trim());
-        const cleanKey = encodeURIComponent(String(apiKey).trim());
+        const cleanUser = String(user).trim();
+        const cleanKey = String(apiKey).trim();
 
         const allNewTracks = [];
         let page = 1;
@@ -297,15 +379,15 @@
                 await new Promise(r => setTimeout(r, 60));
             }
 
-            const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${cleanUser}&api_key=${cleanKey}&format=json&limit=${limit}&from=${fromSec}&page=${page}`;
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-            if (!res.ok) {
-                throw new Error(`Last.fm API HTTP ${res.status}`);
-            }
-            const data = await res.json();
-            if (data?.error) {
-                throw new Error(data.message || 'Ошибка Last.fm API');
-            }
+            const data = await fetchLastFmJson({
+                method: 'user.getrecenttracks',
+                user: cleanUser,
+                api_key: cleanKey,
+                format: 'json',
+                limit: limit,
+                from: fromSec,
+                page: page
+            });
 
             const attr = data?.recenttracks?.['@attr'] || {};
             totalPages = parseInt(attr.totalPages, 10) || 1;
@@ -339,17 +421,22 @@
             return [];
         }
 
-        const cleanUser = encodeURIComponent(String(user).trim());
-        const cleanKey = encodeURIComponent(String(apiKey).trim());
-        const fromParam = fromSec ? `&from=${Math.floor(fromSec)}` : '';
-        const toParam = toSec ? `&to=${Math.floor(toSec)}` : '';
+        const cleanUser = String(user).trim();
+        const cleanKey = String(apiKey).trim();
+        const fromVal = fromSec ? Math.floor(fromSec) : undefined;
+        const toVal = toSec ? Math.floor(toSec) : undefined;
 
         // 1. Fetch Page 1 to inspect totalPages and first batch of tracks
-        const urlPage1 = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${cleanUser}&api_key=${cleanKey}&format=json&limit=200${fromParam}${toParam}&page=1`;
-        const res = await fetch(urlPage1, { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) throw new Error(`Last.fm API HTTP ${res.status}`);
-        const data = await res.json();
-        if (data?.error) throw new Error(data.message || 'Ошибка Last.fm API');
+        const data = await fetchLastFmJson({
+            method: 'user.getrecenttracks',
+            user: cleanUser,
+            api_key: cleanKey,
+            format: 'json',
+            limit: 200,
+            from: fromVal,
+            to: toVal,
+            page: 1
+        });
 
         const attr = data?.recenttracks?.['@attr'] || {};
         const totalPages = parseInt(attr.totalPages, 10) || 1;
@@ -372,10 +459,21 @@
                 }
                 const batch = pageNumbers.slice(i, i + 3);
                 const batchResults = await Promise.all(batch.map(async (p) => {
-                    const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${cleanUser}&api_key=${cleanKey}&format=json&limit=200${fromParam}${toParam}&page=${p}`;
-                    const pRes = await fetch(url, { headers: { 'Accept': 'application/json' } });
-                    if (!pRes.ok) return null;
-                    return pRes.json();
+                    try {
+                        return await fetchLastFmJson({
+                            method: 'user.getrecenttracks',
+                            user: cleanUser,
+                            api_key: cleanKey,
+                            format: 'json',
+                            limit: 200,
+                            from: fromVal,
+                            to: toVal,
+                            page: p
+                        });
+                    } catch (e) {
+                        if (e?.isFatalKeyError) throw e;
+                        return null;
+                    }
                 }));
 
                 for (const bData of batchResults) {
@@ -432,14 +530,13 @@
      */
     async function pollLiveTrack(user, apiKey) {
         if (!user || !apiKey || apiKey.length < 16) return null;
-        const cleanUser = encodeURIComponent(String(user).trim());
-        const cleanKey = encodeURIComponent(String(apiKey).trim());
-        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${cleanUser}&api_key=${cleanKey}&format=json&limit=2`;
-
-        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) throw new Error(`Last.fm API HTTP ${res.status}`);
-        const data = await res.json();
-        if (data?.error) throw new Error(data.message || 'Ошибка Last.fm');
+        const data = await fetchLastFmJson({
+            method: 'user.getrecenttracks',
+            user: String(user).trim(),
+            api_key: String(apiKey).trim(),
+            format: 'json',
+            limit: 2
+        });
 
         const rawTracks = data?.recenttracks?.track || [];
         const trackList = Array.isArray(rawTracks) ? rawTracks : (rawTracks ? [rawTracks] : []);
@@ -463,14 +560,12 @@
      */
     async function fetchUserInfo(user, apiKey) {
         if (!user || !apiKey || apiKey.length < 16) return null;
-        const cleanUser = encodeURIComponent(String(user).trim());
-        const cleanKey = encodeURIComponent(String(apiKey).trim());
-        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getinfo&user=${cleanUser}&api_key=${cleanKey}&format=json`;
-
-        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-        if (!res.ok) throw new Error(`Last.fm API HTTP ${res.status}`);
-        const data = await res.json();
-        if (data?.error) throw new Error(data.message || 'Ошибка Last.fm');
+        const data = await fetchLastFmJson({
+            method: 'user.getinfo',
+            user: String(user).trim(),
+            api_key: String(apiKey).trim(),
+            format: 'json'
+        });
 
         const u = data?.user;
         if (!u) return null;
@@ -1492,6 +1587,8 @@
         fetchWeeklyReportTracks: fetchWeeklyReportTracks,
         pollLiveTrack: pollLiveTrack,
         fetchUserInfo: fetchUserInfo,
+        resetApiKeyBlock: resetApiKeyBlock,
+        isApiKeyBlocked: isApiKeyBlocked,
         formatScrobbleDate: formatScrobbleDate,
         formatRelativeDate: formatRelativeDate,
         // Last.fm report suite:

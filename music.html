@@ -3587,6 +3587,8 @@
             // Audio Player
             const [activeTrack, setActiveTrack] = useState(null);
             const [isPlaying, setIsPlaying] = useState(false);
+            const isPlayingRef = useRef(false);
+            useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
             const [progress, setProgress] = useState(0);
             const [duration, setDuration] = useState(30);
             const [volume, setVolume] = useState(0.7);
@@ -3755,6 +3757,7 @@
             useEffect(() => {
                 if (!lastFmApiKey || lastFmApiKey.length < 16 || !window.MusicAnalytics) return;
                 let isMounted = true;
+                let timer = null;
 
                 const pollLive = async () => {
                     try {
@@ -3764,7 +3767,7 @@
                         if (res.isNowPlaying && res.nowPlayingTrack) {
                             setLiveTrack(res.nowPlayingTrack);
                             setLiveStatus('LIVE');
-                            if (!isPlaying) {
+                            if (!isPlayingRef.current) {
                                 setActiveTrack(res.nowPlayingTrack);
                             }
                         } else {
@@ -3797,18 +3800,28 @@
                             }
                         } catch (uErr) {}
                     } catch (e) {
-                        // Silent fail for polling errors
+                        // Stop polling if the API key is rejected (401/403, Pro Required error 33, etc.)
+                        if (e?.isFatalKeyError || e?.status === 403 || e?.status === 401) {
+                            if (timer) {
+                                clearInterval(timer);
+                                timer = null;
+                            }
+                            if (isMounted) {
+                                setLiveStatus('OFFLINE');
+                                setLiveTrack(null);
+                            }
+                        }
                     }
                 };
 
                 pollLive();
                 const intervalMs = CONFIG.LASTFM_POLL_INTERVAL_MS || 30000;
-                const timer = setInterval(pollLive, intervalMs);
+                timer = setInterval(pollLive, intervalMs);
                 return () => {
                     isMounted = false;
-                    clearInterval(timer);
+                    if (timer) clearInterval(timer);
                 };
-            }, [lastFmApiKey, lastFmUser, isPlaying]);
+            }, [lastFmApiKey, lastFmUser]);
 
             // 4. Audio Playback Engine (iTunes Search + Web Audio Synth Fallback)
             const stopAudio = useCallback(() => {
@@ -4318,6 +4331,9 @@
                         isOpen={settingsOpen}
                         onClose={() => setSettingsOpen(false)}
                         onSave={(key, user) => {
+                            if (window.MusicAnalytics && window.MusicAnalytics.resetApiKeyBlock) {
+                                window.MusicAnalytics.resetApiKeyBlock(key);
+                            }
                             setLastFmApiKey(key);
                             setLastFmUser(user);
                             localStorage.setItem('pruushkaa_lastfm_key', key);

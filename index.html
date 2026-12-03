@@ -165,16 +165,21 @@
                     return;
                 }
 
+                let pollTimer = null;
+
                 const fetchLiveScrobble = async () => {
                     try {
-                        const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(cleanUser)}&api_key=${encodeURIComponent(cleanKey)}&format=json&limit=4`;
-                        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-                        if (!res.ok) {
-                            throw new Error(`Last.fm HTTP ${res.status}`);
-                        }
-                        const data = await res.json();
-                        if (data?.error) {
-                            throw new Error(data.message || 'Ошибка Last.fm API');
+                        const apiBase = (CONFIG && CONFIG.LASTFM_API_BASE) ? CONFIG.LASTFM_API_BASE : 'https://ws.audioscrobbler.com/2.0/';
+                        const sep = apiBase.includes('?') ? '&' : '?';
+                        const url = `${apiBase}${sep}method=user.getrecenttracks&user=${encodeURIComponent(cleanUser)}&api_key=${encodeURIComponent(cleanKey)}&format=json&limit=4`;
+                        const res = await fetch(url, { headers: { 'Accept': 'application/json' }, referrerPolicy: 'no-referrer' });
+                        let data = null;
+                        try { data = await res.json(); } catch (e) { data = null; }
+                        if (!res.ok || data?.error) {
+                            const err = new Error(data?.message || `Last.fm HTTP ${res.status}`);
+                            err.status = res.status;
+                            err.code = data?.error ? Number(data.error) : null;
+                            throw err;
                         }
 
                         const rawList = data?.recenttracks?.track;
@@ -223,6 +228,12 @@
                             }
                         }
                     } catch (err) {
+                        if (err?.status === 401 || err?.status === 403 || err?.code === 10 || err?.code === 26 || err?.code === 33) {
+                            if (pollTimer) {
+                                clearInterval(pollTimer);
+                                pollTimer = null;
+                            }
+                        }
                         if (isMounted) {
                             setApiStatus('ERROR');
                             setErrorMsg(err.message || 'Ошибка сети');
@@ -231,10 +242,10 @@
                 };
 
                 fetchLiveScrobble();
-                const pollTimer = setInterval(fetchLiveScrobble, CONFIG.LASTFM_POLL_INTERVAL_MS || 15000);
+                pollTimer = setInterval(fetchLiveScrobble, CONFIG.LASTFM_POLL_INTERVAL_MS || 15000);
                 return () => {
                     isMounted = false;
-                    clearInterval(pollTimer);
+                    if (pollTimer) clearInterval(pollTimer);
                 };
             }, [cleanKey, cleanUser]);
 

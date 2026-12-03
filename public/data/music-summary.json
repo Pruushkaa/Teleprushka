@@ -1,120 +1,120 @@
 {
   "username": "Pruushkaa",
-  "generatedAt": "2026-10-31T23:10:44.222Z",
-  "totalScrobbles": 40211,
+  "generatedAt": "2026-12-03T16:25:29.762Z",
+  "totalScrobbles": 43172,
   "earliestDate": 1763144386000,
-  "latestDate": 1793442346000,
+  "latestDate": 1796303090000,
   "allTime": {
-    "count": 40211,
-    "uniqueTracks": 6490,
-    "uniqueArtists": 2438,
-    "uniqueAlbums": 4103,
-    "totalHours": 2272,
+    "count": 43172,
+    "uniqueTracks": 6809,
+    "uniqueArtists": 2545,
+    "uniqueAlbums": 4348,
+    "totalHours": 2446,
     "topArtists": [
       {
         "name": "Mirèle",
-        "count": 2549,
-        "pct": 6.4
+        "count": 2786,
+        "pct": 6.5
       },
       {
         "name": "CUPSIZE",
-        "count": 1588,
-        "pct": 4
+        "count": 1650,
+        "pct": 3.8
       },
       {
         "name": "ooes",
-        "count": 1256,
-        "pct": 3.1
+        "count": 1363,
+        "pct": 3.2
       },
       {
         "name": "AZALI",
-        "count": 1089,
-        "pct": 2.7
+        "count": 1108,
+        "pct": 2.6
       },
       {
         "name": "конец солнечных дней",
-        "count": 898,
+        "count": 945,
         "pct": 2.2
       },
       {
         "name": "zhanulka",
-        "count": 645,
-        "pct": 1.6
-      },
-      {
-        "name": "VIOLENT VIRA",
-        "count": 616,
-        "pct": 1.5
+        "count": 740,
+        "pct": 1.7
       },
       {
         "name": "Валентин Стрыкало",
-        "count": 613,
+        "count": 639,
         "pct": 1.5
       },
       {
-        "name": "Pantera Blue",
-        "count": 594,
+        "name": "VIOLENT VIRA",
+        "count": 630,
         "pct": 1.5
       },
       {
         "name": "Kensuke Ushio",
-        "count": 557,
+        "count": 626,
+        "pct": 1.5
+      },
+      {
+        "name": "Pantera Blue",
+        "count": 603,
         "pct": 1.4
       },
       {
         "name": "Garoad",
-        "count": 509,
+        "count": 544,
         "pct": 1.3
       },
       {
-        "name": "lovekurousa",
-        "count": 462,
-        "pct": 1.2
+        "name": "Kevin Penkin",
+        "count": 479,
+        "pct": 1.1
       },
       {
-        "name": "Kevin Penkin",
-        "count": 459,
+        "name": "lovekurousa",
+        "count": 467,
         "pct": 1.1
       },
       {
         "name": "Valentin Strykalo",
-        "count": 407,
+        "count": 413,
         "pct": 1
       },
       {
-        "name": "Ado",
-        "count": 341,
-        "pct": 0.9
-      },
-      {
         "name": "Radiohead",
-        "count": 315,
-        "pct": 0.8
-      },
-      {
-        "name": "イツエ",
-        "count": 310,
+        "count": 363,
         "pct": 0.8
       },
       {
         "name": "Far",
-        "count": 300,
-        "pct": 0.7
+        "count": 359,
+        "pct": 0.8
+      },
+      {
+        "name": "Ado",
+        "count": 348,
+        "pct": 0.8
       },
       {
         "name": "hitomi",
-        "count": 288,
+        "count": 332,
+        "pct": 0.8
+      },
+      {
+        "name": "イツエ",
+        "count": 317,
         "pct": 0.7
       },
       {
         "name": "Miraidempa",
-        "count": 275,
+        "count": 282,
         "pct": 0.7
       },
       {
         "name": "岡部啓一",
-        "count": 263,
-        "pct": 0.7
+        "count": 268,
+        "pct": 0.6
       },
       {
         "name": "SVRGE",
@@ -122,19 +122,29 @@
         "pct": 0.6
       },
       {
-        "name": "SadSvit",
-        "count": 239,
+        "name": "Pyrokinesis",
+        "count": 258,
         "pct": 0.6
       },
       {
-        "name": "Pyrokinesis",
-        "count": 235,
+        "name": "SadSvit",
+        "count": 257,
         "pct": 0.6
+      },
+      {
+        "name": "катя милтей",
+        "count": 237,
+        "pct": 0.5
       },
       {
         "name": "Lida",
         "count": 234,
-        "pct": 0.6
+        "pct": 0.5
+      },
+      {
+        "name": "Shiro Sagisu",
+        "count": 221,
+        "pct": 0.5
       },
       {
         "name": "KSB muzic",
@@ -143,122 +153,112 @@
       },
       {
         "name": "MIMIDEATH",
-        "count": 208,
-        "pct": 0.5
-      },
-      {
-        "name": "Shiro Sagisu",
-        "count": 203,
+        "count": 212,
         "pct": 0.5
       },
       {
         "name": "Rubens",
-        "count": 201,
+        "count": 207,
         "pct": 0.5
       },
       {
         "name": "кис-кис",
-        "count": 192,
-        "pct": 0.5
-      },
-      {
-        "name": "Cephalo",
-        "count": 184,
-        "pct": 0.5
-      },
-      {
-        "name": "Комсомольск",
-        "count": 183,
-        "pct": 0.5
+        "count": 194,
+        "pct": 0.4
       },
       {
         "name": "Hakdo",
-        "count": 183,
-        "pct": 0.5
-      },
-      {
-        "name": "madk1d",
-        "count": 182,
-        "pct": 0.5
+        "count": 190,
+        "pct": 0.4
       },
       {
         "name": "Eve",
-        "count": 182,
-        "pct": 0.5
+        "count": 189,
+        "pct": 0.4
+      },
+      {
+        "name": "Комсомольск",
+        "count": 189,
+        "pct": 0.4
+      },
+      {
+        "name": "madk1d",
+        "count": 187,
+        "pct": 0.4
+      },
+      {
+        "name": "Cephalo",
+        "count": 187,
+        "pct": 0.4
       },
       {
         "name": "plenka",
-        "count": 172,
-        "pct": 0.4
-      },
-      {
-        "name": "KinokoTeikoku",
-        "count": 166,
-        "pct": 0.4
-      },
-      {
-        "name": "Стинт",
-        "count": 166,
+        "count": 178,
         "pct": 0.4
       },
       {
         "name": "breskina",
-        "count": 153,
+        "count": 178,
+        "pct": 0.4
+      },
+      {
+        "name": "Стинт",
+        "count": 173,
+        "pct": 0.4
+      },
+      {
+        "name": "KinokoTeikoku",
+        "count": 172,
+        "pct": 0.4
+      },
+      {
+        "name": "Swetsi",
+        "count": 165,
         "pct": 0.4
       },
       {
         "name": "IFA Wartburg",
-        "count": 152,
+        "count": 154,
         "pct": 0.4
+      },
+      {
+        "name": "ooes, Pantera Blue",
+        "count": 150,
+        "pct": 0.3
+      },
+      {
+        "name": "Земфира",
+        "count": 143,
+        "pct": 0.3
       },
       {
         "name": "Marzuku",
         "count": 143,
-        "pct": 0.4
-      },
-      {
-        "name": "Eternal Rin",
-        "count": 141,
-        "pct": 0.4
-      },
-      {
-        "name": "Земфира",
-        "count": 140,
         "pct": 0.3
       },
       {
-        "name": "ooes, Pantera Blue",
-        "count": 140,
+        "name": "Eternal Rin",
+        "count": 143,
+        "pct": 0.3
+      },
+      {
+        "name": "ANAZED",
+        "count": 139,
+        "pct": 0.3
+      },
+      {
+        "name": "Izar",
+        "count": 137,
+        "pct": 0.3
+      },
+      {
+        "name": "DECO*27",
+        "count": 136,
         "pct": 0.3
       },
       {
         "name": "MiMi",
         "count": 134,
-        "pct": 0.3
-      },
-      {
-        "name": "DECO*27",
-        "count": 133,
-        "pct": 0.3
-      },
-      {
-        "name": "ANAZED",
-        "count": 130,
-        "pct": 0.3
-      },
-      {
-        "name": "Overrated",
-        "count": 125,
-        "pct": 0.3
-      },
-      {
-        "name": "☆Taku Takahashi",
-        "count": 125,
-        "pct": 0.3
-      },
-      {
-        "name": "☆Taku Takahashi, Ashley, E.V.P, New PANTY & STOCKING with GARTERBELT, TeddyLoid",
-        "count": 124,
         "pct": 0.3
       }
     ],
@@ -266,73 +266,73 @@
       {
         "artist": "Kensuke Ushio",
         "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 482,
+        "count": 543,
         "albumId": ""
       },
       {
         "artist": "Mirèle",
         "album": "Косички",
-        "count": 454,
+        "count": 458,
         "albumId": ""
       },
       {
         "artist": "Mirèle",
         "album": "Мрак привет",
-        "count": 434,
+        "count": 456,
         "albumId": "b29f6ecf-7c0f-4095-b842-0209438f49ef"
       },
       {
         "artist": "CUPSIZE",
         "album": "Заставь меня плакать",
-        "count": 414,
+        "count": 447,
         "albumId": "f8ce638e-911e-4f99-9222-cc1a28762567"
       },
       {
         "artist": "VIOLENT VIRA",
         "album": "Lover of a Ghost",
-        "count": 359,
+        "count": 363,
         "albumId": "594563b5-0fc0-4a2f-92b6-9508e274c14d"
       },
       {
         "artist": "CUPSIZE",
         "album": "неуравновешеннолетниепесни Pt.1",
-        "count": 341,
+        "count": 352,
         "albumId": "244bd004-8df6-4f4d-aa8a-148e83212e72"
+      },
+      {
+        "artist": "ooes",
+        "album": "когда наступит конец света",
+        "count": 349,
+        "albumId": "a783cd52-04ec-41d2-a874-d8c53898ed3e"
       },
       {
         "artist": "Валентин Стрыкало",
         "album": "Смирись и расслабься",
-        "count": 305,
+        "count": 310,
         "albumId": ""
       },
       {
         "artist": "Garoad",
         "album": "VA-11 Hall-A (Original Soundtrack: Second Round)",
-        "count": 302,
+        "count": 304,
         "albumId": ""
-      },
-      {
-        "artist": "ooes",
-        "album": "когда наступит конец света",
-        "count": 275,
-        "albumId": "a783cd52-04ec-41d2-a874-d8c53898ed3e"
       },
       {
         "artist": "zhanulka",
         "album": "новый альбом про любовь",
-        "count": 270,
+        "count": 293,
         "albumId": "e3c46ac8-4f79-4031-b2e1-25e7688db228"
       },
       {
         "artist": "hitomi",
         "album": "CODE GEASS Lelouch of the Rebellion Original Motion Picture Soundtrack 1",
-        "count": 256,
+        "count": 261,
         "albumId": ""
       },
       {
         "artist": "CUPSIZE",
         "album": "Как испортить вечеринку?",
-        "count": 248,
+        "count": 252,
         "albumId": ""
       },
       {
@@ -344,25 +344,25 @@
       {
         "artist": "Валентин Стрыкало",
         "album": "Часть чего-то большего",
-        "count": 208,
+        "count": 223,
         "albumId": ""
-      },
-      {
-        "artist": "MIMIDEATH",
-        "album": "Effective. Power",
-        "count": 208,
-        "albumId": "5cfa8773-e8b4-4a5d-b858-4d8230aa27ed"
       },
       {
         "artist": "ooes",
         "album": "мои (твои) тёмные желания",
-        "count": 204,
+        "count": 217,
         "albumId": "cb14b92b-2390-4390-8a55-5cafabd5b8dd"
+      },
+      {
+        "artist": "MIMIDEATH",
+        "album": "Effective. Power",
+        "count": 212,
+        "albumId": "5cfa8773-e8b4-4a5d-b858-4d8230aa27ed"
       },
       {
         "artist": "AZALI",
         "album": "Empty Set",
-        "count": 197,
+        "count": 199,
         "albumId": "8d364458-b83e-40fb-a906-6bdecd48e33c"
       },
       {
@@ -374,20 +374,38 @@
       {
         "artist": "Mirèle",
         "album": "Без альбома",
-        "count": 191,
+        "count": 192,
         "albumId": ""
       },
       {
         "artist": "Garoad",
         "album": "Va-11 Hall-a Ex: Bonus Tracks Collection",
-        "count": 188,
+        "count": 189,
         "albumId": ""
       },
       {
         "artist": "イツエ",
         "album": "優しい四季たち",
-        "count": 180,
+        "count": 184,
         "albumId": "1d5b114e-302f-4c06-9924-d0b321a49524"
+      },
+      {
+        "artist": "Mirèle",
+        "album": "Кокон",
+        "count": 172,
+        "albumId": "3c280906-c48f-4788-a1a9-3419b5385f7f"
+      },
+      {
+        "artist": "Mirèle",
+        "album": "Renaissance",
+        "count": 172,
+        "albumId": ""
+      },
+      {
+        "artist": "Kevin Penkin",
+        "album": "TV SERIES ”MADE IN ABYSS: THE GOLDEN CITY OF THE SCORCHING SUN”",
+        "count": 171,
+        "albumId": "ebb4db8f-8352-434b-8e20-89d8453929fc"
       },
       {
         "artist": "Mirèle",
@@ -396,39 +414,27 @@
         "albumId": ""
       },
       {
-        "artist": "Kevin Penkin",
-        "album": "TV SERIES ”MADE IN ABYSS: THE GOLDEN CITY OF THE SCORCHING SUN”",
-        "count": 163,
-        "albumId": "ebb4db8f-8352-434b-8e20-89d8453929fc"
-      },
-      {
         "artist": "конец солнечных дней",
         "album": "как дела у твоего друга в сером городе?",
-        "count": 162,
+        "count": 168,
         "albumId": ""
-      },
-      {
-        "artist": "Valentin Strykalo",
-        "album": "Часть чего-то большего",
-        "count": 160,
-        "albumId": "ef13d25f-22dd-41e3-b711-fe45b33328b6"
-      },
-      {
-        "artist": "Mirèle",
-        "album": "Кокон",
-        "count": 160,
-        "albumId": "3c280906-c48f-4788-a1a9-3419b5385f7f"
       },
       {
         "artist": "конец солнечных дней",
         "album": "несколько вопросов самому себе",
-        "count": 159,
+        "count": 166,
         "albumId": "9f3cfcac-f41e-4b04-8a76-4cc95a220774"
       },
       {
-        "artist": "Mirèle",
-        "album": "Renaissance",
-        "count": 158,
+        "artist": "Valentin Strykalo",
+        "album": "Часть чего-то большего",
+        "count": 163,
+        "albumId": "ef13d25f-22dd-41e3-b711-fe45b33328b6"
+      },
+      {
+        "artist": "конец солнечных дней",
+        "album": "короткая тропинка к сумасшедшему дому",
+        "count": 161,
         "albumId": ""
       },
       {
@@ -438,34 +444,40 @@
         "albumId": "87c756c4-cd13-46cf-bb7f-476d63d40258"
       },
       {
+        "artist": "岡部啓一",
+        "album": "NieR:Automata Original Soundtrack",
+        "count": 155,
+        "albumId": ""
+      },
+      {
         "artist": "Mirèle",
         "album": "Мне противно это лето",
-        "count": 153,
+        "count": 155,
         "albumId": "328cbeda-04ed-4aae-9f29-d3bc46298bed"
       },
       {
-        "artist": "岡部啓一",
-        "album": "NieR:Automata Original Soundtrack",
+        "artist": "CUPSIZE",
+        "album": "в моих легких выросли цветы",
         "count": 152,
         "albumId": ""
       },
       {
-        "artist": "конец солнечных дней",
-        "album": "короткая тропинка к сумасшедшему дому",
-        "count": 149,
+        "artist": "ooes, Pantera Blue",
+        "album": "la nostalgia lleva mi nombre",
+        "count": 150,
         "albumId": ""
       },
       {
         "artist": "IFA Wartburg",
         "album": "Im Dienste des Sozialismus",
-        "count": 148,
+        "count": 150,
         "albumId": "be1d8ed2-838d-44b5-85e5-e95ab73601e7"
       },
       {
-        "artist": "CUPSIZE",
-        "album": "в моих легких выросли цветы",
-        "count": 144,
-        "albumId": ""
+        "artist": "madk1d",
+        "album": "Он Сказал Поехали!",
+        "count": 148,
+        "albumId": "b681f787-ec83-4f60-92a2-6afd013c414f"
       },
       {
         "artist": "KSB muzic",
@@ -474,33 +486,39 @@
         "albumId": "3c32100b-e05f-443e-90ca-a638f1b68125"
       },
       {
-        "artist": "madk1d",
-        "album": "Он Сказал Поехали!",
-        "count": 143,
-        "albumId": "b681f787-ec83-4f60-92a2-6afd013c414f"
-      },
-      {
         "artist": "Mirèle",
         "album": "Пишу и стираю",
-        "count": 141,
+        "count": 142,
         "albumId": "849974b5-f036-4ba5-a2d3-77538dfe2d69"
-      },
-      {
-        "artist": "ooes, Pantera Blue",
-        "album": "la nostalgia lleva mi nombre",
-        "count": 140,
-        "albumId": ""
       },
       {
         "artist": "Kevin Penkin",
         "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK",
-        "count": 134,
+        "count": 142,
         "albumId": "3865e5c8-cf08-4b17-8568-c74221851d90"
+      },
+      {
+        "artist": "Mirèle",
+        "album": "(твои) части (моего) тела",
+        "count": 134,
+        "albumId": ""
+      },
+      {
+        "artist": "Overrated",
+        "album": "Lost Love",
+        "count": 133,
+        "albumId": ""
       },
       {
         "artist": "Pantera Blue",
         "album": "CORASAO",
-        "count": 129,
+        "count": 131,
+        "albumId": ""
+      },
+      {
+        "artist": "ooes",
+        "album": "Пепел",
+        "count": 127,
         "albumId": ""
       },
       {
@@ -510,9 +528,15 @@
         "albumId": ""
       },
       {
-        "artist": "Overrated",
-        "album": "Lost Love",
-        "count": 125,
+        "artist": "CUPSIZE",
+        "album": "кажется, в аду прикольно, но меня выгнали б утром",
+        "count": 126,
+        "albumId": ""
+      },
+      {
+        "artist": "☆Taku Takahashi, Ashley, E.V.P, New PANTY & STOCKING with GARTERBELT, TeddyLoid",
+        "album": "New PANTY & STOCKING with GARTERBELT The Soundtrack",
+        "count": 126,
         "albumId": ""
       },
       {
@@ -528,40 +552,16 @@
         "albumId": ""
       },
       {
-        "artist": "☆Taku Takahashi, Ashley, E.V.P, New PANTY & STOCKING with GARTERBELT, TeddyLoid",
-        "album": "New PANTY & STOCKING with GARTERBELT The Soundtrack",
+        "artist": "zhanulka, КАКАЯ РАЗНИЦА",
+        "album": "1749",
         "count": 124,
-        "albumId": ""
-      },
-      {
-        "artist": "ooes",
-        "album": "Пепел",
-        "count": 122,
-        "albumId": ""
-      },
-      {
-        "artist": "CUPSIZE",
-        "album": "кажется, в аду прикольно, но меня выгнали б утром",
-        "count": 121,
         "albumId": ""
       },
       {
         "artist": "Mirèle",
         "album": "Люболь",
-        "count": 121,
+        "count": 124,
         "albumId": "9d35a335-5f83-41b4-988b-99884952600e"
-      },
-      {
-        "artist": "ミドリ",
-        "album": "あらためまして、はじめまして、ミドリです。",
-        "count": 120,
-        "albumId": "5ff8b2c5-2c41-4ea9-b368-2886cf9f49eb"
-      },
-      {
-        "artist": "lovekurousa",
-        "album": "HELLO??! NOTICE ME!!! LOVEME!!!",
-        "count": 118,
-        "albumId": ""
       }
     ],
     "topTracks": [
@@ -569,21 +569,21 @@
         "artist": "hitomi",
         "track": "Stories",
         "album": "CODE GEASS Lelouch of the Rebellion Original Motion Picture Soundtrack 1",
-        "count": 288,
+        "count": 302,
         "streak": 127
       },
       {
         "artist": "Mirèle",
         "track": "Метеорит",
         "album": "Косички",
-        "count": 278,
+        "count": 281,
         "streak": 233
       },
       {
         "artist": "MIMIDEATH",
         "track": "if god didnt want us to snort worms he wouldn't have made them cylindrical!",
         "album": "Effective. Power",
-        "count": 208,
+        "count": 212,
         "streak": 70
       },
       {
@@ -594,10 +594,17 @@
         "streak": 130
       },
       {
+        "artist": "Kensuke Ushio",
+        "track": "in the pool",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 181,
+        "streak": 34
+      },
+      {
         "artist": "Garoad",
         "track": "Your Love Is a Drug (Insaneintherain Arrange) [Bonus Track]",
         "album": "Va-11 Hall-a Ex: Bonus Tracks Collection",
-        "count": 176,
+        "count": 177,
         "streak": 33
       },
       {
@@ -608,81 +615,95 @@
         "streak": 77
       },
       {
-        "artist": "Kensuke Ushio",
-        "track": "in the pool",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 168,
-        "streak": 34
-      },
-      {
         "artist": "Mirèle",
         "track": "Мне противно это лето",
         "album": "Мне противно это лето",
-        "count": 153,
+        "count": 155,
         "streak": 82
       },
       {
         "artist": "イツエ",
         "track": "回廊",
         "album": "優しい四季たち",
-        "count": 150,
+        "count": 152,
         "streak": 16
-      },
-      {
-        "artist": "Pantera Blue",
-        "track": "CORASAO",
-        "album": "CORASAO",
-        "count": 129,
-        "streak": 99
       },
       {
         "artist": "Overrated",
         "track": "Lost Love",
         "album": "Lost Love",
-        "count": 125,
+        "count": 133,
         "streak": 22
+      },
+      {
+        "artist": "Pantera Blue",
+        "track": "CORASAO",
+        "album": "CORASAO",
+        "count": 131,
+        "streak": 99
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "in the sea",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 129,
+        "streak": 26
       },
       {
         "artist": "ooes",
         "track": "пепел",
         "album": "Пепел",
-        "count": 123,
+        "count": 128,
         "streak": 31
       },
       {
         "artist": "☆Taku Takahashi, Ashley, E.V.P, New PANTY & STOCKING with GARTERBELT, TeddyLoid",
         "track": "Theme of New PANTY & STOCKING (Long Version)",
         "album": "New PANTY & STOCKING with GARTERBELT The Soundtrack",
-        "count": 122,
+        "count": 124,
         "streak": 20
-      },
-      {
-        "artist": "lovekurousa",
-        "track": "HELLO??! NOTICE ME!!! LOVEME!!!",
-        "album": "HELLO??! NOTICE ME!!! LOVEME!!!",
-        "count": 118,
-        "streak": 23
       },
       {
         "artist": "ooes",
         "track": "fade",
         "album": "fade",
-        "count": 114,
+        "count": 122,
         "streak": 47
+      },
+      {
+        "artist": "lovekurousa",
+        "track": "HELLO??! NOTICE ME!!! LOVEME!!!",
+        "album": "HELLO??! NOTICE ME!!! LOVEME!!!",
+        "count": 120,
+        "streak": 23
       },
       {
         "artist": "CUPSIZE",
         "track": "оригами",
         "album": "неуравновешеннолетниепесни Pt.1",
-        "count": 113,
+        "count": 115,
         "streak": 2
       },
       {
         "artist": "CUPSIZE",
         "track": "прыгай, дура!",
         "album": "прыгайдуравишлист!",
-        "count": 112,
+        "count": 113,
         "streak": 18
+      },
+      {
+        "artist": "Mirèle",
+        "track": "Послушная",
+        "album": "Послушная",
+        "count": 109,
+        "streak": 5
+      },
+      {
+        "artist": "岡部啓一",
+        "track": "Voice of no Return - Normal",
+        "album": "NieR:Automata Original Soundtrack",
+        "count": 108,
+        "streak": 39
       },
       {
         "artist": "☆Taku Takahashi",
@@ -692,88 +713,88 @@
         "streak": 6
       },
       {
-        "artist": "Mirèle",
-        "track": "Послушная",
-        "album": "Послушная",
-        "count": 106,
-        "streak": 5
-      },
-      {
-        "artist": "岡部啓一",
-        "track": "Voice of no Return - Normal",
-        "album": "NieR:Automata Original Soundtrack",
-        "count": 105,
-        "streak": 39
-      },
-      {
-        "artist": "Kensuke Ushio",
-        "track": "in the sea",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "artist": "Swetsi",
+        "track": "сладких снов",
+        "album": "сладких снов",
         "count": 104,
-        "streak": 26
-      },
-      {
-        "artist": "AZALI",
-        "track": "five sevenths",
-        "album": "Empty Set",
-        "count": 101,
-        "streak": 29
+        "streak": 13
       },
       {
         "artist": "Инструкция по Выживанию",
         "track": "Афганский синдром",
         "album": "Конфронтация в Москве",
-        "count": 98,
+        "count": 103,
+        "streak": 22
+      },
+      {
+        "artist": "AZALI",
+        "track": "five sevenths",
+        "album": "Empty Set",
+        "count": 102,
+        "streak": 29
+      },
+      {
+        "artist": "plenka",
+        "track": "When You Find Me - Bonus Track",
+        "album": "Angle",
+        "count": 97,
         "streak": 22
       },
       {
         "artist": "madk1d",
         "track": "Самый лучший трудовик",
         "album": "Он Сказал Поехали!",
-        "count": 95,
-        "streak": 13
-      },
-      {
-        "artist": "plenka",
-        "track": "When You Find Me - Bonus Track",
-        "album": "Angle",
-        "count": 93,
-        "streak": 22
-      },
-      {
-        "artist": "Swetsi",
-        "track": "сладких снов",
-        "album": "сладких снов",
-        "count": 93,
+        "count": 97,
         "streak": 13
       },
       {
         "artist": "Mirèle",
         "track": "Если бы Любовь",
         "album": "Без альбома",
-        "count": 92,
+        "count": 94,
         "streak": 10
       },
       {
         "artist": "Lllyric?",
         "track": "Looking For The Answer",
         "album": "Looking For The Answer",
-        "count": 88,
+        "count": 91,
         "streak": 56
       },
       {
         "artist": "Johann Debussy",
         "track": "Clair de Lune",
         "album": "Clair de Lune",
-        "count": 87,
+        "count": 89,
         "streak": 38
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "Reze",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 86,
+        "streak": 17
+      },
+      {
+        "artist": "Yutaka Yamada",
+        "track": "Nine",
+        "album": "東京喰種 (Jack) [Original Soundtrack]",
+        "count": 85,
+        "streak": 35
       },
       {
         "artist": "Eternal Rin",
         "track": "always hurting",
         "album": "always hurting",
-        "count": 84,
+        "count": 85,
         "streak": 49
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "дьявол!",
+        "album": "неуравновешеннолетниепесни Pt.1",
+        "count": 84,
+        "streak": 3
       },
       {
         "artist": "1NONLY",
@@ -783,6 +804,20 @@
         "streak": 23
       },
       {
+        "artist": "lovekurousa",
+        "track": "please revere me, my purpose eludes me",
+        "album": "please revere me, my purpose eludes me",
+        "count": 82,
+        "streak": 8
+      },
+      {
+        "artist": "Pantera Blue",
+        "track": "Lágrima",
+        "album": "Lágrima",
+        "count": 82,
+        "streak": 9
+      },
+      {
         "artist": "Pantera Blue",
         "track": "Vendetta Letal",
         "album": "Vendetta Letal",
@@ -790,11 +825,11 @@
         "streak": 13
       },
       {
-        "artist": "lovekurousa",
-        "track": "please revere me, my purpose eludes me",
-        "album": "please revere me, my purpose eludes me",
-        "count": 81,
-        "streak": 8
+        "artist": "SneakyFreak",
+        "track": "Drowning Love - Breakcore",
+        "album": "Drowning Love (Breakcore)",
+        "count": 82,
+        "streak": 15
       },
       {
         "artist": "Garoad",
@@ -802,27 +837,6 @@
         "album": "VA-11 Hall-A (Original Soundtrack: Second Round)",
         "count": 81,
         "streak": 43
-      },
-      {
-        "artist": "Pantera Blue",
-        "track": "Lágrima",
-        "album": "Lágrima",
-        "count": 81,
-        "streak": 9
-      },
-      {
-        "artist": "SneakyFreak",
-        "track": "Drowning Love - Breakcore",
-        "album": "Drowning Love (Breakcore)",
-        "count": 81,
-        "streak": 15
-      },
-      {
-        "artist": "CUPSIZE",
-        "track": "дьявол!",
-        "album": "неуравновешеннолетниепесни Pt.1",
-        "count": 80,
-        "streak": 3
       },
       {
         "artist": "Antent",
@@ -839,13 +853,6 @@
         "streak": 42
       },
       {
-        "artist": "Yutaka Yamada",
-        "track": "Nine",
-        "album": "東京喰種 (Jack) [Original Soundtrack]",
-        "count": 79,
-        "streak": 35
-      },
-      {
         "artist": "Nautilus Pompilius",
         "track": "Последнее письмо (Гудбай Америка)",
         "album": "Золотой век",
@@ -853,39 +860,53 @@
         "streak": 67
       },
       {
-        "artist": "Kensuke Ushio",
-        "track": "Reze",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 76,
-        "streak": 17
+        "artist": "конец солнечных дней",
+        "track": "счастье, что хочу найти",
+        "album": "счастье, что хочу найти",
+        "count": 78,
+        "streak": 6
       },
       {
         "artist": "Комсомольск",
         "track": "Чёрные очки",
         "album": "90210",
-        "count": 74,
+        "count": 75,
         "streak": 21
-      },
-      {
-        "artist": "конец солнечных дней",
-        "track": "счастье, что хочу найти",
-        "album": "счастье, что хочу найти",
-        "count": 71,
-        "streak": 6
-      },
-      {
-        "artist": "ooes",
-        "track": "алое небо",
-        "album": "секрет",
-        "count": 70,
-        "streak": 3
       },
       {
         "artist": "Mirèle",
         "track": "Не со мной",
         "album": "Кокон",
-        "count": 70,
+        "count": 73,
         "streak": 30
+      },
+      {
+        "artist": "ooes",
+        "track": "алое небо",
+        "album": "секрет",
+        "count": 72,
+        "streak": 3
+      },
+      {
+        "artist": "SadSvit",
+        "track": "Небо",
+        "album": "Небо",
+        "count": 71,
+        "streak": 6
+      },
+      {
+        "artist": "Izar",
+        "track": "Born of a Star",
+        "album": "End of my life",
+        "count": 69,
+        "streak": 12
+      },
+      {
+        "artist": "Mirèle",
+        "track": "Ночные Терзания",
+        "album": "Мрак привет",
+        "count": 68,
+        "streak": 3
       },
       {
         "artist": "SVRGE",
@@ -893,27 +914,6 @@
         "album": "TURN IT UP",
         "count": 67,
         "streak": 15
-      },
-      {
-        "artist": "AZALI",
-        "track": "new teto swing",
-        "album": "new teto swing",
-        "count": 67,
-        "streak": 54
-      },
-      {
-        "artist": "Izar",
-        "track": "Born of a Star",
-        "album": "End of my life",
-        "count": 66,
-        "streak": 12
-      },
-      {
-        "artist": "SadSvit",
-        "track": "Небо",
-        "album": "Небо",
-        "count": 64,
-        "streak": 6
       }
     ],
     "topStreaks": [
@@ -922,7 +922,7 @@
         "track": "Метеорит",
         "album": "Косички",
         "streak": 233,
-        "totalPlays": 278
+        "totalPlays": 281
       },
       {
         "artist": "AZALI",
@@ -936,21 +936,21 @@
         "track": "Stories",
         "album": "CODE GEASS Lelouch of the Rebellion Original Motion Picture Soundtrack 1",
         "streak": 127,
-        "totalPlays": 288
+        "totalPlays": 302
       },
       {
         "artist": "Pantera Blue",
         "track": "CORASAO",
         "album": "CORASAO",
         "streak": 99,
-        "totalPlays": 129
+        "totalPlays": 131
       },
       {
         "artist": "Mirèle",
         "track": "Мне противно это лето",
         "album": "Мне противно это лето",
         "streak": 82,
-        "totalPlays": 153
+        "totalPlays": 155
       },
       {
         "artist": "Garoad",
@@ -964,7 +964,7 @@
         "track": "if god didnt want us to snort worms he wouldn't have made them cylindrical!",
         "album": "Effective. Power",
         "streak": 70,
-        "totalPlays": 208
+        "totalPlays": 212
       },
       {
         "artist": "Nautilus Pompilius",
@@ -978,7 +978,7 @@
         "track": "Looking For The Answer",
         "album": "Looking For The Answer",
         "streak": 56,
-        "totalPlays": 88
+        "totalPlays": 91
       },
       {
         "artist": "AZALI",
@@ -992,14 +992,14 @@
         "track": "always hurting",
         "album": "always hurting",
         "streak": 49,
-        "totalPlays": 84
+        "totalPlays": 85
       },
       {
         "artist": "ooes",
         "track": "fade",
         "album": "fade",
         "streak": 47,
-        "totalPlays": 114
+        "totalPlays": 122
       },
       {
         "artist": "Pinata",
@@ -1034,14 +1034,14 @@
         "track": "Voice of no Return - Normal",
         "album": "NieR:Automata Original Soundtrack",
         "streak": 39,
-        "totalPlays": 105
+        "totalPlays": 108
       },
       {
         "artist": "Johann Debussy",
         "track": "Clair de Lune",
         "album": "Clair de Lune",
         "streak": 38,
-        "totalPlays": 87
+        "totalPlays": 89
       },
       {
         "artist": "Стинта Резка",
@@ -1055,7 +1055,7 @@
         "track": "Running away",
         "album": "Running away",
         "streak": 38,
-        "totalPlays": 56
+        "totalPlays": 57
       }
     ],
     "maxStreakTrack": {
@@ -1066,30 +1066,30 @@
       "date": 1783404208000
     },
     "hourly": [
-      1467,
-      1110,
-      765,
-      735,
-      380,
-      282,
-      313,
-      1041,
-      1403,
-      2236,
-      2368,
-      1941,
-      2045,
-      2255,
-      2206,
-      2212,
-      2233,
-      2186,
-      2295,
-      2257,
-      2211,
-      2280,
-      2174,
-      1697
+      1490,
+      1124,
+      772,
+      747,
+      390,
+      331,
+      409,
+      1123,
+      1618,
+      2522,
+      2630,
+      2164,
+      2306,
+      2470,
+      2363,
+      2322,
+      2421,
+      2320,
+      2390,
+      2442,
+      2388,
+      2463,
+      2240,
+      1727
     ],
     "daily": {
       "2025-11-14": 2,
@@ -1443,1614 +1443,1653 @@
       "2026-10-28": 95,
       "2026-10-29": 73,
       "2026-10-30": 52,
-      "2026-10-31": 25
+      "2026-10-31": 85,
+      "2026-11-01": 109,
+      "2026-11-02": 57,
+      "2026-11-03": 119,
+      "2026-11-04": 42,
+      "2026-11-05": 115,
+      "2026-11-06": 88,
+      "2026-11-07": 103,
+      "2026-11-08": 74,
+      "2026-11-09": 73,
+      "2026-11-10": 107,
+      "2026-11-11": 135,
+      "2026-11-12": 109,
+      "2026-11-13": 71,
+      "2026-11-14": 89,
+      "2026-11-15": 97,
+      "2026-11-16": 88,
+      "2026-11-17": 94,
+      "2026-11-18": 69,
+      "2026-11-19": 87,
+      "2026-11-20": 78,
+      "2026-11-21": 56,
+      "2026-11-22": 55,
+      "2026-11-23": 78,
+      "2026-11-24": 188,
+      "2026-11-25": 80,
+      "2026-11-26": 106,
+      "2026-11-27": 109,
+      "2026-11-28": 53,
+      "2026-11-29": 79,
+      "2026-11-30": 152,
+      "2026-12-01": 61,
+      "2026-12-02": 143,
+      "2026-12-03": 56
     }
   },
   "last30Days": {
-    "count": 2439,
-    "uniqueTracks": 865,
-    "uniqueArtists": 374,
-    "uniqueAlbums": 590,
-    "totalHours": 138,
+    "count": 2757,
+    "uniqueTracks": 1106,
+    "uniqueArtists": 542,
+    "uniqueAlbums": 846,
+    "totalHours": 156,
     "topArtists": [
       {
-        "name": "ooes",
-        "count": 351,
-        "pct": 14.4
-      },
-      {
-        "name": "Far",
-        "count": 249,
-        "pct": 10.2
-      },
-      {
-        "name": "breskina",
-        "count": 153,
-        "pct": 6.3
-      },
-      {
         "name": "Mirèle",
-        "count": 109,
-        "pct": 4.5
+        "count": 236,
+        "pct": 8.6
       },
       {
-        "name": "Валентин Стрыкало",
-        "count": 100,
-        "pct": 4.1
+        "name": "катя милтей",
+        "count": 234,
+        "pct": 8.5
       },
       {
-        "name": "Will Wood",
-        "count": 59,
-        "pct": 2.4
-      },
-      {
-        "name": "Will Wood and the Tapeworms",
-        "count": 58,
-        "pct": 2.4
-      },
-      {
-        "name": "Kensuke Ushio",
-        "count": 55,
-        "pct": 2.3
-      },
-      {
-        "name": "конец солнечных дней",
-        "count": 51,
-        "pct": 2.1
-      },
-      {
-        "name": "Maran",
-        "count": 48,
-        "pct": 2
-      },
-      {
-        "name": "Евгений Мухин",
-        "count": 46,
-        "pct": 1.9
-      },
-      {
-        "name": "Kevin Penkin",
-        "count": 45,
-        "pct": 1.8
-      },
-      {
-        "name": "ВСЕ песни из СССР",
-        "count": 24,
-        "pct": 1
-      },
-      {
-        "name": "Земфира",
-        "count": 24,
-        "pct": 1
-      },
-      {
-        "name": "Рудольф Страусов",
-        "count": 24,
-        "pct": 1
-      },
-      {
-        "name": "Hakdo",
-        "count": 22,
-        "pct": 0.9
-      },
-      {
-        "name": "The Long Faces",
-        "count": 21,
-        "pct": 0.9
+        "name": "ooes",
+        "count": 95,
+        "pct": 3.4
       },
       {
         "name": "zhanulka",
-        "count": 19,
-        "pct": 0.8
+        "count": 86,
+        "pct": 3.1
+      },
+      {
+        "name": "Kensuke Ushio",
+        "count": 65,
+        "pct": 2.4
+      },
+      {
+        "name": "Swetsi",
+        "count": 64,
+        "pct": 2.3
       },
       {
         "name": "CUPSIZE",
-        "count": 17,
-        "pct": 0.7
+        "count": 61,
+        "pct": 2.2
       },
       {
-        "name": "AZALI",
-        "count": 16,
-        "pct": 0.7
+        "name": "Far",
+        "count": 57,
+        "pct": 2.1
+      },
+      {
+        "name": "Radiohead",
+        "count": 48,
+        "pct": 1.7
+      },
+      {
+        "name": "конец солнечных дней",
+        "count": 43,
+        "pct": 1.6
       },
       {
         "name": "hitomi",
-        "count": 16,
+        "count": 42,
+        "pct": 1.5
+      },
+      {
+        "name": "Motoi Sakuraba",
+        "count": 38,
+        "pct": 1.4
+      },
+      {
+        "name": "Iyowa",
+        "count": 38,
+        "pct": 1.4
+      },
+      {
+        "name": "C418",
+        "count": 37,
+        "pct": 1.3
+      },
+      {
+        "name": "Солова",
+        "count": 32,
+        "pct": 1.2
+      },
+      {
+        "name": "Евтела, Mirèle",
+        "count": 31,
+        "pct": 1.1
+      },
+      {
+        "name": "68+1",
+        "count": 26,
+        "pct": 0.9
+      },
+      {
+        "name": "Pyrokinesis",
+        "count": 23,
+        "pct": 0.8
+      },
+      {
+        "name": "Iyowa, Rei Adachi",
+        "count": 23,
+        "pct": 0.8
+      },
+      {
+        "name": "Валентин Стрыкало",
+        "count": 21,
+        "pct": 0.8
+      },
+      {
+        "name": "ЛенТа",
+        "count": 21,
+        "pct": 0.8
+      },
+      {
+        "name": "AZALI",
+        "count": 19,
         "pct": 0.7
       },
       {
-        "name": "Fresca",
-        "count": 16,
+        "name": "breskina",
+        "count": 19,
         "pct": 0.7
       },
       {
-        "name": "breskina, Перемотка",
-        "count": 16,
+        "name": "Soldout",
+        "count": 19,
         "pct": 0.7
       },
       {
-        "name": "Mabisyo",
-        "count": 15,
+        "name": "Shiro Sagisu",
+        "count": 18,
+        "pct": 0.7
+      },
+      {
+        "name": "SadSvit",
+        "count": 17,
+        "pct": 0.6
+      },
+      {
+        "name": "Kevin Penkin",
+        "count": 16,
         "pct": 0.6
       },
       {
         "name": "Mili",
-        "count": 14,
+        "count": 16,
         "pct": 0.6
       },
       {
-        "name": "Valentin Strykalo",
-        "count": 13,
+        "name": "забей, лерочка",
+        "count": 16,
+        "pct": 0.6
+      },
+      {
+        "name": "Roselia",
+        "count": 15,
         "pct": 0.5
-      },
-      {
-        "name": "Zemfira",
-        "count": 13,
-        "pct": 0.5
-      },
-      {
-        "name": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "count": 13,
-        "pct": 0.5
-      },
-      {
-        "name": "Маша и медведи",
-        "count": 10,
-        "pct": 0.4
-      },
-      {
-        "name": "Yuri",
-        "count": 10,
-        "pct": 0.4
-      },
-      {
-        "name": "Keys",
-        "count": 10,
-        "pct": 0.4
-      },
-      {
-        "name": "Mei Semones",
-        "count": 9,
-        "pct": 0.4
-      },
-      {
-        "name": "Гражданская Оборона",
-        "count": 9,
-        "pct": 0.4
-      },
-      {
-        "name": "Kevin Penkin, immi",
-        "count": 9,
-        "pct": 0.4
-      },
-      {
-        "name": "Kevin Penkin, Mori Calliope",
-        "count": 9,
-        "pct": 0.4
       },
       {
         "name": "VIOLENT VIRA",
-        "count": 8,
-        "pct": 0.3
+        "count": 14,
+        "pct": 0.5
       },
       {
-        "name": "Aiobahn",
-        "count": 8,
-        "pct": 0.3
+        "name": "The Girl Next Door",
+        "count": 13,
+        "pct": 0.5
       },
       {
-        "name": "DECO*27",
-        "count": 8,
-        "pct": 0.3
-      },
-      {
-        "name": "забей, лерочка",
-        "count": 8,
-        "pct": 0.3
-      },
-      {
-        "name": "КОМПАС!",
-        "count": 8,
-        "pct": 0.3
-      },
-      {
-        "name": "zhanulka, КАКАЯ РАЗНИЦА",
-        "count": 8,
-        "pct": 0.3
+        "name": "Солова, Mirèle",
+        "count": 12,
+        "pct": 0.4
       },
       {
         "name": "ooes, APEX",
-        "count": 8,
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "2101",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "zhanulka, КАКАЯ РАЗНИЦА",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "t.A.T.u.",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "Король и шут",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "wowaka",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "Евтела, Солова",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "XRUSTALIC",
+        "count": 11,
+        "pct": 0.4
+      },
+      {
+        "name": "ろん",
+        "count": 10,
+        "pct": 0.4
+      },
+      {
+        "name": "1NONLY",
+        "count": 10,
+        "pct": 0.4
+      },
+      {
+        "name": "ooes, Pantera Blue",
+        "count": 10,
+        "pct": 0.4
+      },
+      {
+        "name": "いとうかなこ",
+        "count": 10,
+        "pct": 0.4
+      },
+      {
+        "name": "Corpo Machina",
+        "count": 10,
+        "pct": 0.4
+      },
+      {
+        "name": "arthur pirozhkov",
+        "count": 9,
         "pct": 0.3
       },
       {
-        "name": "Ляпис Трубецкой",
-        "count": 8,
+        "name": "Garoad",
+        "count": 9,
         "pct": 0.3
       },
       {
-        "name": "MONGOPSY",
-        "count": 8,
+        "name": "venvn",
+        "count": 9,
         "pct": 0.3
       },
       {
-        "name": "Lurve",
-        "count": 8,
-        "pct": 0.3
-      },
-      {
-        "name": "Источник",
-        "count": 7,
-        "pct": 0.3
-      },
-      {
-        "name": "Lena Raine",
-        "count": 7,
-        "pct": 0.3
-      },
-      {
-        "name": "Iyowa",
-        "count": 7,
-        "pct": 0.3
-      },
-      {
-        "name": "KROI",
-        "count": 7,
-        "pct": 0.3
-      },
-      {
-        "name": "SadSvit",
-        "count": 7,
+        "name": "エモくてオルタナでカッコいい, ippo.tsk",
+        "count": 9,
         "pct": 0.3
       }
     ],
     "topAlbums": [
       {
+        "artist": "Mirèle",
+        "album": "(твои) части (моего) тела",
+        "count": 134,
+        "albumId": ""
+      },
+      {
+        "artist": "катя милтей",
+        "album": "2170",
+        "count": 109,
+        "albumId": "82eddfe2-15e7-4adc-9acc-2849b1b57ccf"
+      },
+      {
         "artist": "ooes",
         "album": "когда наступит конец света",
-        "count": 275,
+        "count": 67,
         "albumId": "a783cd52-04ec-41d2-a874-d8c53898ed3e"
       },
       {
-        "artist": "Валентин Стрыкало",
-        "album": "Смирись и расслабься",
-        "count": 79,
+        "artist": "Kensuke Ushio",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 60,
         "albumId": ""
       },
       {
-        "artist": "Евгений Мухин",
-        "album": "Без альбома",
-        "count": 46,
+        "artist": "катя милтей",
+        "album": "CARTE BLANCHE",
+        "count": 54,
         "albumId": ""
       },
       {
-        "artist": "ooes",
-        "album": "мои (твои) тёмные желания",
-        "count": 45,
-        "albumId": "cb14b92b-2390-4390-8a55-5cafabd5b8dd"
-      },
-      {
-        "artist": "breskina",
-        "album": "человек",
-        "count": 44,
-        "albumId": ""
-      },
-      {
-        "artist": "Mirèle",
-        "album": "Без альбома",
+        "artist": "zhanulka",
+        "album": "треки для зайчика",
         "count": 42,
+        "albumId": "ab9567ce-b11b-4056-bb18-e751d9cba06b"
+      },
+      {
+        "artist": "катя милтей",
+        "album": "День сурка",
+        "count": 40,
+        "albumId": ""
+      },
+      {
+        "artist": "hitomi",
+        "album": "Angel Feather Voice",
+        "count": 38,
+        "albumId": "1bddc4d9-8c41-4e90-ac39-b4def4a82e48"
+      },
+      {
+        "artist": "Iyowa",
+        "album": "Без альбома",
+        "count": 37,
+        "albumId": ""
+      },
+      {
+        "artist": "Swetsi",
+        "album": "сотни проклятий",
+        "count": 36,
+        "albumId": ""
+      },
+      {
+        "artist": "CUPSIZE",
+        "album": "Заставь меня плакать",
+        "count": 33,
+        "albumId": "f8ce638e-911e-4f99-9222-cc1a28762567"
+      },
+      {
+        "artist": "Евтела, Mirèle",
+        "album": "люди устали без любви",
+        "count": 31,
+        "albumId": ""
+      },
+      {
+        "artist": "C418",
+        "album": "Minecraft - Volume Beta",
+        "count": 29,
+        "albumId": "5d179bca-6305-487d-8e33-5a895f79424c"
+      },
+      {
+        "artist": "Motoi Sakuraba",
+        "album": "What's Up ?",
+        "count": 28,
         "albumId": ""
       },
       {
         "artist": "Far",
         "album": "i struggle to form meaningful connection",
-        "count": 42,
+        "count": 25,
         "albumId": ""
       },
       {
-        "artist": "Kensuke Ushio",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 39,
+        "artist": "Iyowa, Rei Adachi",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
+        "count": 23,
         "albumId": ""
-      },
-      {
-        "artist": "Will Wood",
-        "album": "The Normal Album",
-        "count": 34,
-        "albumId": "36cee6e7-a071-460a-81a3-2b261da7d70f"
-      },
-      {
-        "artist": "Kevin Penkin",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 31,
-        "albumId": ""
-      },
-      {
-        "artist": "breskina",
-        "album": "Между Делом",
-        "count": 30,
-        "albumId": "3384f760-305e-4a22-b2a4-23867d9c1285"
-      },
-      {
-        "artist": "Will Wood and the Tapeworms",
-        "album": "SELF-iSH 2026",
-        "count": 30,
-        "albumId": "de6b67a0-cbed-4559-84d8-08b041cc80be"
       },
       {
         "artist": "Mirèle",
         "album": "Мрак привет",
-        "count": 27,
+        "count": 22,
         "albumId": "b29f6ecf-7c0f-4095-b842-0209438f49ef"
       },
       {
-        "artist": "Will Wood and the Tapeworms",
-        "album": "Everything Is a Lot",
-        "count": 27,
-        "albumId": "a4868ff5-b8ad-4ffc-8567-dac67c69cefe"
-      },
-      {
-        "artist": "Far",
-        "album": "128√e980",
-        "count": 25,
-        "albumId": "339786aa-e922-408c-bcd2-becbd1073f34"
-      },
-      {
-        "artist": "ВСЕ песни из СССР",
-        "album": "Без альбома",
-        "count": 24,
-        "albumId": ""
-      },
-      {
-        "artist": "Maran",
-        "album": "melancholy",
-        "count": 24,
-        "albumId": ""
-      },
-      {
-        "artist": "Far",
-        "album": "A Stray Line Chapter 1 (Original Sound Track)",
-        "count": 23,
-        "albumId": "49b9dc58-17c3-4195-b1b4-6c31d7318c4e"
-      },
-      {
-        "artist": "The Long Faces",
-        "album": "Jane!",
-        "count": 21,
-        "albumId": "d37306fd-8683-45a2-ad93-8adc7039be8b"
-      },
-      {
-        "artist": "Рудольф Страусов",
-        "album": "эшафот",
+        "artist": "Солова",
+        "album": "хочу сходить с тобой в кино",
         "count": 19,
-        "albumId": "7d2a488f-fc60-4f2e-87b6-46caec42bf7b"
+        "albumId": "33b58d50-2154-466d-be25-125b9acf5260"
       },
       {
-        "artist": "breskina",
-        "album": "Когда-нибудь всё сбудется",
+        "artist": "zhanulka",
+        "album": "новый альбом про любовь",
         "count": 18,
-        "albumId": ""
+        "albumId": "e3c46ac8-4f79-4031-b2e1-25e7688db228"
       },
       {
-        "artist": "breskina",
-        "album": "за облаками",
+        "artist": "Soldout",
+        "album": "Le Paradis Perdu (Soundtrack from Haemers)",
         "count": 18,
-        "albumId": ""
+        "albumId": "ae4d85a2-5ce4-4119-846a-63a683d1b2b8"
       },
       {
-        "artist": "Far",
-        "album": "cogito, ergo sum",
+        "artist": "ЛенТа",
+        "album": "хейзел",
         "count": 17,
         "albumId": ""
       },
       {
-        "artist": "breskina, Перемотка",
-        "album": "остаться здесь",
+        "artist": "Shiro Sagisu",
+        "album": "Evangelion Piano Forte",
+        "count": 17,
+        "albumId": "1f2224a9-291c-42d0-935a-41ca97de8ed3"
+      },
+      {
+        "artist": "Mirèle",
+        "album": "голод (starving)",
         "count": 16,
         "albumId": ""
       },
       {
-        "artist": "конец солнечных дней",
-        "album": "Обычный грустный реализм",
+        "artist": "Radiohead",
+        "album": "OK Computer",
         "count": 15,
-        "albumId": ""
+        "albumId": "0b6b4ba0-d36f-47bd-b4ea-6a5b91842d29"
       },
       {
-        "artist": "Fresca",
-        "album": "we will meet again // farewell, my love",
-        "count": 15,
-        "albumId": ""
-      },
-      {
-        "artist": "конец солнечных дней",
-        "album": "осень",
+        "artist": "Mirèle",
+        "album": "Renaissance",
         "count": 14,
         "albumId": ""
       },
       {
-        "artist": "ooes",
-        "album": "Без альбома",
-        "count": 14,
+        "artist": "Солова",
+        "album": "погода",
+        "count": 13,
+        "albumId": "00d6d9d1-3a89-4908-b838-cb6fa5cd5606"
+      },
+      {
+        "artist": "Mirèle",
+        "album": "Кокон",
+        "count": 12,
+        "albumId": "3c280906-c48f-4788-a1a9-3419b5385f7f"
+      },
+      {
+        "artist": "Солова, Mirèle",
+        "album": "погода",
+        "count": 12,
+        "albumId": "00d6d9d1-3a89-4908-b838-cb6fa5cd5606"
+      },
+      {
+        "artist": "ooes, APEX",
+        "album": "Мне не страшно",
+        "count": 11,
+        "albumId": ""
+      },
+      {
+        "artist": "CUPSIZE",
+        "album": "неуравновешеннолетниепесни Pt.1",
+        "count": 11,
+        "albumId": "244bd004-8df6-4f4d-aa8a-148e83212e72"
+      },
+      {
+        "artist": "zhanulka, КАКАЯ РАЗНИЦА",
+        "album": "1749",
+        "count": 11,
+        "albumId": ""
+      },
+      {
+        "artist": "конец солнечных дней",
+        "album": "короткая тропинка к сумасшедшему дому",
+        "count": 11,
         "albumId": ""
       },
       {
         "artist": "Валентин Стрыкало",
         "album": "Часть чего-то большего",
-        "count": 13,
+        "count": 11,
         "albumId": ""
       },
       {
-        "artist": "Will Wood",
-        "album": "The New Normal! (The Normal Album 2024 Edit)",
-        "count": 13,
-        "albumId": "504cd3ce-04cc-4600-b2c2-24c3172a273c"
+        "artist": "wowaka",
+        "album": "Rollin' Girls",
+        "count": 11,
+        "albumId": ""
       },
       {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 13,
+        "artist": "ろん",
+        "album": "おちゃめ機能",
+        "count": 10,
+        "albumId": "8fa2fe14-9a04-4cba-af93-fd577a420b4f"
+      },
+      {
+        "artist": "ooes, Pantera Blue",
+        "album": "la nostalgia lleva mi nombre",
+        "count": 10,
+        "albumId": ""
+      },
+      {
+        "artist": "Swetsi",
+        "album": "сладких снов",
+        "count": 10,
+        "albumId": ""
+      },
+      {
+        "artist": "Radiohead",
+        "album": "KID A MNESIA",
+        "count": 10,
+        "albumId": "4393b20c-f635-491e-92c0-2a5519151e5d"
+      },
+      {
+        "artist": "ooes",
+        "album": "мои (твои) тёмные желания",
+        "count": 10,
+        "albumId": "cb14b92b-2390-4390-8a55-5cafabd5b8dd"
+      },
+      {
+        "artist": "Corpo Machina",
+        "album": "Mirror Eyes",
+        "count": 10,
+        "albumId": ""
+      },
+      {
+        "artist": "arthur pirozhkov",
+        "album": "Без альбома",
+        "count": 9,
+        "albumId": ""
+      },
+      {
+        "artist": "Motoi Sakuraba",
+        "album": "Dark Souls (Original Game Soundtrack)",
+        "count": 9,
         "albumId": ""
       },
       {
         "artist": "Far",
         "album": "blanC",
-        "count": 12,
-        "albumId": ""
-      },
-      {
-        "artist": "hitomi",
-        "album": "CODE GEASS Lelouch of the Rebellion Original Motion Picture Soundtrack 1",
-        "count": 12,
-        "albumId": ""
-      },
-      {
-        "artist": "breskina",
-        "album": "письмо",
-        "count": 12,
-        "albumId": ""
-      },
-      {
-        "artist": "breskina",
-        "album": "плюшевая корова",
-        "count": 12,
-        "albumId": ""
-      },
-      {
-        "artist": "breskina",
-        "album": "the son",
-        "count": 12,
-        "albumId": ""
-      },
-      {
-        "artist": "Far",
-        "album": "you've somehow angered a seraphim",
-        "count": 11,
-        "albumId": ""
-      },
-      {
-        "artist": "Маша и медведи",
-        "album": "Солнцеклеш",
-        "count": 10,
-        "albumId": ""
-      },
-      {
-        "artist": "Hakdo",
-        "album": "Waltz for Ophelia",
-        "count": 10,
-        "albumId": ""
-      },
-      {
-        "artist": "Mabisyo",
-        "album": "This Isn't Hentai Jazz",
-        "count": 10,
-        "albumId": "37052e0a-bdc6-4361-a477-c2286de178e2"
-      },
-      {
-        "artist": "Valentin Strykalo",
-        "album": "Часть чего-то большего",
-        "count": 10,
-        "albumId": "ef13d25f-22dd-41e3-b711-fe45b33328b6"
-      },
-      {
-        "artist": "CUPSIZE",
-        "album": "Заставь меня плакать",
-        "count": 10,
-        "albumId": "f8ce638e-911e-4f99-9222-cc1a28762567"
-      },
-      {
-        "artist": "конец солнечных дней",
-        "album": "счастье, что хочу найти",
-        "count": 10,
-        "albumId": ""
-      },
-      {
-        "artist": "Mei Semones",
-        "album": "Animaru",
-        "count": 9,
-        "albumId": "5560319b-c70f-4bed-a88e-3b0687376bf6"
-      },
-      {
-        "artist": "Kevin Penkin",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK",
-        "count": 9,
-        "albumId": "3865e5c8-cf08-4b17-8568-c74221851d90"
-      },
-      {
-        "artist": "Far",
-        "album": "i think about you not thinking about me Piano Solo",
         "count": 9,
         "albumId": ""
       },
       {
-        "artist": "Mirèle",
-        "album": "Renaissance",
+        "artist": "забей, лерочка",
+        "album": "вампиры",
         "count": 9,
-        "albumId": ""
+        "albumId": "aec0c98c-7d4e-4270-913d-be04c451d138"
       },
       {
-        "artist": "Kevin Penkin, immi",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
+        "artist": "エモくてオルタナでカッコいい, ippo.tsk",
+        "album": "Eingebrannt",
         "count": 9,
-        "albumId": ""
+        "albumId": "ddc86284-9381-49de-8a96-f9faca950731"
       },
       {
-        "artist": "Kevin Penkin, Mori Calliope",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "albumId": ""
-      },
-      {
-        "artist": "VIOLENT VIRA",
-        "album": "Lover Of A Ghost (Deluxe Version)",
+        "artist": "1NONLY",
+        "album": "Без альбома",
         "count": 8,
-        "albumId": "c1f67693-6183-4d11-b683-23d683b4b864"
+        "albumId": ""
+      },
+      {
+        "artist": "Pyrokinesis",
+        "album": "ТЕРНОВЫЙ ВЕНЕЦ ЭВОЛЮЦИИ",
+        "count": 8,
+        "albumId": "fd9cd1fb-4008-45b2-9347-677f156ad045"
+      },
+      {
+        "artist": "C418",
+        "album": "Minecraft - Volume Alpha",
+        "count": 8,
+        "albumId": "5e396e48-5bc1-4d28-ab34-ee77dc534fed"
+      },
+      {
+        "artist": "Overrated",
+        "album": "Lost Love",
+        "count": 8,
+        "albumId": ""
+      },
+      {
+        "artist": "XRUSTALIC",
+        "album": "COLD WAR",
+        "count": 8,
+        "albumId": ""
       }
     ],
     "topTracks": [
       {
+        "artist": "катя милтей",
+        "track": "День сурка",
+        "album": "День сурка",
+        "count": 40,
+        "streak": 6
+      },
+      {
+        "artist": "Iyowa",
+        "track": "熱異常 feat.足立レイ",
+        "album": "Без альбома",
+        "count": 37,
+        "streak": 22
+      },
+      {
+        "artist": "Евтела, Mirèle",
+        "track": "люди устали без любви",
+        "album": "люди устали без любви",
+        "count": 31,
+        "streak": 11
+      },
+      {
+        "artist": "zhanulka",
+        "track": "причина это ты",
+        "album": "треки для зайчика",
+        "count": 28,
+        "streak": 13
+      },
+      {
+        "artist": "Motoi Sakuraba",
+        "track": "Sorrow",
+        "album": "What's Up ?",
+        "count": 26,
+        "streak": 5
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "in the sea",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 25,
+        "streak": 21
+      },
+      {
+        "artist": "C418",
+        "track": "Eleven",
+        "album": "Minecraft - Volume Beta",
+        "count": 25,
+        "streak": 23
+      },
+      {
         "artist": "Far",
         "track": "i struggle to form meaningful connection",
         "album": "i struggle to form meaningful connection",
-        "count": 42,
-        "streak": 18
+        "count": 25,
+        "streak": 9
       },
       {
-        "artist": "ooes",
-        "track": "на рассвете",
-        "album": "когда наступит конец света",
-        "count": 38,
+        "artist": "катя милтей",
+        "track": "DRIVE",
+        "album": "2170",
+        "count": 24,
         "streak": 2
       },
       {
-        "artist": "ooes",
-        "track": "вместе",
-        "album": "когда наступит конец света",
-        "count": 35,
+        "artist": "катя милтей",
+        "track": "ONE TWO THREE FOUR",
+        "album": "2170",
+        "count": 24,
+        "streak": 3
+      },
+      {
+        "artist": "катя милтей",
+        "track": "ПРОЖЕКТОР",
+        "album": "2170",
+        "count": 23,
         "streak": 1
+      },
+      {
+        "artist": "Swetsi",
+        "track": "меньше и тише",
+        "album": "сотни проклятий",
+        "count": 23,
+        "streak": 6
+      },
+      {
+        "artist": "Iyowa, Rei Adachi",
+        "track": "Heat abnormal (feat. Rei Adachi)",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
+        "count": 23,
+        "streak": 5
+      },
+      {
+        "artist": "катя милтей",
+        "track": "С НОЧИ ДО УТРА",
+        "album": "2170",
+        "count": 22,
+        "streak": 1
+      },
+      {
+        "artist": "катя милтей",
+        "track": "Stimul",
+        "album": "CARTE BLANCHE",
+        "count": 19,
+        "streak": 1
+      },
+      {
+        "artist": "Солова",
+        "track": "хочу сходить с тобой в кино",
+        "album": "хочу сходить с тобой в кино",
+        "count": 19,
+        "streak": 4
+      },
+      {
+        "artist": "Mirèle",
+        "track": "голод (starving)",
+        "album": "голод (starving)",
+        "count": 18,
+        "streak": 3
+      },
+      {
+        "artist": "ЛенТа",
+        "track": "хейзел",
+        "album": "хейзел",
+        "count": 17,
+        "streak": 6
+      },
+      {
+        "artist": "Mirèle",
+        "track": "человек (a person)",
+        "album": "(твои) части (моего) тела",
+        "count": 16,
+        "streak": 1
+      },
+      {
+        "artist": "hitomi",
+        "track": "Masquerade",
+        "album": "Angel Feather Voice",
+        "count": 16,
+        "streak": 4
+      },
+      {
+        "artist": "Shiro Sagisu",
+        "track": "A01_clone_miyagi",
+        "album": "Evangelion Piano Forte",
+        "count": 15,
+        "streak": 14
+      },
+      {
+        "artist": "zhanulka",
+        "track": "стреляй",
+        "album": "треки для зайчика",
+        "count": 14,
+        "streak": 1
+      },
+      {
+        "artist": "катя милтей",
+        "track": "RIGHT IM RIGHT",
+        "album": "CARTE BLANCHE",
+        "count": 14,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "море (sea)",
+        "album": "(твои) части (моего) тела",
+        "count": 14,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "забери меня (take me out tonight)",
+        "album": "(твои) части (моего) тела",
+        "count": 14,
+        "streak": 1
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "in the pool",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 13,
+        "streak": 7
       },
       {
         "artist": "ooes",
         "track": "замкнутость 88",
         "album": "когда наступит конец света",
-        "count": 34,
-        "streak": 2
-      },
-      {
-        "artist": "ooes",
-        "track": "encuéntrame",
-        "album": "когда наступит конец света",
-        "count": 30,
+        "count": 13,
         "streak": 1
       },
       {
-        "artist": "ooes",
-        "track": "с кем-то твое сердце тает",
-        "album": "когда наступит конец света",
-        "count": 28,
+        "artist": "Mirèle",
+        "track": "самое главное (the most important thing)",
+        "album": "(твои) части (моего) тела",
+        "count": 13,
         "streak": 1
+      },
+      {
+        "artist": "hitomi",
+        "track": "Stories",
+        "album": "Angel Feather Voice",
+        "count": 12,
+        "streak": 1
+      },
+      {
+        "artist": "Солова, Mirèle",
+        "track": "краски",
+        "album": "погода",
+        "count": 12,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "осень (autumn)",
+        "album": "(твои) части (моего) тела",
+        "count": 12,
+        "streak": 3
+      },
+      {
+        "artist": "Mirèle",
+        "track": "нечего терять (rental)",
+        "album": "(твои) части (моего) тела",
+        "count": 12,
+        "streak": 1
+      },
+      {
+        "artist": "hitomi",
+        "track": "Innocent days",
+        "album": "Angel Feather Voice",
+        "count": 12,
+        "streak": 5
       },
       {
         "artist": "ooes",
         "track": "я буду одна",
         "album": "когда наступит конец света",
-        "count": 26,
+        "count": 11,
         "streak": 1
       },
       {
-        "artist": "Far",
-        "track": "128√e980",
-        "album": "128√e980",
-        "count": 25,
+        "artist": "ooes",
+        "track": "на рассвете",
+        "album": "когда наступит конец света",
+        "count": 11,
+        "streak": 1
+      },
+      {
+        "artist": "ooes",
+        "track": "encuéntrame",
+        "album": "когда наступит конец света",
+        "count": 11,
+        "streak": 1
+      },
+      {
+        "artist": "катя милтей",
+        "track": "BANG!",
+        "album": "2170",
+        "count": 11,
+        "streak": 1
+      },
+      {
+        "artist": "wowaka",
+        "track": "Rollin' Girls",
+        "album": "Rollin' Girls",
+        "count": 11,
+        "streak": 3
+      },
+      {
+        "artist": "ろん",
+        "track": "おちゃめ機能",
+        "album": "おちゃめ機能",
+        "count": 10,
         "streak": 6
+      },
+      {
+        "artist": "Swetsi",
+        "track": "сладких снов",
+        "album": "сладких снов",
+        "count": 10,
+        "streak": 1
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "Reze",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "count": 10,
+        "streak": 9
       },
       {
         "artist": "ooes",
         "track": "lamento",
         "album": "когда наступит конец света",
-        "count": 25,
-        "streak": 4
-      },
-      {
-        "artist": "Maran",
-        "track": "melancholy",
-        "album": "melancholy",
-        "count": 24,
-        "streak": 11
-      },
-      {
-        "artist": "Kensuke Ushio",
-        "track": "in the pool",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 23,
-        "streak": 21
-      },
-      {
-        "artist": "ooes",
-        "track": "заметает",
-        "album": "когда наступит конец света",
-        "count": 23,
+        "count": 10,
         "streak": 1
-      },
-      {
-        "artist": "The Long Faces",
-        "track": "Jane!",
-        "album": "Jane!",
-        "count": 21,
-        "streak": 14
-      },
-      {
-        "artist": "Рудольф Страусов",
-        "track": "эшафот",
-        "album": "эшафот",
-        "count": 19,
-        "streak": 10
-      },
-      {
-        "artist": "breskina",
-        "track": "Песня про мечты",
-        "album": "Когда-нибудь всё сбудется",
-        "count": 18,
-        "streak": 2
-      },
-      {
-        "artist": "breskina",
-        "track": "за облаками",
-        "album": "за облаками",
-        "count": 18,
-        "streak": 3
-      },
-      {
-        "artist": "Far",
-        "track": "cogito, ergo sum",
-        "album": "cogito, ergo sum",
-        "count": 17,
-        "streak": 2
-      },
-      {
-        "artist": "hitomi",
-        "track": "Stories",
-        "album": "Angel Feather Voice",
-        "count": 16,
-        "streak": 6
-      },
-      {
-        "artist": "breskina, Перемотка",
-        "track": "остаться здесь",
-        "album": "остаться здесь",
-        "count": 16,
-        "streak": 2
-      },
-      {
-        "artist": "Евгений Мухин",
-        "track": "АЛИНА",
-        "album": "Без альбома",
-        "count": 15,
-        "streak": 4
       },
       {
         "artist": "Mirèle",
-        "track": "провода (matrang cover)",
-        "album": "Без альбома",
-        "count": 14,
-        "streak": 9
-      },
-      {
-        "artist": "breskina",
-        "track": "между нами",
-        "album": "человек",
-        "count": 14,
-        "streak": 1
-      },
-      {
-        "artist": "Евгений Мухин",
-        "track": "СТРИМ ЭРЕКЦИЙ (Powerwolf Cover)",
-        "album": "Без альбома",
-        "count": 13,
-        "streak": 2
-      },
-      {
-        "artist": "ooes",
-        "track": "в моем (твоем) мире",
-        "album": "когда наступит конец света",
-        "count": 13,
-        "streak": 1
-      },
-      {
-        "artist": "ooes",
-        "track": "на обратной стороне луны",
-        "album": "когда наступит конец света",
-        "count": 13,
-        "streak": 2
-      },
-      {
-        "artist": "ooes",
-        "track": "сигнал",
-        "album": "сигнал",
-        "count": 12,
-        "streak": 2
-      },
-      {
-        "artist": "Fresca",
-        "track": "We will meet again",
-        "album": "we will meet again // farewell, my love",
-        "count": 12,
-        "streak": 2
-      },
-      {
-        "artist": "breskina",
-        "track": "письмо",
-        "album": "письмо",
-        "count": 12,
-        "streak": 1
-      },
-      {
-        "artist": "breskina",
-        "track": "Не Такой",
-        "album": "Между Делом",
-        "count": 12,
-        "streak": 2
-      },
-      {
-        "artist": "breskina",
-        "track": "плюшевая корова",
-        "album": "плюшевая корова",
-        "count": 12,
-        "streak": 1
-      },
-      {
-        "artist": "breskina",
-        "track": "the son",
-        "album": "the son",
-        "count": 12,
-        "streak": 1
-      },
-      {
-        "artist": "Far",
-        "track": "you've somehow angered a seraphim",
-        "album": "you've somehow angered a seraphim",
-        "count": 11,
-        "streak": 3
-      },
-      {
-        "artist": "breskina",
-        "track": "шаг",
-        "album": "человек",
-        "count": 11,
-        "streak": 1
-      },
-      {
-        "artist": "breskina",
-        "track": "наступит новый день",
-        "album": "человек",
-        "count": 11,
-        "streak": 1
-      },
-      {
-        "artist": "Hakdo",
-        "track": "Waltz for Ophelia",
-        "album": "Waltz for Ophelia",
+        "track": "ах (i don't feel good rn)",
+        "album": "(твои) части (моего) тела",
         "count": 10,
-        "streak": 6
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "металлик (metallic)",
+        "album": "(твои) части (моего) тела",
+        "count": 10,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "слова/строчка/песня/ты (i wrote a song about you)",
+        "album": "(твои) части (моего) тела",
+        "count": 10,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "wos (walk of shame)",
+        "album": "(твои) части (моего) тела",
+        "count": 10,
+        "streak": 1
+      },
+      {
+        "artist": "Corpo Machina",
+        "track": "Mirror Eyes",
+        "album": "Mirror Eyes",
+        "count": 10,
+        "streak": 1
+      },
+      {
+        "artist": "arthur pirozhkov",
+        "track": "Plach, detka! (Premera klipa)",
+        "album": "Без альбома",
+        "count": 9,
+        "streak": 8
       },
       {
         "artist": "Far",
         "track": "blanC",
         "album": "blanC",
-        "count": 10,
-        "streak": 1
-      },
-      {
-        "artist": "Will Wood",
-        "track": "Love, Me Normally",
-        "album": "The New Normal! (The Normal Album 2024 Edit)",
-        "count": 10,
-        "streak": 2
-      },
-      {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "track": "Awakening Mystery",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 10,
-        "streak": 2
-      },
-      {
-        "artist": "Mei Semones",
-        "track": "Dangomushi",
-        "album": "Animaru",
         "count": 9,
         "streak": 2
       },
       {
-        "artist": "Kensuke Ushio",
-        "track": "slow summer eve",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 9,
-        "streak": 4
-      },
-      {
-        "artist": "Валентин Стрыкало",
-        "track": "Лишь однажды",
-        "album": "Смирись и расслабься",
+        "artist": "забей, лерочка",
+        "track": "вампиры",
+        "album": "вампиры",
         "count": 9,
         "streak": 1
-      },
-      {
-        "artist": "Far",
-        "track": "i think about you not thinking about me Piano Solo",
-        "album": "i think about you not thinking about me Piano Solo",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "breskina",
-        "track": "между делом",
-        "album": "Между Делом",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "breskina",
-        "track": "Мы Увидимся С Тобой",
-        "album": "Между Делом",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "Will Wood",
-        "track": "BlackBoxWarrior - OKULTRA",
-        "album": "The Normal Album",
-        "count": 9,
-        "streak": 3
-      },
-      {
-        "artist": "Kevin Penkin, immi",
-        "track": "RIKO NIKUNABE",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "Kevin Penkin, Mori Calliope",
-        "track": "Chain of the Abyss",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "Валентин Стрыкало",
-        "track": "Кайен",
-        "album": "Смирись и расслабься",
-        "count": 8,
-        "streak": 1
-      },
-      {
-        "artist": "КОМПАС!",
-        "track": "Еврейская народная ТЯЖЁЛАЯ",
-        "album": "Без альбома",
-        "count": 8,
-        "streak": 1
-      },
-      {
-        "artist": "Far",
-        "track": "i think about you not thinking about me",
-        "album": "i think about you not thinking about me",
-        "count": 8,
-        "streak": 2
       }
     ],
     "topStreaks": [
       {
+        "artist": "C418",
+        "track": "Eleven",
+        "album": "Minecraft - Volume Beta",
+        "streak": 23,
+        "totalPlays": 25
+      },
+      {
+        "artist": "Iyowa",
+        "track": "熱異常 feat.足立レイ",
+        "album": "Без альбома",
+        "streak": 22,
+        "totalPlays": 37
+      },
+      {
         "artist": "Kensuke Ushio",
-        "track": "in the pool",
+        "track": "in the sea",
         "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
         "streak": 21,
-        "totalPlays": 23
+        "totalPlays": 25
+      },
+      {
+        "artist": "Shiro Sagisu",
+        "track": "A01_clone_miyagi",
+        "album": "Evangelion Piano Forte",
+        "streak": 14,
+        "totalPlays": 15
+      },
+      {
+        "artist": "zhanulka",
+        "track": "причина это ты",
+        "album": "треки для зайчика",
+        "streak": 13,
+        "totalPlays": 28
+      },
+      {
+        "artist": "Евтела, Mirèle",
+        "track": "люди устали без любви",
+        "album": "люди устали без любви",
+        "streak": 11,
+        "totalPlays": 31
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "Reze",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "streak": 9,
+        "totalPlays": 10
       },
       {
         "artist": "Far",
         "track": "i struggle to form meaningful connection",
         "album": "i struggle to form meaningful connection",
-        "streak": 18,
-        "totalPlays": 42
-      },
-      {
-        "artist": "The Long Faces",
-        "track": "Jane!",
-        "album": "Jane!",
-        "streak": 14,
-        "totalPlays": 21
-      },
-      {
-        "artist": "Maran",
-        "track": "melancholy",
-        "album": "melancholy",
-        "streak": 11,
-        "totalPlays": 24
-      },
-      {
-        "artist": "Рудольф Страусов",
-        "track": "эшафот",
-        "album": "эшафот",
-        "streak": 10,
-        "totalPlays": 19
-      },
-      {
-        "artist": "Mirèle",
-        "track": "провода (matrang cover)",
-        "album": "Без альбома",
         "streak": 9,
-        "totalPlays": 14
+        "totalPlays": 25
       },
       {
-        "artist": "hitomi",
-        "track": "Stories",
-        "album": "Angel Feather Voice",
-        "streak": 6,
-        "totalPlays": 16
+        "artist": "arthur pirozhkov",
+        "track": "Plach, detka! (Premera klipa)",
+        "album": "Без альбома",
+        "streak": 8,
+        "totalPlays": 9
       },
       {
-        "artist": "Hakdo",
-        "track": "Waltz for Ophelia",
-        "album": "Waltz for Ophelia",
+        "artist": "Motoi Sakuraba",
+        "track": "Nameless Song",
+        "album": "Dark Souls (Original Game Soundtrack)",
+        "streak": 7,
+        "totalPlays": 8
+      },
+      {
+        "artist": "Kensuke Ushio",
+        "track": "in the pool",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
+        "streak": 7,
+        "totalPlays": 13
+      },
+      {
+        "artist": "ろん",
+        "track": "おちゃめ機能",
+        "album": "おちゃめ機能",
         "streak": 6,
         "totalPlays": 10
       },
       {
-        "artist": "Far",
-        "track": "128√e980",
-        "album": "128√e980",
+        "artist": "катя милтей",
+        "track": "День сурка",
+        "album": "День сурка",
         "streak": 6,
-        "totalPlays": 25
+        "totalPlays": 40
       },
       {
-        "artist": "Евгений Мухин",
-        "track": "АЛИНА",
-        "album": "Без альбома",
-        "streak": 4,
-        "totalPlays": 15
+        "artist": "Swetsi",
+        "track": "меньше и тише",
+        "album": "сотни проклятий",
+        "streak": 6,
+        "totalPlays": 23
       },
       {
-        "artist": "ooes",
-        "track": "lamento",
-        "album": "когда наступит конец света",
-        "streak": 4,
-        "totalPlays": 25
+        "artist": "ЛенТа",
+        "track": "хейзел",
+        "album": "хейзел",
+        "streak": 6,
+        "totalPlays": 17
       },
       {
-        "artist": "Florence Road",
-        "track": "Wish Upon You",
-        "album": "Wish Upon You",
-        "streak": 4,
-        "totalPlays": 5
-      },
-      {
-        "artist": "Валентин Стрыкало",
-        "track": "Серёжа",
-        "album": "Смирись и расслабься",
-        "streak": 4,
-        "totalPlays": 7
-      },
-      {
-        "artist": "SadSvit, FIЇNKA",
-        "track": "Буревій",
-        "album": "Буревій",
-        "streak": 4,
-        "totalPlays": 4
-      },
-      {
-        "artist": "Yutaka Yamada",
-        "track": "Nine",
-        "album": "東京喰種 (Jack) [Original Soundtrack]",
-        "streak": 4,
-        "totalPlays": 6
-      },
-      {
-        "artist": "Kensuke Ushio",
-        "track": "slow summer eve",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "streak": 4,
-        "totalPlays": 9
-      },
-      {
-        "artist": "Lurve",
-        "track": "Don't Read This Message, Please",
-        "album": "Run, Get Drunk & Fall in Love Again",
-        "streak": 4,
+        "artist": "Overrated",
+        "track": "Lost Love",
+        "album": "Lost Love",
+        "streak": 6,
         "totalPlays": 8
       },
       {
-        "artist": "Holy Fuck",
-        "track": "Tom Tom",
-        "album": "Congrats",
-        "streak": 3,
-        "totalPlays": 4
+        "artist": "Motoi Sakuraba",
+        "track": "Sorrow",
+        "album": "What's Up ?",
+        "streak": 5,
+        "totalPlays": 26
       },
       {
-        "artist": "Far",
-        "track": "you've somehow angered a seraphim",
-        "album": "you've somehow angered a seraphim",
-        "streak": 3,
-        "totalPlays": 11
+        "artist": "AZALI",
+        "track": "i want to keep creating",
+        "album": "i want to keep creating",
+        "streak": 5,
+        "totalPlays": 6
       },
       {
-        "artist": "DM DOKURO",
-        "track": "Scourge of The Universe (Eulogy For The Ego)",
-        "album": "The Tale of a Cruel World (Calamity Original Game Soundtrack)",
-        "streak": 3,
+        "artist": "Iyowa, Rei Adachi",
+        "track": "Heat abnormal (feat. Rei Adachi)",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
+        "streak": 5,
+        "totalPlays": 23
+      },
+      {
+        "artist": "Title Theme",
+        "track": "Witch Hazel",
+        "album": "Без альбома",
+        "streak": 5,
         "totalPlays": 6
       }
     ],
     "maxStreakTrack": {
-      "artist": "Kensuke Ushio",
-      "track": "in the pool",
-      "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-      "streak": 21,
-      "date": 1790963209000
+      "artist": "C418",
+      "track": "Eleven",
+      "album": "Minecraft - Volume Beta",
+      "streak": 23,
+      "date": 1796217922000
     },
     "hourly": [
-      125,
-      147,
-      79,
-      53,
-      23,
-      3,
-      7,
-      24,
+      0,
+      0,
+      0,
+      0,
+      9,
+      42,
       77,
-      241,
-      178,
-      126,
-      101,
-      122,
-      148,
-      123,
-      105,
-      153,
-      95,
-      94,
-      100,
-      101,
-      120,
-      94
+      75,
+      213,
+      267,
+      236,
+      195,
+      249,
+      200,
+      117,
+      104,
+      187,
+      110,
+      83,
+      181,
+      177,
+      179,
+      50,
+      6
     ],
     "daily": {
-      "2026-10-01": 28,
-      "2026-10-02": 49,
-      "2026-10-03": 17,
-      "2026-10-04": 35,
-      "2026-10-05": 123,
-      "2026-10-06": 6,
-      "2026-10-07": 225,
-      "2026-10-08": 195,
-      "2026-10-09": 87,
-      "2026-10-10": 106,
-      "2026-10-11": 35,
-      "2026-10-12": 49,
-      "2026-10-13": 45,
-      "2026-10-14": 110,
-      "2026-10-15": 119,
-      "2026-10-16": 60,
-      "2026-10-17": 47,
-      "2026-10-18": 59,
-      "2026-10-19": 54,
-      "2026-10-20": 116,
-      "2026-10-21": 84,
-      "2026-10-22": 55,
-      "2026-10-23": 88,
-      "2026-10-24": 80,
-      "2026-10-25": 74,
-      "2026-10-26": 119,
-      "2026-10-27": 129,
-      "2026-10-28": 95,
-      "2026-10-29": 73,
-      "2026-10-30": 52,
-      "2026-10-31": 25
+      "2026-11-03": 22,
+      "2026-11-04": 42,
+      "2026-11-05": 115,
+      "2026-11-06": 88,
+      "2026-11-07": 103,
+      "2026-11-08": 74,
+      "2026-11-09": 73,
+      "2026-11-10": 107,
+      "2026-11-11": 135,
+      "2026-11-12": 109,
+      "2026-11-13": 71,
+      "2026-11-14": 89,
+      "2026-11-15": 97,
+      "2026-11-16": 88,
+      "2026-11-17": 94,
+      "2026-11-18": 69,
+      "2026-11-19": 87,
+      "2026-11-20": 78,
+      "2026-11-21": 56,
+      "2026-11-22": 55,
+      "2026-11-23": 78,
+      "2026-11-24": 188,
+      "2026-11-25": 80,
+      "2026-11-26": 106,
+      "2026-11-27": 109,
+      "2026-11-28": 53,
+      "2026-11-29": 79,
+      "2026-11-30": 152,
+      "2026-12-01": 61,
+      "2026-12-02": 143,
+      "2026-12-03": 56
     }
   },
   "last7Days": {
-    "count": 638,
-    "uniqueTracks": 359,
-    "uniqueArtists": 201,
-    "uniqueAlbums": 269,
-    "totalHours": 36,
+    "count": 686,
+    "uniqueTracks": 478,
+    "uniqueArtists": 281,
+    "uniqueAlbums": 394,
+    "totalHours": 39,
     "topArtists": [
       {
-        "name": "ooes",
-        "count": 56,
-        "pct": 8.8
-      },
-      {
-        "name": "Will Wood and the Tapeworms",
-        "count": 41,
-        "pct": 6.4
-      },
-      {
-        "name": "Kevin Penkin",
+        "name": "CUPSIZE",
         "count": 34,
-        "pct": 5.3
+        "pct": 5
       },
       {
-        "name": "Will Wood",
-        "count": 24,
+        "name": "hitomi",
+        "count": 34,
+        "pct": 5
+      },
+      {
+        "name": "Mirèle",
+        "count": 30,
+        "pct": 4.4
+      },
+      {
+        "name": "C418",
+        "count": 26,
         "pct": 3.8
       },
       {
-        "name": "breskina",
-        "count": 22,
-        "pct": 3.4
+        "name": "68+1",
+        "count": 24,
+        "pct": 3.5
       },
       {
-        "name": "The Long Faces",
-        "count": 21,
-        "pct": 3.3
+        "name": "Солова",
+        "count": 20,
+        "pct": 2.9
       },
       {
-        "name": "конец солнечных дней",
-        "count": 17,
-        "pct": 2.7
+        "name": "Shiro Sagisu",
+        "count": 16,
+        "pct": 2.3
       },
       {
-        "name": "Mili",
-        "count": 14,
+        "name": "Swetsi",
+        "count": 15,
         "pct": 2.2
       },
       {
-        "name": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "count": 13,
-        "pct": 2
+        "name": "Roselia",
+        "count": 15,
+        "pct": 2.2
       },
       {
-        "name": "Евгений Мухин",
-        "count": 12,
-        "pct": 1.9
+        "name": "ooes",
+        "count": 11,
+        "pct": 1.6
       },
       {
-        "name": "Kevin Penkin, immi",
+        "name": "Евтела, Солова",
+        "count": 10,
+        "pct": 1.5
+      },
+      {
+        "name": "катя милтей",
+        "count": 10,
+        "pct": 1.5
+      },
+      {
+        "name": "エモくてオルタナでカッコいい, ippo.tsk",
         "count": 9,
-        "pct": 1.4
-      },
-      {
-        "name": "Kevin Penkin, Mori Calliope",
-        "count": 9,
-        "pct": 1.4
-      },
-      {
-        "name": "Keys",
-        "count": 8,
         "pct": 1.3
       },
       {
-        "name": "Kensuke Ushio",
+        "name": "Король и шут",
         "count": 8,
-        "pct": 1.3
-      },
-      {
-        "name": "MONGOPSY",
-        "count": 8,
-        "pct": 1.3
-      },
-      {
-        "name": "Lurve",
-        "count": 8,
-        "pct": 1.3
-      },
-      {
-        "name": "Kaymo, J-OK",
-        "count": 7,
-        "pct": 1.1
+        "pct": 1.2
       },
       {
         "name": "Валентин Стрыкало",
+        "count": 7,
+        "pct": 1
+      },
+      {
+        "name": "Radiohead",
+        "count": 7,
+        "pct": 1
+      },
+      {
+        "name": "Soldout",
         "count": 6,
         "pct": 0.9
       },
       {
-        "name": "Yorushika",
+        "name": "Iyowa, Rei Adachi",
         "count": 6,
         "pct": 0.9
       },
       {
-        "name": "Aiobahn",
+        "name": "The Girl Next Door",
         "count": 6,
         "pct": 0.9
       },
       {
-        "name": "Ляпис Трубецкой",
+        "name": "Сова",
         "count": 6,
         "pct": 0.9
       },
       {
-        "name": "radiotehnika, ANAIT",
+        "name": "Kevin Penkin",
+        "count": 6,
+        "pct": 0.9
+      },
+      {
+        "name": "Pantera Blue",
+        "count": 6,
+        "pct": 0.9
+      },
+      {
+        "name": "VIOLENT VIRA",
+        "count": 6,
+        "pct": 0.9
+      },
+      {
+        "name": "Overrated",
         "count": 6,
         "pct": 0.9
       },
       {
         "name": "zhanulka",
         "count": 5,
-        "pct": 0.8
+        "pct": 0.7
       },
       {
-        "name": "Molchat Doma",
+        "name": "конец солнечных дней",
         "count": 5,
-        "pct": 0.8
+        "pct": 0.7
       },
       {
-        "name": "32ki",
+        "name": "ANAZED",
         "count": 5,
-        "pct": 0.8
+        "pct": 0.7
       },
       {
-        "name": "Far",
+        "name": "Инструкция по Выживанию",
         "count": 5,
-        "pct": 0.8
+        "pct": 0.7
       },
       {
-        "name": "ヨルシカ",
-        "count": 5,
-        "pct": 0.8
-      },
-      {
-        "name": "Penelope Scott",
-        "count": 5,
-        "pct": 0.8
-      },
-      {
-        "name": "Yutaka Yamada",
+        "name": "MIMIDEATH",
         "count": 4,
         "pct": 0.6
+      },
+      {
+        "name": "wiv, 68+1",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "XRUSTALIC",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Swetsi, bir kyz",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Артур Пирожков",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "plenka",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Kensuke Ushio",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Polina Porokhova",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Комсомольск",
+        "count": 4,
+        "pct": 0.6
+      },
+      {
+        "name": "Солова, Mirèle",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "Garoad",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "ask eternity",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "Aurelio Voltaire",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "ooes, Pantera Blue",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "Rammstein",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "Sawano Hiroyuki",
+        "count": 3,
+        "pct": 0.4
+      },
+      {
+        "name": "TOKYOPILL",
+        "count": 3,
+        "pct": 0.4
       },
       {
         "name": "ooes, APEX",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Siinamota",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Кино",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "breskina, Перемотка",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Fresca",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Maran",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Kyle Gabler & Jonny Trengrove",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Tsukasa Saitoh",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Король и шут",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Как Никогда",
-        "count": 4,
-        "pct": 0.6
-      },
-      {
-        "name": "Pinata",
         "count": 3,
-        "pct": 0.5
+        "pct": 0.4
       },
       {
-        "name": "КОМПАС!",
+        "name": "Takeshi Abo",
         "count": 3,
-        "pct": 0.5
+        "pct": 0.4
       },
       {
-        "name": "YOASOBI",
+        "name": "t.A.T.u.",
         "count": 3,
-        "pct": 0.5
+        "pct": 0.4
       },
       {
-        "name": "Kenshi Yonezu",
+        "name": "venvn",
         "count": 3,
-        "pct": 0.5
+        "pct": 0.4
       },
       {
-        "name": "nee",
+        "name": "Mirèle, Ilya Gadaev",
         "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "Твин Пикс",
-        "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "забей, лерочка",
-        "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "Рудольф Страусов",
-        "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "Земфира",
-        "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "Глюк'oZa",
-        "count": 3,
-        "pct": 0.5
-      },
-      {
-        "name": "5opka, MellSher",
-        "count": 3,
-        "pct": 0.5
+        "pct": 0.4
       }
     ],
     "topAlbums": [
       {
-        "artist": "ooes",
-        "album": "когда наступит конец света",
+        "artist": "hitomi",
+        "album": "Angel Feather Voice",
         "count": 32,
-        "albumId": "a783cd52-04ec-41d2-a874-d8c53898ed3e"
+        "albumId": "1bddc4d9-8c41-4e90-ac39-b4def4a82e48"
       },
       {
-        "artist": "Kevin Penkin",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 31,
-        "albumId": ""
+        "artist": "CUPSIZE",
+        "album": "Заставь меня плакать",
+        "count": 25,
+        "albumId": "f8ce638e-911e-4f99-9222-cc1a28762567"
       },
       {
-        "artist": "Will Wood and the Tapeworms",
-        "album": "SELF-iSH 2026",
-        "count": 30,
-        "albumId": "de6b67a0-cbed-4559-84d8-08b041cc80be"
-      },
-      {
-        "artist": "Will Wood",
-        "album": "The Normal Album",
+        "artist": "C418",
+        "album": "Minecraft - Volume Beta",
         "count": 24,
-        "albumId": "36cee6e7-a071-460a-81a3-2b261da7d70f"
+        "albumId": "5d179bca-6305-487d-8e33-5a895f79424c"
       },
       {
-        "artist": "The Long Faces",
-        "album": "Jane!",
-        "count": 21,
-        "albumId": "d37306fd-8683-45a2-ad93-8adc7039be8b"
+        "artist": "Shiro Sagisu",
+        "album": "Evangelion Piano Forte",
+        "count": 16,
+        "albumId": "1f2224a9-291c-42d0-935a-41ca97de8ed3"
       },
       {
-        "artist": "ooes",
-        "album": "мои (твои) тёмные желания",
+        "artist": "Mirèle",
+        "album": "(твои) части (моего) тела",
         "count": 15,
-        "albumId": "cb14b92b-2390-4390-8a55-5cafabd5b8dd"
-      },
-      {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 13,
         "albumId": ""
       },
       {
-        "artist": "Евгений Мухин",
-        "album": "Без альбома",
+        "artist": "Солова",
+        "album": "погода",
         "count": 12,
-        "albumId": ""
+        "albumId": "00d6d9d1-3a89-4908-b838-cb6fa5cd5606"
       },
       {
-        "artist": "Will Wood and the Tapeworms",
-        "album": "Everything Is a Lot",
-        "count": 10,
-        "albumId": "a4868ff5-b8ad-4ffc-8567-dac67c69cefe"
-      },
-      {
-        "artist": "конец солнечных дней",
-        "album": "счастье, что хочу найти",
+        "artist": "エモくてオルタナでカッコいい, ippo.tsk",
+        "album": "Eingebrannt",
         "count": 9,
-        "albumId": ""
+        "albumId": "ddc86284-9381-49de-8a96-f9faca950731"
       },
       {
-        "artist": "Kevin Penkin, immi",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "albumId": ""
+        "artist": "Солова",
+        "album": "хочу сходить с тобой в кино",
+        "count": 8,
+        "albumId": "33b58d50-2154-466d-be25-125b9acf5260"
       },
       {
-        "artist": "Kevin Penkin, Mori Calliope",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "albumId": ""
-      },
-      {
-        "artist": "Lurve",
-        "album": "Run, Get Drunk & Fall in Love Again",
+        "artist": "Swetsi",
+        "album": "angels",
         "count": 8,
         "albumId": ""
       },
       {
-        "artist": "MONGOPSY",
-        "album": "i composed this at midnight with no time left",
-        "count": 7,
-        "albumId": ""
+        "artist": "Roselia",
+        "album": "Wahl",
+        "count": 8,
+        "albumId": "9490e593-266f-4e46-9d7f-44f168552907"
       },
       {
-        "artist": "Kaymo, J-OK",
-        "album": "Nocturnal",
-        "count": 7,
-        "albumId": ""
+        "artist": "Soldout",
+        "album": "Le Paradis Perdu (Soundtrack from Haemers)",
+        "count": 6,
+        "albumId": "ae4d85a2-5ce4-4119-846a-63a683d1b2b8"
       },
       {
-        "artist": "Mili",
-        "album": "Без альбома",
+        "artist": "Iyowa, Rei Adachi",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
         "count": 6,
         "albumId": ""
       },
       {
-        "artist": "Ляпис Трубецкой",
-        "album": "Без альбома",
+        "artist": "катя милтей",
+        "album": "День сурка",
         "count": 6,
         "albumId": ""
       },
       {
-        "artist": "radiotehnika, ANAIT",
-        "album": "взлётная полоса",
+        "artist": "Overrated",
+        "album": "Lost Love",
         "count": 6,
-        "albumId": "c193c5e7-7b6d-48b8-a1a2-6fb4293730e7"
+        "albumId": ""
       },
       {
-        "artist": "Molchat Doma",
-        "album": "Без альбома",
+        "artist": "Король и шут",
+        "album": "Акустический альбом",
         "count": 5,
         "albumId": ""
       },
       {
-        "artist": "32ki",
-        "album": "Без альбома",
+        "artist": "Swetsi",
+        "album": "холод",
         "count": 5,
         "albumId": ""
       },
       {
-        "artist": "breskina",
-        "album": "Когда-нибудь всё сбудется",
+        "artist": "Mirèle",
+        "album": "Мрак привет",
+        "count": 5,
+        "albumId": "b29f6ecf-7c0f-4095-b842-0209438f49ef"
+      },
+      {
+        "artist": "Инструкция по Выживанию",
+        "album": "Конфронтация в Москве",
         "count": 5,
         "albumId": ""
       },
       {
-        "artist": "Kensuke Ushio",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 5,
-        "albumId": ""
+        "artist": "MIMIDEATH",
+        "album": "Effective. Power",
+        "count": 4,
+        "albumId": "5cfa8773-e8b4-4a5d-b858-4d8230aa27ed"
       },
       {
-        "artist": "ヨルシカ",
-        "album": "晴る",
-        "count": 5,
-        "albumId": "e9910348-ca61-4975-8f52-7ad720cbabbb"
+        "artist": "ooes",
+        "album": "когда наступит конец света",
+        "count": 4,
+        "albumId": "a783cd52-04ec-41d2-a874-d8c53898ed3e"
       },
       {
-        "artist": "breskina",
-        "album": "человек",
-        "count": 5,
-        "albumId": ""
+        "artist": "Swetsi, bir kyz",
+        "album": "better luck next time",
+        "count": 4,
+        "albumId": "5af191e5-f76b-453e-b960-bb334b2136b6"
       },
       {
-        "artist": "Penelope Scott",
-        "album": "Hazards",
-        "count": 5,
-        "albumId": "38f4436a-06a4-464c-aa39-6b3a747635ad"
+        "artist": "CUPSIZE",
+        "album": "неуравновешеннолетниепесни Pt.1",
+        "count": 4,
+        "albumId": "244bd004-8df6-4f4d-aa8a-148e83212e72"
       },
       {
-        "artist": "Yutaka Yamada",
-        "album": "東京喰種 (Jack) [Original Soundtrack]",
+        "artist": "Roselia",
+        "album": "Anfang",
+        "count": 4,
+        "albumId": "13bafc47-38ff-49f5-a6ed-deae3e19cd8b"
+      },
+      {
+        "artist": "Евтела, Солова",
+        "album": "Блюр",
         "count": 4,
         "albumId": ""
       },
       {
-        "artist": "ooes, APEX",
-        "album": "Мне не страшно",
+        "artist": "Артур Пирожков",
+        "album": "Плачь, детка!",
         "count": 4,
         "albumId": ""
       },
       {
-        "artist": "Mili",
-        "album": "To Kill a Living Book -for Library Of Ruina-",
+        "artist": "Polina Porokhova",
+        "album": "My Funny Valentine (Unplugged & Acoustic Performance)",
         "count": 4,
-        "albumId": "adaf2ea0-0109-4392-a45a-20cdfc0bfe5a"
+        "albumId": ""
+      },
+      {
+        "artist": "Солова, Mirèle",
+        "album": "погода",
+        "count": 3,
+        "albumId": "00d6d9d1-3a89-4908-b838-cb6fa5cd5606"
       },
       {
         "artist": "Валентин Стрыкало",
         "album": "Часть чего-то большего",
-        "count": 4,
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Siinamota",
-        "album": "Без альбома",
-        "count": 4,
+        "artist": "wiv, 68+1",
+        "album": "fragments of a dream",
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "конец солнечных дней",
-        "album": "Обычный грустный реализм",
-        "count": 4,
+        "artist": "68+1",
+        "album": "meaning",
+        "count": 3,
+        "albumId": "806c909f-d6ea-4c3d-aeb1-6d046eb93f1a"
+      },
+      {
+        "artist": "XRUSTALIC",
+        "album": "UNF0ЯGNVИNG",
+        "count": 3,
+        "albumId": "4dd08277-cf64-48c1-9ea9-eca5482c3475"
+      },
+      {
+        "artist": "ask eternity",
+        "album": "caterpillar",
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "breskina",
-        "album": "the son",
-        "count": 4,
+        "artist": "Сова",
+        "album": "В памяти навечно",
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "breskina, Перемотка",
-        "album": "остаться здесь",
-        "count": 4,
+        "artist": "Aurelio Voltaire",
+        "album": "Ooky Spooky",
+        "count": 3,
+        "albumId": "62186d8a-3a70-4a4c-b54f-c1b8d0dfc175"
+      },
+      {
+        "artist": "Kevin Penkin",
+        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK 2",
+        "count": 3,
+        "albumId": "de845dac-7e1b-420c-858d-f69aa5cf47b5"
+      },
+      {
+        "artist": "ooes, Pantera Blue",
+        "album": "la nostalgia lleva mi nombre",
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Keys",
-        "album": "of an effervescent soul",
-        "count": 4,
+        "artist": "plenka",
+        "album": "Angle",
+        "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Kyle Gabler & Jonny Trengrove",
-        "album": "World of Goo 2 (Original Game Soundtrack)",
-        "count": 4,
-        "albumId": ""
+        "artist": "Kevin Penkin",
+        "album": "TV SERIES ”MADE IN ABYSS: THE GOLDEN CITY OF THE SCORCHING SUN”",
+        "count": 3,
+        "albumId": "ebb4db8f-8352-434b-8e20-89d8453929fc"
       },
       {
-        "artist": "Tsukasa Saitoh",
-        "album": "ELDEN RING ORIGINAL SOUND TRACK",
-        "count": 4,
-        "albumId": ""
-      },
-      {
-        "artist": "Как Никогда",
-        "album": "Издалека",
-        "count": 4,
-        "albumId": ""
-      },
-      {
-        "artist": "ooes",
-        "album": "магия",
+        "artist": "Kensuke Ushio",
+        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
         "count": 3,
         "albumId": ""
       },
@@ -3061,608 +3100,588 @@
         "albumId": "e3c46ac8-4f79-4031-b2e1-25e7688db228"
       },
       {
-        "artist": "Yorushika",
-        "album": "Bubble",
+        "artist": "ANAZED",
+        "album": "Патологоанатом",
         "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Aiobahn",
-        "album": "Без альбома",
+        "artist": "ooes, APEX",
+        "album": "Мне не страшно",
         "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Pinata",
-        "album": "Без альбома",
+        "artist": "ooes",
+        "album": "fade",
         "count": 3,
         "albumId": ""
       },
       {
-        "artist": "КОМПАС!",
-        "album": "Без альбома",
+        "artist": "Mirèle, Ilya Gadaev",
+        "album": "Мрак привет",
+        "count": 3,
+        "albumId": "b29f6ecf-7c0f-4095-b842-0209438f49ef"
+      },
+      {
+        "artist": "Валентин Стрыкало",
+        "album": "Смирись и расслабься",
         "count": 3,
         "albumId": ""
       },
       {
-        "artist": "Aiobahn",
-        "album": "Internet Yamero / 月虹蝶",
+        "artist": "Lllyric?",
+        "album": "Looking For The Answer",
         "count": 3,
+        "albumId": "86e7a5e1-60bf-43c5-8833-55c13e767504"
+      },
+      {
+        "artist": "ascendant vierge, Rebeka Warrior",
+        "album": "Je connais déjà",
+        "count": 2,
         "albumId": ""
       },
       {
-        "artist": "Кино",
-        "album": "Без альбома",
-        "count": 3,
+        "artist": "ARTD4RV, Kasane Teto",
+        "album": "Meat Doll",
+        "count": 2,
         "albumId": ""
       },
       {
-        "artist": "nee",
-        "album": "Continue",
-        "count": 3,
-        "albumId": ""
+        "artist": "いのうつはSA, ついなちゃん",
+        "album": "忘れものセンターにまたね！",
+        "count": 2,
+        "albumId": "f73d1704-b016-48f4-84bb-40cddc083553"
       },
       {
-        "artist": "Yorushika",
-        "album": "Natsukusa ga Jyama wo Suru",
-        "count": 3,
-        "albumId": "f91e18ab-89d7-458f-b7be-95b2c416cab0"
-      },
-      {
-        "artist": "breskina",
-        "album": "за облаками",
-        "count": 3,
-        "albumId": ""
-      },
-      {
-        "artist": "Fresca",
-        "album": "we will meet again // farewell, my love",
-        "count": 3,
-        "albumId": ""
-      },
-      {
-        "artist": "Земфира",
-        "album": "Земфира",
-        "count": 3,
+        "artist": "The Girl Next Door",
+        "album": "it happened again, pretty bad this time",
+        "count": 2,
         "albumId": ""
       }
     ],
     "topTracks": [
       {
-        "artist": "The Long Faces",
-        "track": "Jane!",
-        "album": "Jane!",
-        "count": 21,
+        "artist": "C418",
+        "track": "Eleven",
+        "album": "Minecraft - Volume Beta",
+        "count": 24,
+        "streak": 23
+      },
+      {
+        "artist": "hitomi",
+        "track": "Masquerade",
+        "album": "Angel Feather Voice",
+        "count": 16,
+        "streak": 4
+      },
+      {
+        "artist": "Shiro Sagisu",
+        "track": "A01_clone_miyagi",
+        "album": "Evangelion Piano Forte",
+        "count": 14,
         "streak": 14
       },
       {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "track": "Awakening Mystery",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 10,
-        "streak": 2
+        "artist": "hitomi",
+        "track": "Innocent days",
+        "album": "Angel Feather Voice",
+        "count": 12,
+        "streak": 5
       },
       {
-        "artist": "Kevin Penkin, immi",
-        "track": "RIKO NIKUNABE",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
+        "artist": "エモくてオルタナでカッコいい, ippo.tsk",
+        "track": "underneath the sun",
+        "album": "Eingebrannt",
         "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "Kevin Penkin, Mori Calliope",
-        "track": "Chain of the Abyss",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 9,
-        "streak": 1
-      },
-      {
-        "artist": "Will Wood",
-        "track": "BlackBoxWarrior - OKULTRA",
-        "album": "The Normal Album",
-        "count": 8,
-        "streak": 3
-      },
-      {
-        "artist": "Will Wood",
-        "track": "Love, Me Normally",
-        "album": "The Normal Album",
-        "count": 8,
-        "streak": 2
-      },
-      {
-        "artist": "Lurve",
-        "track": "Don't Read This Message, Please",
-        "album": "Run, Get Drunk & Fall in Love Again",
-        "count": 8,
         "streak": 4
       },
       {
-        "artist": "Will Wood and the Tapeworms",
-        "track": "Dr. Sunshine Is Dead",
-        "album": "SELF-iSH 2026",
-        "count": 7,
+        "artist": "Солова",
+        "track": "хочу сходить с тобой в кино",
+        "album": "хочу сходить с тобой в кино",
+        "count": 8,
         "streak": 1
       },
       {
-        "artist": "MONGOPSY",
-        "track": "i composed this at midnight with no time left",
-        "album": "i composed this at midnight with no time left",
-        "count": 7,
-        "streak": 1
-      },
-      {
-        "artist": "Kaymo, J-OK",
-        "track": "Loop 10",
-        "album": "Nocturnal",
-        "count": 7,
-        "streak": 1
-      },
-      {
-        "artist": "ooes",
-        "track": "вместе",
-        "album": "когда наступит конец света",
+        "artist": "Iyowa, Rei Adachi",
+        "track": "Heat abnormal (feat. Rei Adachi)",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
         "count": 6,
+        "streak": 5
+      },
+      {
+        "artist": "катя милтей",
+        "track": "День сурка",
+        "album": "День сурка",
+        "count": 6,
+        "streak": 5
+      },
+      {
+        "artist": "Overrated",
+        "track": "Lost Love",
+        "album": "Lost Love",
+        "count": 6,
+        "streak": 6
+      },
+      {
+        "artist": "Swetsi",
+        "track": "angels",
+        "album": "angels",
+        "count": 5,
         "streak": 1
       },
       {
-        "artist": "Ляпис Трубецкой",
-        "track": "Ляпис Трубецкой - Капитал",
-        "album": "Без альбома",
-        "count": 6,
+        "artist": "Swetsi",
+        "track": "холод",
+        "album": "холод",
+        "count": 5,
+        "streak": 1
+      },
+      {
+        "artist": "Roselia",
+        "track": "Fire Bird",
+        "album": "Wahl",
+        "count": 5,
+        "streak": 2
+      },
+      {
+        "artist": "Инструкция по Выживанию",
+        "track": "Афганский синдром",
+        "album": "Конфронтация в Москве",
+        "count": 5,
+        "streak": 5
+      },
+      {
+        "artist": "Soldout",
+        "track": "Pourquoi",
+        "album": "Le Paradis Perdu (Soundtrack from Haemers)",
+        "count": 4,
+        "streak": 1
+      },
+      {
+        "artist": "MIMIDEATH",
+        "track": "if god didnt want us to snort worms he wouldn't have made them cylindrical!",
+        "album": "Effective. Power",
+        "count": 4,
+        "streak": 2
+      },
+      {
+        "artist": "Солова",
+        "track": "обла.ком",
+        "album": "погода",
+        "count": 4,
+        "streak": 1
+      },
+      {
+        "artist": "Swetsi, bir kyz",
+        "track": "poison 2",
+        "album": "better luck next time",
+        "count": 4,
+        "streak": 1
+      },
+      {
+        "artist": "Артур Пирожков",
+        "track": "Плачь, Детка!",
+        "album": "Плачь, детка!",
+        "count": 4,
+        "streak": 1
+      },
+      {
+        "artist": "hitomi",
+        "track": "Stories",
+        "album": "Angel Feather Voice",
+        "count": 4,
+        "streak": 1
+      },
+      {
+        "artist": "Mirèle",
+        "track": "слова/строчка/песня/ты (i wrote a song about you)",
+        "album": "(твои) части (моего) тела",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "Солова, Mirèle",
+        "track": "краски",
+        "album": "погода",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "68+1",
+        "track": "meaning",
+        "album": "meaning",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "Swetsi",
+        "track": "angels - speed up",
+        "album": "angels",
+        "count": 3,
+        "streak": 2
+      },
+      {
+        "artist": "XRUSTALIC",
+        "track": "RWGWNWR@T!0N",
+        "album": "UNF0ЯGNVИNG",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "ask eternity",
+        "track": "caterpillar",
+        "album": "caterpillar",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "БУДКА",
+        "album": "Заставь меня плакать",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "розовая могила",
+        "album": "Заставь меня плакать",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "следак",
+        "album": "Заставь меня плакать",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "верёвка",
+        "album": "Заставь меня плакать",
+        "count": 3,
+        "streak": 2
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "дьявол!",
+        "album": "неуравновешеннолетниепесни Pt.1",
+        "count": 3,
+        "streak": 1
+      },
+      {
+        "artist": "Aurelio Voltaire",
+        "track": "Zombie Prostitute",
+        "album": "Ooky Spooky",
+        "count": 3,
         "streak": 3
       },
       {
-        "artist": "radiotehnika, ANAIT",
-        "track": "песня поздних поездов",
-        "album": "взлётная полоса",
-        "count": 6,
+        "artist": "plenka",
+        "track": "When You Find Me - Bonus Track",
+        "album": "Angle",
+        "count": 3,
         "streak": 2
       },
       {
-        "artist": "конец солнечных дней",
-        "track": "счастье, что хочу найти",
-        "album": "счастье, что хочу найти",
-        "count": 5,
-        "streak": 2
-      },
-      {
-        "artist": "32ki",
-        "track": "肆足歩行 / 足立レイV6 - Walking with you",
-        "album": "Без альбома",
-        "count": 5,
-        "streak": 2
-      },
-      {
-        "artist": "breskina",
-        "track": "Песня про мечты",
-        "album": "Когда-нибудь всё сбудется",
-        "count": 5,
-        "streak": 2
-      },
-      {
-        "artist": "Kensuke Ushio",
-        "track": "slow summer eve",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "count": 5,
-        "streak": 4
-      },
-      {
-        "artist": "ヨルシカ",
-        "track": "晴る",
-        "album": "晴る",
-        "count": 5,
-        "streak": 1
-      },
-      {
-        "artist": "Will Wood and the Tapeworms",
-        "track": "Hand Me My Shovel, I'm Going In! - 2015 Demo/Pre-Mix",
-        "album": "SELF-iSH 2026",
-        "count": 5,
-        "streak": 1
-      },
-      {
-        "artist": "Penelope Scott",
-        "track": "Dead Girls",
-        "album": "Hazards",
-        "count": 5,
-        "streak": 3
-      },
-      {
-        "artist": "Will Wood",
-        "track": "2econd 2ight 2eer (that was fun, goodbye.)",
-        "album": "The Normal Album",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Yutaka Yamada",
-        "track": "Nine",
-        "album": "東京喰種 (Jack) [Original Soundtrack]",
-        "count": 4,
-        "streak": 4
-      },
-      {
-        "artist": "Siinamota",
-        "track": "椎名もた(siinamota) - Young Girl A / 少女A",
-        "album": "Без альбома",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Mili",
-        "track": "Library of Ruina",
-        "album": "Без альбома",
-        "count": 4,
-        "streak": 2
-      },
-      {
-        "artist": "breskina",
-        "track": "the son",
-        "album": "the son",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "breskina, Перемотка",
-        "track": "остаться здесь",
-        "album": "остаться здесь",
-        "count": 4,
-        "streak": 2
-      },
-      {
-        "artist": "Keys",
-        "track": "of an effervescent soul",
-        "album": "of an effervescent soul",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Kyle Gabler & Jonny Trengrove",
-        "track": "Years Of Work",
-        "album": "World of Goo 2 (Original Game Soundtrack)",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Will Wood and the Tapeworms",
-        "track": "Thermodynamic Lawyer Esq, G.F.D.",
-        "album": "Everything Is a Lot",
-        "count": 4,
-        "streak": 2
-      },
-      {
-        "artist": "ooes",
-        "track": "на рассвете",
-        "album": "когда наступит конец света",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Евгений Мухин",
-        "track": "СТРИМ ЭРЕКЦИЙ (Powerwolf Cover)",
-        "album": "Без альбома",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "Как Никогда",
-        "track": "Издалека",
-        "album": "Издалека",
-        "count": 4,
+        "artist": "ANAZED",
+        "track": "Патологоанатом",
+        "album": "Патологоанатом",
+        "count": 3,
         "streak": 1
       },
       {
         "artist": "ooes",
-        "track": "замкнутость 88",
-        "album": "когда наступит конец света",
-        "count": 4,
-        "streak": 1
-      },
-      {
-        "artist": "ooes",
-        "track": "магия",
-        "album": "магия",
+        "track": "fade",
+        "album": "fade",
         "count": 3,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin",
-        "track": "Vortex of 2000 Years",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
+        "artist": "Mirèle, Ilya Gadaev",
+        "track": "Контроль",
+        "album": "Мрак привет",
         "count": 3,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin",
-        "track": "Hanezeve Ländler",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
+        "artist": "Lllyric?",
+        "track": "Looking For The Answer",
+        "album": "Looking For The Answer",
         "count": 3,
+        "streak": 2
+      },
+      {
+        "artist": "ascendant vierge, Rebeka Warrior",
+        "track": "Je connais déjà",
+        "album": "Je connais déjà",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "track": "Inside the Fairy Tale",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 3,
+        "artist": "Soldout",
+        "track": "La nuit",
+        "album": "Le Paradis Perdu (Soundtrack from Haemers)",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin",
-        "track": "Sosu",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 3,
+        "artist": "ARTD4RV, Kasane Teto",
+        "track": "Meat Doll",
+        "album": "Meat Doll",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin",
-        "track": "Death in Prayer",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 3,
+        "artist": "いのうつはSA, ついなちゃん",
+        "track": "忘れものセンターにまたね！ (feat. ついなちゃん)",
+        "album": "忘れものセンターにまたね！",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Kevin Penkin",
-        "track": "Hail Hex",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "count": 3,
+        "artist": "The Girl Next Door",
+        "track": "it happened again, pretty bad this time",
+        "album": "it happened again, pretty bad this time",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Yorushika",
-        "track": "Bubble",
-        "album": "Bubble",
-        "count": 3,
+        "artist": "Апатія, SadSvit",
+        "track": "Естафета страждань",
+        "album": "Естафета страждань",
+        "count": 2,
         "streak": 1
       },
       {
-        "artist": "Aiobahn",
-        "track": "Aiobahn +81 feat. DEMONDICE - DEMON'S SHOT (Official MV)",
+        "artist": "Sugure Joka • Умное перемешивание",
+        "track": "We're in the 70s when I loved you",
+        "album": "chill af breakcore",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "wiv, 68+1",
+        "track": "derealization",
+        "album": "fragments of a dream",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "Namitape",
+        "track": "ミラレルミラー",
+        "album": "Flitter",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "Король и шут",
+        "track": "Прыгну со Скалы",
+        "album": "Акустический альбом",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "Солова",
+        "track": "солнце",
+        "album": "погода",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "Евтела, Солова",
+        "track": "Сонно",
+        "album": "Прочее",
+        "count": 2,
+        "streak": 1
+      },
+      {
+        "artist": "Garoad",
+        "track": "Your Love Is a Drug (Insaneintherain Arrange) (Bonus Track)",
         "album": "Без альбома",
-        "count": 3,
-        "streak": 1
+        "count": 2,
+        "streak": 2
       },
       {
-        "artist": "Евгений Мухин",
-        "track": "МИХАИЛ",
-        "album": "Без альбома",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "Pinata",
-        "track": "I'm talking to you!",
-        "album": "Без альбома",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "КОМПАС!",
-        "track": "Еврейская народная ТЯЖЁЛАЯ",
-        "album": "Без альбома",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "Aiobahn",
-        "track": "INTERNET YAMERO",
-        "album": "Internet Yamero / 月虹蝶",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "Кино",
-        "track": "Кончится лето ft. 重音テト Kasane Teto",
-        "album": "Без альбома",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "Molchat Doma",
-        "track": "Molchat Doma - Sudno (dir. by @blood.doves)",
-        "album": "Без альбома",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "nee",
-        "track": "Continue",
-        "album": "Continue",
-        "count": 3,
-        "streak": 1
-      },
-      {
-        "artist": "конец солнечных дней",
-        "track": "Ностальгия",
-        "album": "Обычный грустный реализм",
-        "count": 3,
+        "artist": "CUPSIZE",
+        "track": "семнадцать ножевых",
+        "album": "Заставь меня плакать",
+        "count": 2,
         "streak": 1
       }
     ],
     "topStreaks": [
       {
-        "artist": "The Long Faces",
-        "track": "Jane!",
-        "album": "Jane!",
+        "artist": "C418",
+        "track": "Eleven",
+        "album": "Minecraft - Volume Beta",
+        "streak": 23,
+        "totalPlays": 24
+      },
+      {
+        "artist": "Shiro Sagisu",
+        "track": "A01_clone_miyagi",
+        "album": "Evangelion Piano Forte",
         "streak": 14,
-        "totalPlays": 21
+        "totalPlays": 14
       },
       {
-        "artist": "Yutaka Yamada",
-        "track": "Nine",
-        "album": "東京喰種 (Jack) [Original Soundtrack]",
-        "streak": 4,
-        "totalPlays": 4
-      },
-      {
-        "artist": "Kensuke Ushio",
-        "track": "slow summer eve",
-        "album": "CHAINSAW MAN THE MOVIE: REZE ARC original soundtrack -summer's end-",
-        "streak": 4,
-        "totalPlays": 5
-      },
-      {
-        "artist": "Lurve",
-        "track": "Don't Read This Message, Please",
-        "album": "Run, Get Drunk & Fall in Love Again",
-        "streak": 4,
-        "totalPlays": 8
-      },
-      {
-        "artist": "Will Wood",
-        "track": "BlackBoxWarrior - OKULTRA",
-        "album": "The Normal Album",
-        "streak": 3,
-        "totalPlays": 8
-      },
-      {
-        "artist": "Ляпис Трубецкой",
-        "track": "Ляпис Трубецкой - Капитал",
-        "album": "Без альбома",
-        "streak": 3,
+        "artist": "Overrated",
+        "track": "Lost Love",
+        "album": "Lost Love",
+        "streak": 6,
         "totalPlays": 6
       },
       {
-        "artist": "Penelope Scott",
-        "track": "Dead Girls",
-        "album": "Hazards",
-        "streak": 3,
-        "totalPlays": 5
-      },
-      {
-        "artist": "конец солнечных дней",
-        "track": "счастье, что хочу найти",
-        "album": "счастье, что хочу найти",
-        "streak": 2,
-        "totalPlays": 5
-      },
-      {
-        "artist": "Johann Debussy",
-        "track": "Clair de Lune",
-        "album": "Clair de Lune",
-        "streak": 2,
-        "totalPlays": 2
-      },
-      {
-        "artist": "Kevin Penkin, The Woodgies, Hannah and Meghan",
-        "track": "Awakening Mystery",
-        "album": "MADE IN ABYSS ORIGINAL SOUNDTRACK (4)",
-        "streak": 2,
-        "totalPlays": 10
-      },
-      {
-        "artist": "32ki",
-        "track": "肆足歩行 / 足立レイV6 - Walking with you",
-        "album": "Без альбома",
-        "streak": 2,
-        "totalPlays": 5
-      },
-      {
-        "artist": "breskina",
-        "track": "Песня про мечты",
-        "album": "Когда-нибудь всё сбудется",
-        "streak": 2,
-        "totalPlays": 5
-      },
-      {
-        "artist": "breskina, Перемотка",
-        "track": "остаться здесь",
-        "album": "остаться здесь",
-        "streak": 2,
-        "totalPlays": 4
-      },
-      {
-        "artist": "Will Wood",
-        "track": "Love, Me Normally",
-        "album": "The Normal Album",
-        "streak": 2,
-        "totalPlays": 8
-      },
-      {
-        "artist": "Рудольф Страусов",
-        "track": "эшафот",
-        "album": "эшафот",
-        "streak": 2,
-        "totalPlays": 2
-      },
-      {
-        "artist": "Король и шут",
-        "track": "Лесник",
-        "album": "Будь как дома, путник...",
-        "streak": 2,
-        "totalPlays": 2
-      },
-      {
-        "artist": "вышел покурить, ooes",
-        "track": "помнишь ли ты меня?",
-        "album": "ненависть",
-        "streak": 2,
-        "totalPlays": 2
-      },
-      {
-        "artist": "radiotehnika, ANAIT",
-        "track": "песня поздних поездов",
-        "album": "взлётная полоса",
-        "streak": 2,
+        "artist": "Iyowa, Rei Adachi",
+        "track": "Heat abnormal (feat. Rei Adachi)",
+        "album": "Heat Abnormal (feat. Rei Adachi)",
+        "streak": 5,
         "totalPlays": 6
       },
       {
-        "artist": "Will Wood and the Tapeworms",
-        "track": "Thermodynamic Lawyer Esq, G.F.D.",
-        "album": "Everything Is a Lot",
+        "artist": "hitomi",
+        "track": "Innocent days",
+        "album": "Angel Feather Voice",
+        "streak": 5,
+        "totalPlays": 12
+      },
+      {
+        "artist": "катя милтей",
+        "track": "День сурка",
+        "album": "День сурка",
+        "streak": 5,
+        "totalPlays": 6
+      },
+      {
+        "artist": "Инструкция по Выживанию",
+        "track": "Афганский синдром",
+        "album": "Конфронтация в Москве",
+        "streak": 5,
+        "totalPlays": 5
+      },
+      {
+        "artist": "エモくてオルタナでカッコいい, ippo.tsk",
+        "track": "underneath the sun",
+        "album": "Eingebrannt",
+        "streak": 4,
+        "totalPlays": 9
+      },
+      {
+        "artist": "hitomi",
+        "track": "Masquerade",
+        "album": "Angel Feather Voice",
+        "streak": 4,
+        "totalPlays": 16
+      },
+      {
+        "artist": "Aurelio Voltaire",
+        "track": "Zombie Prostitute",
+        "album": "Ooky Spooky",
+        "streak": 3,
+        "totalPlays": 3
+      },
+      {
+        "artist": "MIMIDEATH",
+        "track": "if god didnt want us to snort worms he wouldn't have made them cylindrical!",
+        "album": "Effective. Power",
         "streak": 2,
         "totalPlays": 4
       },
       {
-        "artist": "Yorushika",
-        "track": "Say it.",
-        "album": "Natsukusa ga Jyama wo Suru",
+        "artist": "Swetsi",
+        "track": "angels - speed up",
+        "album": "angels",
         "streak": 2,
         "totalPlays": 3
+      },
+      {
+        "artist": "Garoad",
+        "track": "Your Love Is a Drug (Insaneintherain Arrange) (Bonus Track)",
+        "album": "Без альбома",
+        "streak": 2,
+        "totalPlays": 2
+      },
+      {
+        "artist": "CUPSIZE",
+        "track": "верёвка",
+        "album": "Заставь меня плакать",
+        "streak": 2,
+        "totalPlays": 3
+      },
+      {
+        "artist": "Roselia",
+        "track": "Fire Bird",
+        "album": "Wahl",
+        "streak": 2,
+        "totalPlays": 5
+      },
+      {
+        "artist": "plenka",
+        "track": "When You Find Me - Bonus Track",
+        "album": "Angle",
+        "streak": 2,
+        "totalPlays": 3
+      },
+      {
+        "artist": "Lllyric?",
+        "track": "Looking For The Answer",
+        "album": "Looking For The Answer",
+        "streak": 2,
+        "totalPlays": 3
+      },
+      {
+        "artist": "Lida, плм",
+        "track": "RАЙ [bonus track]",
+        "album": "77",
+        "streak": 2,
+        "totalPlays": 2
       }
     ],
     "maxStreakTrack": {
-      "artist": "The Long Faces",
-      "track": "Jane!",
-      "album": "Jane!",
-      "streak": 14,
-      "date": 1792965839000
+      "artist": "C418",
+      "track": "Eleven",
+      "album": "Minecraft - Volume Beta",
+      "streak": 23,
+      "date": 1796217922000
     },
     "hourly": [
-      44,
-      20,
-      8,
       0,
       0,
       0,
       0,
-      5,
-      23,
-      63,
-      37,
-      15,
-      53,
-      49,
-      27,
-      24,
-      35,
-      25,
-      24,
-      38,
-      31,
-      17,
+      1,
+      18,
+      3,
+      29,
       47,
-      53
+      51,
+      71,
+      63,
+      31,
+      18,
+      20,
+      47,
+      50,
+      39,
+      17,
+      53,
+      65,
+      60,
+      3,
+      0
     ],
     "daily": {
-      "2026-10-24": 71,
-      "2026-10-25": 74,
-      "2026-10-26": 119,
-      "2026-10-27": 129,
-      "2026-10-28": 95,
-      "2026-10-29": 73,
-      "2026-10-30": 52,
-      "2026-10-31": 25
+      "2026-11-26": 33,
+      "2026-11-27": 109,
+      "2026-11-28": 53,
+      "2026-11-29": 79,
+      "2026-11-30": 152,
+      "2026-12-01": 61,
+      "2026-12-02": 143,
+      "2026-12-03": 56
     }
   }
 }
