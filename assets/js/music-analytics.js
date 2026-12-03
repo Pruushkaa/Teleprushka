@@ -274,6 +274,7 @@
         };
     }
 
+    const DEFAULT_LASTFM_API_BASE = 'https://soft-unit-6793.imoziev66.workers.dev';
     const FATAL_LASTFM_ERROR_CODES = new Set([10, 26, 33]); // 10: Invalid key, 26: Suspended key, 33: Pro Required
     const blockedApiKeys = new Map();
     const inFlightRequests = new Map();
@@ -281,8 +282,18 @@
     function getLastFmApiBase() {
         const base = (typeof window !== 'undefined' && window.APP_CONFIG && window.APP_CONFIG.LASTFM_API_BASE)
             ? String(window.APP_CONFIG.LASTFM_API_BASE).trim()
-            : 'https://ws.audioscrobbler.com/2.0/';
-        return base || 'https://ws.audioscrobbler.com/2.0/';
+            : DEFAULT_LASTFM_API_BASE;
+        return base || DEFAULT_LASTFM_API_BASE;
+    }
+
+    function isProxyBase(baseUrl) {
+        const b = String(baseUrl || getLastFmApiBase()).toLowerCase();
+        return !b.includes('ws.audioscrobbler.com');
+    }
+
+    function hasValidAuthOrProxy(apiKey) {
+        if (isProxyBase()) return true;
+        return Boolean(apiKey && String(apiKey).trim().length >= 16);
     }
 
     function resetApiKeyBlock(apiKey) {
@@ -294,20 +305,23 @@
     }
 
     function isApiKeyBlocked(apiKey) {
+        if (isProxyBase()) return false;
         return Boolean(apiKey && blockedApiKeys.has(String(apiKey).trim()));
     }
 
     /**
      * Shared Last.fm JSON fetcher with in-flight deduplication, error-body parsing,
-     * and session circuit-breaker for fatal key errors (401/403, error 10/26/33).
+     * and session circuit-breaker for direct audioscrobbler key errors (401/403, error 10/26/33).
      */
     async function fetchLastFmJson(params) {
+        const base = getLastFmApiBase();
+        const usingProxy = isProxyBase(base);
         const cleanKey = String(params.api_key || '').trim();
-        if (cleanKey && blockedApiKeys.has(cleanKey)) {
+
+        if (!usingProxy && cleanKey && blockedApiKeys.has(cleanKey)) {
             throw blockedApiKeys.get(cleanKey);
         }
 
-        const base = getLastFmApiBase();
         const search = new URLSearchParams();
         for (const [k, v] of Object.entries(params)) {
             if (v !== undefined && v !== null && v !== '') {
@@ -340,7 +354,7 @@
                 const err = new Error(msg);
                 err.status = res.status;
                 err.code = errCode;
-                err.isFatalKeyError = res.status === 401 || res.status === 403 || (errCode !== null && FATAL_LASTFM_ERROR_CODES.has(errCode));
+                err.isFatalKeyError = !usingProxy && (res.status === 401 || res.status === 403 || (errCode !== null && FATAL_LASTFM_ERROR_CODES.has(errCode)));
                 if (err.isFatalKeyError && cleanKey) {
                     blockedApiKeys.set(cleanKey, err);
                 }

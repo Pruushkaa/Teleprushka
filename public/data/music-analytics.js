@@ -281,8 +281,8 @@
     function getLastFmApiBase() {
         const base = (typeof window !== 'undefined' && window.APP_CONFIG && window.APP_CONFIG.LASTFM_API_BASE)
             ? String(window.APP_CONFIG.LASTFM_API_BASE).trim()
-            : 'https://ws.audioscrobbler.com/2.0/';
-        return base || 'https://ws.audioscrobbler.com/2.0/';
+            : 'https://soft-unit-6793.imoziev66.workers.dev/';
+        return base || 'https://soft-unit-6793.imoziev66.workers.dev/';
     }
 
     function resetApiKeyBlock(apiKey) {

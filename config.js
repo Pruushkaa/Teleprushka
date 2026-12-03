@@ -13,7 +13,7 @@ window.APP_CONFIG = {
     // Бесплатная регистрация: https://www.last.fm/api/account/create
     LASTFM_API_KEY: '684b6a85757601272919018585e32a99',
     LASTFM_POLL_INTERVAL_MS: 30000, // Интервал опроса Now Playing: 30 секунд
-    LASTFM_API_BASE: 'https://ws.audioscrobbler.com/2.0/',
+    LASTFM_API_BASE: 'https://soft-unit-6793.imoziev66.workers.dev',
 
     // iTunes Preview API
     ITUNES_SEARCH_BASE: 'https://itunes.apple.com/search',

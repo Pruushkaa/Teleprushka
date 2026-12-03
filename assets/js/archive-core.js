@@ -19,6 +19,7 @@
     const DEFAULT_CONFIG = {
         LASTFM_USER: 'Pruushkaa',
         LASTFM_API_KEY: '684b6a85757601272919018585e32a99',
+        LASTFM_API_BASE: 'https://soft-unit-6793.imoziev66.workers.dev',
         LASTFM_POLL_INTERVAL_MS: 15000,
         DISCORD_USER_ID: '655742532772429834',
         DISCORD_TAG: 'pruushkaa',
