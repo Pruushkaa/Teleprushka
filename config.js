@@ -12,8 +12,12 @@ window.APP_CONFIG = {
     // Публичный API-ключ Last.fm для живого обновления статистики и опроса текущего трека
     // Бесплатная регистрация: https://www.last.fm/api/account/create
     LASTFM_API_KEY: '684b6a85757601272919018585e32a99',
-    LASTFM_POLL_INTERVAL_MS: 30000, // Интервал опроса Now Playing: 30 секунд
+    LASTFM_POLL_INTERVAL_MS: 10000, // Интервал опроса Now Playing: 10 секунд
     LASTFM_API_BASE: 'https://soft-unit-6793.imoziev66.workers.dev',
+
+    // ListenBrainz Direct API (для живого виджета без задержки воркера)
+    LISTENBRAINZ_USER: 'Prushka',
+    LISTENBRAINZ_API_BASE: 'https://api.listenbrainz.org/1',
 
     // iTunes Preview API
     ITUNES_SEARCH_BASE: 'https://itunes.apple.com/search',

@@ -20,7 +20,9 @@
         LASTFM_USER: 'Pruushkaa',
         LASTFM_API_KEY: '684b6a85757601272919018585e32a99',
         LASTFM_API_BASE: 'https://soft-unit-6793.imoziev66.workers.dev',
-        LASTFM_POLL_INTERVAL_MS: 15000,
+        LASTFM_POLL_INTERVAL_MS: 10000,
+        LISTENBRAINZ_USER: 'Prushka',
+        LISTENBRAINZ_API_BASE: 'https://api.listenbrainz.org/1',
         DISCORD_USER_ID: '655742532772429834',
         DISCORD_TAG: 'pruushkaa',
         DISCORD_POLL_INTERVAL_MS: 15000,
@@ -316,12 +318,109 @@
         return null;
     }
 
+    const itunesTrackCache = new Map();
+
+    function normalizeSearchText(str) {
+        return String(str || '')
+            .toLowerCase()
+            .replace(/ё/g, 'е')
+            .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function pickBestItunesMatch(results, artist, title) {
+        if (!Array.isArray(results) || results.length === 0) return null;
+        const normTitle = normalizeSearchText(title);
+        const normArtist = normalizeSearchText(artist);
+        const primaryArtist = normalizeSearchText(String(artist || '').split(/[,&]|feat\.|ft\./i)[0]);
+
+        let best = results[0];
+        let bestScore = -1;
+
+        for (const item of results) {
+            const itemTitle = normalizeSearchText(item.trackName);
+            const itemArtist = normalizeSearchText(item.artistName);
+            let score = 0;
+
+            if (itemTitle === normTitle) score += 5;
+            else if (normTitle && (itemTitle.includes(normTitle) || normTitle.includes(itemTitle))) score += 3;
+
+            if (itemArtist === normArtist) score += 4;
+            else if (primaryArtist && itemArtist.includes(primaryArtist)) score += 3;
+            else if (normArtist && itemArtist.includes(normArtist)) score += 2;
+
+            if (item.artworkUrl100) score += 1;
+            if (item.previewUrl) score += 1;
+
+            if (score > bestScore) {
+                bestScore = score;
+                best = item;
+            }
+        }
+        return best;
+    }
+
+    async function queryItunes(term, country) {
+        const countryParam = country ? `&country=${encodeURIComponent(country)}` : '';
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=5${countryParam}`;
+        const res = await fetch(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data?.results) ? data.results : [];
+    }
+
+    // Метаданные трека из iTunes (обложка, длительность, 30с превью) с кэшированием и fallback для RU-треков.
+    async function fetchItunesTrackInfo(artist, title) {
+        const cleanArtist = String(artist || '').trim();
+        const cleanTitle = String(title || '').trim();
+        if (!cleanTitle) return null;
+
+        const cacheKey = `${cleanArtist.toLowerCase()}|||${cleanTitle.toLowerCase()}`;
+        if (itunesTrackCache.has(cacheKey)) {
+            return itunesTrackCache.get(cacheKey);
+        }
+
+        const primaryArtist = cleanArtist.split(/[,&]|feat\.|ft\./i)[0].trim();
+        const queries = [
+            `${cleanArtist} ${cleanTitle}`.trim(),
+            ...(primaryArtist && primaryArtist !== cleanArtist ? [`${primaryArtist} ${cleanTitle}`.trim()] : [])
+        ];
+
+        let results = [];
+        for (const q of queries) {
+            results = await queryItunes(q, 'ru');
+            if (results.length > 0) break;
+            results = await queryItunes(q, '');
+            if (results.length > 0) break;
+        }
+
+        const best = pickBestItunesMatch(results, cleanArtist, cleanTitle);
+        if (!best) {
+            itunesTrackCache.set(cacheKey, null);
+            return null;
+        }
+
+        const artworkUrl = best.artworkUrl100
+            ? String(best.artworkUrl100).replace(/\/\d+x\d+bb\./, '/600x600bb.')
+            : null;
+        const durationSec = best.trackTimeMillis ? Math.max(1, Math.round(best.trackTimeMillis / 1000)) : null;
+
+        const info = {
+            previewUrl: best.previewUrl || null,
+            artworkUrl,
+            durationSec,
+            trackName: best.trackName || cleanTitle,
+            artistName: best.artistName || cleanArtist
+        };
+        itunesTrackCache.set(cacheKey, info);
+        return info;
+    }
+
     // URL 30-секундного превью трека из iTunes (или null). Сетевые ошибки пробрасываются.
     async function fetchItunesPreview(artist, title) {
-        const query = encodeURIComponent(`${artist} ${title}`);
-        const res = await fetch(`https://itunes.apple.com/search?term=${query}&entity=song&limit=1`);
-        const data = await res.json();
-        return (data && data.results && data.results[0] && data.results[0].previewUrl) || null;
+        const info = await fetchItunesTrackInfo(artist, title);
+        return info?.previewUrl || null;
     }
 
     global.ArchiveCore = {
@@ -334,6 +433,7 @@
         downloadUrl,
         formatClock,
         fetchFirstJson,
-        fetchItunesPreview
+        fetchItunesPreview,
+        fetchItunesTrackInfo
     };
 }(window));

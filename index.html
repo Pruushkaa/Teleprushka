@@ -81,7 +81,7 @@
 
         const {
             CONFIG, SoundEngine, GlitchCanvas, triggerGlitchSpike, copyTextToClipboard,
-            downloadFile, downloadUrl, formatClock, fetchFirstJson, fetchItunesPreview
+            downloadFile, downloadUrl, formatClock, fetchFirstJson, fetchItunesPreview, fetchItunesTrackInfo
         } = window.ArchiveCore;
         const { calculateTelemetry: calculateGpxTelemetry, formatDuration } = window.GpxUtils;
 
@@ -135,7 +135,8 @@
             const [tracks, setTracks] = useState(FALLBACK_TRACKS);
             const [activeIdx, setActiveIdx] = useState(0);
             const [showHistory, setShowHistory] = useState(false);
-            const [progress, setProgress] = useState(48);
+            const [progress, setProgress] = useState(0);
+            const [sampleDuration, setSampleDuration] = useState(30);
             const [isPlayingSample, setIsPlayingSample] = useState(false);
             const [loadingSample, setLoadingSample] = useState(false);
             const [sampleUrl, setSampleUrl] = useState(null);
@@ -151,75 +152,121 @@
 
             const cleanKey = (lastFmApiKey || CONFIG.LASTFM_API_KEY || '').trim();
             const cleanUser = (lastFmUser || CONFIG.LASTFM_USER || 'Pruushkaa').trim();
+            const lbUser = (CONFIG.LISTENBRAINZ_USER || 'Prushka').trim();
+            const lbBase = (CONFIG.LISTENBRAINZ_API_BASE || 'https://api.listenbrainz.org/1').replace(/\/+$/, '');
 
             const currentTrack = tracks[activeIdx] || tracks[0];
+            const currentTrackKey = `${currentTrack?.artist || ''}::${currentTrack?.name || ''}`;
+            const isNowPlaying = Boolean(currentTrack?.nowPlaying);
 
             useEffect(() => {
                 let isMounted = true;
-
-                if (!isKeyConfigured(cleanKey)) {
-                    console.warn(`[Last.fm Widget] API-ключ Last.fm не настроен или содержит шаблонную заглушку ("${cleanKey || 'пусто'}"). Укажите валидный API-ключ в config.js (получить бесплатно: https://www.last.fm/api/account/create).`);
-                    if (isMounted) {
-                        setApiStatus('CONFIG_REQUIRED');
-                    }
-                    return;
-                }
-
                 let pollTimer = null;
+
+                const formatListenTime = (uts) => {
+                    if (!uts) return 'ПОСЛЕДНИЙ ТРЕК';
+                    try {
+                        const d = new Date(Number(uts) * 1000);
+                        return d.toLocaleString('ru-RU', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    } catch (e) {
+                        return 'ПОСЛЕДНИЙ ТРЕК';
+                    }
+                };
+
+                const normalizeListenItem = async (item, isNow) => {
+                    const meta = item?.track_metadata || {};
+                    const addInfo = meta.additional_info || {};
+                    const mbid = meta.mbid_mapping || {};
+
+                    const trackName = String(meta.track_name || mbid.recording_name || 'Unknown Track');
+                    const artistName = String(meta.artist_name || 'Unknown Artist');
+                    const albumName = String(meta.release_name || 'Single');
+                    const trackUrl = addInfo.origin_url || addInfo.spotify_id || `https://listenbrainz.org/user/${encodeURIComponent(lbUser)}`;
+
+                    let durationSec = addInfo.duration_ms ? Math.max(1, Math.round(Number(addInfo.duration_ms) / 1000)) : 195;
+                    let imgUrl = '';
+                    let previewUrl = null;
+
+                    try {
+                        const itunesInfo = await fetchItunesTrackInfo(artistName, trackName);
+                        if (itunesInfo) {
+                            if (itunesInfo.artworkUrl) imgUrl = itunesInfo.artworkUrl;
+                            if (!addInfo.duration_ms && itunesInfo.durationSec) durationSec = itunesInfo.durationSec;
+                            previewUrl = itunesInfo.previewUrl || null;
+                        }
+                    } catch (e) {}
+
+                    if (!imgUrl && mbid.caa_release_mbid) {
+                        imgUrl = `https://coverartarchive.org/release/${encodeURIComponent(mbid.caa_release_mbid)}/front-500`;
+                    }
+                    if (!imgUrl) {
+                        imgUrl = `https://placehold.co/300x300/121212/FF5722?text=${encodeURIComponent(artistName.slice(0, 12))}`;
+                    }
+
+                    const serviceTag = addInfo.music_service ? String(addInfo.music_service).replace(/\.com$/i, '') : null;
+                    const tags = ['listenbrainz', isNow ? 'live' : 'recent'];
+                    if (serviceTag && !tags.includes(serviceTag)) tags.push(serviceTag);
+
+                    return {
+                        name: trackName,
+                        artist: artistName,
+                        album: albumName,
+                        image: imgUrl,
+                        nowPlaying: isNow,
+                        url: trackUrl,
+                        duration: durationSec,
+                        previewUrl,
+                        tags,
+                        genreKey: 'electronic',
+                        timestamp: isNow ? 'NOW SCROBBLING' : formatListenTime(item.listened_at)
+                    };
+                };
 
                 const fetchLiveScrobble = async () => {
                     try {
-                        const apiBase = (CONFIG && CONFIG.LASTFM_API_BASE) ? CONFIG.LASTFM_API_BASE : 'https://soft-unit-6793.imoziev66.workers.dev/';
-                        const sep = apiBase.includes('?') ? '&' : '?';
-                        const url = `${apiBase}${sep}method=user.getrecenttracks&user=${encodeURIComponent(cleanUser)}&api_key=${encodeURIComponent(cleanKey)}&format=json&limit=4`;
-                        const res = await fetch(url, { headers: { 'Accept': 'application/json' }, referrerPolicy: 'no-referrer' });
-                        let data = null;
-                        try { data = await res.json(); } catch (e) { data = null; }
-                        if (!res.ok || data?.error) {
-                            const err = new Error(data?.message || `Last.fm HTTP ${res.status}`);
-                            err.status = res.status;
-                            err.code = data?.error ? Number(data.error) : null;
-                            throw err;
+                        const userEnc = encodeURIComponent(lbUser);
+                        const [nowRes, recentRes] = await Promise.all([
+                            fetch(`${lbBase}/user/${userEnc}/playing-now`, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }),
+                            fetch(`${lbBase}/user/${userEnc}/listens?count=4`, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+                        ]);
+
+                        if (!nowRes.ok && !recentRes.ok) {
+                            throw new Error(`ListenBrainz HTTP ${recentRes.status || nowRes.status}`);
                         }
 
-                        const rawList = data?.recenttracks?.track;
-                        const trackList = Array.isArray(rawList) ? rawList : (rawList ? [rawList] : []);
+                        const nowData = nowRes.ok ? await nowRes.json().catch(() => null) : null;
+                        const recentData = recentRes.ok ? await recentRes.json().catch(() => null) : null;
 
-                        if (trackList.length > 0) {
-                            const parsed = trackList.slice(0, 4).map((item, idx) => {
-                                const trackName = String(item.name || 'Unknown Track');
-                                const artistName = String(item.artist?.['#text'] || item.artist?.name || item.artist || 'Unknown Artist');
-                                const albumName = String(item.album?.['#text'] || item.album?.name || 'Single');
-                                const isNow = Boolean(item['@attr']?.nowplaying === 'true');
-                                const trackUrl = item.url || `https://www.last.fm/music/${encodeURIComponent(artistName)}/_/${encodeURIComponent(trackName)}`;
+                        const nowList = Array.isArray(nowData?.payload?.listens) ? nowData.payload.listens : [];
+                        const recentList = Array.isArray(recentData?.payload?.listens) ? recentData.payload.listens : [];
 
-                                // Извлечение обложки максимального доступного разрешения
-                                const images = Array.isArray(item.image) ? item.image : [];
-                                const extraLarge = images.find(img => img.size === 'extralarge')?.['#text'];
-                                const large = images.find(img => img.size === 'large')?.['#text'];
-                                const medium = images.find(img => img.size === 'medium')?.['#text'];
-                                let imgUrl = extraLarge || large || medium || (images[images.length - 1]?.['#text']) || '';
+                        const combinedRaw = [];
+                        if (nowList.length > 0) {
+                            combinedRaw.push({ item: nowList[0], isNow: true });
+                            const nowTrack = String(nowList[0]?.track_metadata?.track_name || '').toLowerCase();
+                            const nowArtist = String(nowList[0]?.track_metadata?.artist_name || '').toLowerCase();
+                            for (const r of recentList) {
+                                const rTrack = String(r?.track_metadata?.track_name || '').toLowerCase();
+                                const rArtist = String(r?.track_metadata?.artist_name || '').toLowerCase();
+                                if (combinedRaw.length === 1 && rTrack === nowTrack && rArtist === nowArtist) continue;
+                                combinedRaw.push({ item: r, isNow: false });
+                                if (combinedRaw.length >= 4) break;
+                            }
+                        } else {
+                            for (const r of recentList.slice(0, 4)) {
+                                combinedRaw.push({ item: r, isNow: false });
+                            }
+                        }
 
-                                // Fallback если обложка пустая или дефолтная заглушка Last.fm
-                                if (!imgUrl || imgUrl.includes('2a96cbd8b46e442fc41c2b86b821562f')) {
-                                    imgUrl = `https://placehold.co/300x300/121212/FF5722?text=${encodeURIComponent(artistName.slice(0, 12))}`;
-                                }
-
-                                const dateStr = item.date?.['#text'] || '';
-
-                                return {
-                                    name: trackName,
-                                    artist: artistName,
-                                    album: albumName,
-                                    image: imgUrl,
-                                    nowPlaying: isNow,
-                                    url: trackUrl,
-                                    duration: 195,
-                                    tags: ['last.fm', isNow ? 'live' : 'recent'],
-                                    genreKey: 'electronic',
-                                    timestamp: isNow ? 'NOW SCROBBLING' : (dateStr || 'ПОСЛЕДНИЙ ТРЕК')
-                                };
-                            });
+                        if (combinedRaw.length > 0) {
+                            const parsed = await Promise.all(
+                                combinedRaw.map(({ item, isNow }) => normalizeListenItem(item, isNow))
+                            );
 
                             if (isMounted) {
                                 setTracks(parsed);
@@ -228,12 +275,6 @@
                             }
                         }
                     } catch (err) {
-                        if (err?.status === 401 || err?.status === 403 || err?.code === 10 || err?.code === 26 || err?.code === 33) {
-                            if (pollTimer) {
-                                clearInterval(pollTimer);
-                                pollTimer = null;
-                            }
-                        }
                         if (isMounted) {
                             setApiStatus('ERROR');
                             setErrorMsg(err.message || 'Ошибка сети');
@@ -241,20 +282,48 @@
                     }
                 };
 
+                const handleVisibilityOrFocus = () => {
+                    if (document.visibilityState === 'visible') {
+                        fetchLiveScrobble();
+                    }
+                };
+
                 fetchLiveScrobble();
-                pollTimer = setInterval(fetchLiveScrobble, CONFIG.LASTFM_POLL_INTERVAL_MS || 15000);
+                pollTimer = setInterval(fetchLiveScrobble, CONFIG.LASTFM_POLL_INTERVAL_MS || 10000);
+                document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+                window.addEventListener('focus', handleVisibilityOrFocus);
+
                 return () => {
                     isMounted = false;
                     if (pollTimer) clearInterval(pollTimer);
+                    document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+                    window.removeEventListener('focus', handleVisibilityOrFocus);
                 };
-            }, [cleanKey, cleanUser]);
+            }, [lbBase, lbUser]);
 
             useEffect(() => {
+                if (isPlayingSample && audioRef.current) {
+                    const timer = setInterval(() => {
+                        if (!audioRef.current) return;
+                        const cur = Math.floor(audioRef.current.currentTime || 0);
+                        const dur = Math.max(1, Math.round(audioRef.current.duration || 30));
+                        setSampleDuration(dur);
+                        setProgress(cur);
+                    }, 250);
+                    return () => clearInterval(timer);
+                }
+
+                if (!isNowPlaying) {
+                    setProgress(0);
+                    return;
+                }
+
+                const maxDur = currentTrack?.duration || 180;
                 const timer = setInterval(() => {
-                    setProgress(prev => (prev >= (currentTrack?.duration || 180) ? 0 : prev + 1));
+                    setProgress(prev => (prev >= maxDur ? maxDur : prev + 1));
                 }, 1000);
                 return () => clearInterval(timer);
-            }, [currentTrack]);
+            }, [isPlayingSample, isNowPlaying, currentTrackKey, currentTrack?.duration]);
 
             useEffect(() => {
                 if (audioRef.current) {
@@ -263,8 +332,9 @@
                 }
                 setIsPlayingSample(false);
                 setSampleUrl(null);
-                setProgress(32);
-            }, [activeIdx]);
+                setSampleDuration(30);
+                setProgress(0);
+            }, [currentTrackKey]);
 
             const toggleAudioSample = async () => {
                 sfx.playClick();
@@ -284,14 +354,23 @@
 
                 setLoadingSample(true);
                 try {
-                    const preview = await fetchItunesPreview(currentTrack.artist, currentTrack.name);
+                    const preview = currentTrack.previewUrl || await fetchItunesPreview(currentTrack.artist, currentTrack.name);
 
                     if (preview) {
                         const audio = new Audio(preview);
                         audio.volume = 0.5;
-                        audio.onended = () => setIsPlayingSample(false);
+                        audio.onloadedmetadata = () => {
+                            if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                                setSampleDuration(Math.round(audio.duration));
+                            }
+                        };
+                        audio.onended = () => {
+                            setIsPlayingSample(false);
+                            setProgress(0);
+                        };
                         audioRef.current = audio;
                         setSampleUrl(preview);
+                        setProgress(0);
                         await audio.play();
                         setIsPlayingSample(true);
                         notify(`ПЛЕЕР: 30С СЭМПЛ ${currentTrack.name.toUpperCase()}`);
@@ -305,7 +384,8 @@
                 }
             };
 
-            const pct = Math.min(100, Math.round((progress / (currentTrack.duration || 180)) * 100));
+            const activeDuration = isPlayingSample ? sampleDuration : (currentTrack.duration || 180);
+            const pct = Math.min(100, Math.round((progress / activeDuration) * 100));
             const bgGradient = GENRE_GRADIENTS[currentTrack.genreKey] || GENRE_GRADIENTS.default;
             const isLongTitle = `${currentTrack.name} — ${currentTrack.artist}`.length > 26;
 
@@ -321,7 +401,7 @@
                                 <i className="fa-brands fa-lastfm text-[#FF5722]"></i>
                             </span>
                             <span className="font-mono font-extrabold text-xs tracking-wider uppercase bg-white px-2 py-0.5 border-2 border-black">
-                                LAST.FM // @{cleanUser}
+                                LISTENBRAINZ // @{lbUser}
                             </span>
                             <span
                                 className={`font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 border-2 border-black ${
@@ -335,11 +415,11 @@
                                 }`}
                             >
                                 {apiStatus === 'LIVE'
-                                    ? '● LAST.FM: LIVE'
+                                    ? '● LISTENBRAINZ: LIVE'
                                     : apiStatus === 'CONFIG_REQUIRED'
                                     ? '⚙ API STANDBY'
                                     : apiStatus === 'OFFLINE'
-                                    ? '■ LAST.FM: ПОСЛЕДНИЙ ТРЕК'
+                                    ? '■ LISTENBRAINZ: ПОСЛЕДНИЙ ТРЕК'
                                     : '▲ ОШИБКА API'}
                             </span>
                         </div>
@@ -472,7 +552,7 @@
                                 </div>
                                 <div className="flex justify-between font-mono text-[11px] font-bold">
                                     <span>{formatClock(progress)}</span>
-                                    <span>{ pct }% // {formatClock(currentTrack.duration)}</span>
+                                    <span>{ pct }% // {formatClock(activeDuration)}</span>
                                 </div>
                             </div>
                         </div>
