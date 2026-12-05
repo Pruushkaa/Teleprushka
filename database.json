@@ -337,7 +337,7 @@
       "status": "WANT",
       "price": "1000",
       "url": "",
-      "image": "",
+      "image": "https://i.imgur.com/6wDEAf3.jpeg",
       "note": ""
     },
     {
@@ -348,7 +348,7 @@
       "status": "WANT",
       "price": "200",
       "url": "",
-      "image": "",
+      "image": "blob:https://imgur.com/48245263-b224-4050-826e-59e074d61196",
       "note": ""
     },
     {
@@ -359,7 +359,7 @@
       "status": "RESERVED",
       "price": "6800",
       "url": "https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&ved=2ahUKEwiptsnNvbuYAxUO87sIHZ5KJq8QFnoECDsQAQ&url=https%3A%2F%2Fwww.chitai-gorod.ru%2Fbooks-series%2Fsozdannyy-v-bezdne-445&usg=AOvVaw1WcvTZ55GZHj1NMSBIp_iI&opi=89978449",
-      "image": "https://booqua.de/knigi/made-in-abyss-sozdannyj-v-bezdne-tom-2-68388.html",
+      "image": "https://i.imgur.com/vgtzaBp.jpeg",
       "note": ""
     }
   ],
