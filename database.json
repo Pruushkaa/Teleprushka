@@ -346,37 +346,15 @@
   ],
   "wishlist": [
     {
-      "id": "WISH-01",
-      "title": "Велокомпьютер с GPS и поддержкой GPX",
-      "category": "ВЕЛО",
+      "id": "WISH-1796446822599",
+      "title": "Манга созданный в бездне 2-9 том",
+      "category": "ЖКНИГИЕЛЕЗО",
       "priority": "HIGH",
-      "status": "WANT",
-      "price": "~12 000 ₽",
-      "url": "",
-      "image": "",
-      "note": "Для записи длинных заездов без посадки батареи телефона."
-    },
-    {
-      "id": "WISH-02",
-      "title": "Виниловая пластинка или кассета из топа Last.fm",
-      "category": "АУДИО",
-      "priority": "MEDIUM",
-      "status": "WANT",
-      "price": "~4 500 ₽",
-      "url": "",
-      "image": "",
-      "note": "На полку в коллекцию."
-    },
-    {
-      "id": "WISH-03",
-      "title": "Механический кейкап-сет в индустриальных цветах",
-      "category": "ЖЕЛЕЗО",
-      "priority": "LOW",
-      "status": "WANT",
-      "price": "~3 000 ₽",
-      "url": "",
-      "image": "",
-      "note": "Оранжевый/чёрный/лайм под стиль ARCHIVE_OS."
+      "status": "RESERVED",
+      "price": "6800",
+      "url": "https://www.google.com/url?sa=t&rct=j&q=&esrc=s&source=web&cd=&ved=2ahUKEwiptsnNvbuYAxUO87sIHZ5KJq8QFnoECDsQAQ&url=https%3A%2F%2Fwww.chitai-gorod.ru%2Fbooks-series%2Fsozdannyy-v-bezdne-445&usg=AOvVaw1WcvTZ55GZHj1NMSBIp_iI&opi=89978449",
+      "image": "https://booqua.de/knigi/made-in-abyss-sozdannyj-v-bezdne-tom-2-68388.html",
+      "note": ""
     }
   ],
   "discord": {
