@@ -262,6 +262,110 @@
         });
     }
 
+    function SnowCanvas({ enabled, darkMode }) {
+        const canvasRef = React.useRef(null);
+
+        React.useEffect(() => {
+            if (!enabled) return;
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let animationFrameId;
+
+            const handleResize = () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            };
+            handleResize();
+            window.addEventListener('resize', handleResize);
+
+            const count = Math.min(95, Math.max(45, Math.floor(window.innerWidth / 16)));
+            const flakes = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: 2 + Math.random() * 4,
+                speedY: 0.6 + Math.random() * 1.4,
+                speedX: (Math.random() - 0.5) * 0.5,
+                phase: Math.random() * Math.PI * 2,
+                square: Math.random() > 0.45,
+                tint: Math.random() > 0.8 ? '#00E5FF' : (Math.random() > 0.85 ? '#CCFF00' : '#FFFFFF')
+            }));
+
+            const render = () => {
+                if (!document.hidden) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.phase += 0.015;
+                        f.y += f.speedY;
+                        f.x += f.speedX + Math.sin(f.phase) * 0.45;
+
+                        if (f.y > canvas.height + 10) {
+                            f.y = -10;
+                            f.x = Math.random() * canvas.width;
+                        }
+                        if (f.x > canvas.width + 10) f.x = -10;
+                        if (f.x < -10) f.x = canvas.width + 10;
+
+                        ctx.save();
+                        if (darkMode) {
+                            ctx.fillStyle = f.tint;
+                            ctx.globalAlpha = 0.78;
+                        } else {
+                            ctx.fillStyle = f.tint === '#FFFFFF' ? '#FFFFFF' : '#00B8D4';
+                            ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+                            ctx.lineWidth = 1;
+                            ctx.globalAlpha = 0.9;
+                        }
+
+                        if (f.square) {
+                            ctx.fillRect(f.x, f.y, f.size, f.size);
+                            if (!darkMode) ctx.strokeRect(f.x, f.y, f.size, f.size);
+                        } else {
+                            ctx.beginPath();
+                            ctx.arc(f.x, f.y, f.size * 0.55, 0, Math.PI * 2);
+                            ctx.fill();
+                            if (!darkMode) ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+                }
+                animationFrameId = requestAnimationFrame(render);
+            };
+            render();
+
+            return () => {
+                window.removeEventListener('resize', handleResize);
+                cancelAnimationFrame(animationFrameId);
+            };
+        }, [enabled, darkMode]);
+
+        if (!enabled) return null;
+        return React.createElement('canvas', {
+            ref: canvasRef,
+            className: 'fixed inset-0 pointer-events-none z-40'
+        });
+    }
+
+    const GARLAND_COLORS = ['#FF5722', '#CCFF00', '#00E5FF', '#B388FF', '#FFD54F'];
+    function NewYearGarland({ enabled }) {
+        if (!enabled) return null;
+        const bulbs = [];
+        for (let i = 0; i < 24; i++) {
+            const color = GARLAND_COLORS[i % GARLAND_COLORS.length];
+            bulbs.push(React.createElement('span', {
+                key: i,
+                className: 'ny-bulb',
+                style: {
+                    backgroundColor: color,
+                    boxShadow: '0 0 8px ' + color,
+                    animationDelay: ((i % 4) * 0.38) + 's'
+                }
+            }));
+        }
+        return React.createElement('div', { className: 'ny-garland-bar', 'aria-hidden': 'true' }, bulbs);
+    }
+
     /* ---------------------------------------------------------------------
        4. УТИЛИТЫ
        --------------------------------------------------------------------- */
@@ -428,6 +532,8 @@
         SoundEngine,
         triggerGlitchSpike,
         GlitchCanvas,
+        SnowCanvas,
+        NewYearGarland,
         copyTextToClipboard,
         downloadFile,
         downloadUrl,

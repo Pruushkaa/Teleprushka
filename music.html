@@ -64,7 +64,7 @@
 
         // Общее ядро: assets/js/archive-core.js (конфиг, звук, глитч-фон, утилиты)
         const {
-            CONFIG, SoundEngine, GlitchCanvas, triggerGlitchSpike,
+            CONFIG, SoundEngine, GlitchCanvas, SnowCanvas, NewYearGarland, triggerGlitchSpike,
             downloadFile, formatClock, fetchFirstJson, fetchItunesPreview
         } = window.ArchiveCore;
         const { formatScrobbleDate } = window.MusicAnalytics;
@@ -3464,6 +3464,14 @@
                     return false;
                 }
             });
+            const [newYearMode, setNewYearMode] = useState(() => {
+                try {
+                    const saved = localStorage.getItem('archive_newyear');
+                    return saved !== 'false';
+                } catch (e) {
+                    return true;
+                }
+            });
             const [cmdOpen, setCmdOpen] = useState(false);
             const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -3626,6 +3634,19 @@
                     document.body.classList.remove('theme-cyber');
                     localStorage.setItem('archive_theme', 'light');
                 }
+            };
+
+            useEffect(() => {
+                document.body.classList.toggle('theme-newyear', newYearMode);
+                try {
+                    localStorage.setItem('archive_newyear', newYearMode ? 'true' : 'false');
+                } catch (e) {}
+            }, [newYearMode]);
+
+            const toggleNewYear = () => {
+                sfx.playClick();
+                triggerGlitchSpike(0.6);
+                setNewYearMode((prev) => !prev);
             };
 
             // SFX toggle
@@ -3958,7 +3979,9 @@
 
             return (
                 <div className="min-h-screen relative flex flex-col justify-between selection:bg-[#CCFF00] selection:text-black">
+                    <NewYearGarland enabled={newYearMode} />
                     <GlitchCanvas darkMode={darkMode} variant="music" />
+                    <SnowCanvas enabled={newYearMode} darkMode={darkMode} />
 
                     <div className="relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-4 w-full">
                         {/* Header */}
@@ -4037,6 +4060,17 @@
                                 >
                                     <i className={`fa-solid ${sfxEnabled ? 'fa-volume-high' : 'fa-volume-xmark'} mr-1`}></i>
                                     SFX: {sfxEnabled ? 'ON' : 'OFF'}
+                                </button>
+
+                                <button
+                                    onClick={toggleNewYear}
+                                    className={`brutal-btn px-3 py-1.5 font-bold flex items-center gap-1.5 ${
+                                        newYearMode ? 'bg-[#00E5FF] text-black' : (darkMode ? 'bg-neutral-800 text-neutral-400' : 'bg-neutral-200 text-neutral-600')
+                                    }`}
+                                    title="Новогодняя тема (снег и гирлянда)"
+                                >
+                                    <i className="fa-regular fa-snowflake"></i>
+                                    <span>NY: {newYearMode ? 'ON' : 'OFF'}</span>
                                 </button>
 
                                 <button
