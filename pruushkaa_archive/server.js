@@ -16,6 +16,7 @@ const DB_FILE = path.join(SITE_DIR, 'database.json');
 const INDEX_FILE = path.join(SITE_DIR, 'index.html');
 const ADMIN_DIR = path.join(SITE_DIR, 'local_admin');
 const PHOTOS_DIR = path.join(SITE_DIR, 'public', 'photos');
+const UPLOADS_DIR = path.join(SITE_DIR, 'public', 'uploads');
 const TRACKS_DIR = path.join(SITE_DIR, 'public', 'tracks');
 
 // Служебные файлы репозитория, которые не должны раздаваться как публичная статика основного сайта
@@ -58,6 +59,8 @@ function normalizeDB(data = {}) {
         wiki: Array.isArray(data.wiki) ? data.wiki : (Array.isArray(data.articles) ? data.articles : []),
         tracks: Array.isArray(data.tracks) ? data.tracks : [],
         wishlist: Array.isArray(data.wishlist) ? data.wishlist : [],
+        mediaLog: Array.isArray(data.mediaLog) ? data.mediaLog : [],
+        gear: Array.isArray(data.gear) ? data.gear : [],
         discord: {
             status: discord.status || 'online',
             text: discord.text || 'В сети',
@@ -304,6 +307,151 @@ app.post('/api/admin/wishlist/delete', (req, res) => {
     }
 });
 
+// Общий хелпер сохранения загруженного изображения в public/uploads/
+function saveUploadedImage(fileBase64, prefix, filename) {
+    if (!fileBase64 || !String(fileBase64).startsWith('data:image/')) return '';
+    if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    const extMatch = fileBase64.match(/^data:image\/([a-zA-Z0-9+]+);base64,/);
+    const rawExt = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+    const ext = rawExt === 'jpeg' ? 'jpg' : (rawExt === 'svg+xml' ? 'svg' : rawExt);
+    const cleanBase = (filename || prefix).replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_\u0400-\u04FF-]/g, '_');
+    const safeName = `${prefix}_${cleanBase}_${Date.now()}.${ext}`;
+    const filePath = path.join(UPLOADS_DIR, safeName);
+    const base64Data = fileBase64.replace(/^data:image\/[a-zA-Z0-9+]+;base64,/, '');
+    fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+    return `public/uploads/${safeName}`;
+}
+
+function removeUploadedImageIfLocal(imagePath) {
+    if (imagePath && imagePath.startsWith('public/uploads/')) {
+        const fullPath = path.join(SITE_DIR, imagePath);
+        if (fs.existsSync(fullPath)) {
+            try { fs.unlinkSync(fullPath); } catch (e) {}
+        }
+    }
+}
+
+// Добавление / обновление элемента MEDIA_LOG
+app.post('/api/admin/media/save', (req, res) => {
+    try {
+        const { id, title, mediaType, status, rating, year, review, fileBase64, filename, existingImage, removeImage } = req.body;
+        const currentDB = readDB();
+        const itemId = id || `MEDIA-${Date.now()}`;
+        const prevItem = currentDB.mediaLog.find(m => m.id === itemId);
+
+        let finalImage = existingImage !== undefined ? String(existingImage).trim() : (prevItem?.image || '');
+        if (removeImage) {
+            removeUploadedImageIfLocal(finalImage);
+            finalImage = '';
+        }
+        if (fileBase64) {
+            if (prevItem?.image) removeUploadedImageIfLocal(prevItem.image);
+            finalImage = saveUploadedImage(fileBase64, 'media', filename);
+        }
+
+        const numRating = Number(rating);
+        const item = {
+            id: itemId,
+            title: (title || 'БЕЗ НАЗВАНИЯ').trim(),
+            mediaType: (mediaType || 'ИГРА').trim().toUpperCase(),
+            status: ['PLAYING', 'COMPLETED', 'PLANNED', 'DROPPED'].includes(String(status || '').toUpperCase())
+                ? String(status).toUpperCase()
+                : 'PLANNED',
+            rating: Number.isFinite(numRating) ? Math.max(0, Math.min(10, Math.round(numRating))) : 0,
+            year: (year || '').trim(),
+            image: finalImage,
+            review: (review || '').trim()
+        };
+
+        const existingIdx = currentDB.mediaLog.findIndex(m => m.id === itemId);
+        if (existingIdx >= 0) {
+            currentDB.mediaLog[existingIdx] = item;
+        } else {
+            currentDB.mediaLog.unshift(item);
+        }
+
+        writeDB(currentDB);
+        res.json({ success: true, item, mediaLog: currentDB.mediaLog });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Удаление элемента MEDIA_LOG
+app.post('/api/admin/media/delete', (req, res) => {
+    try {
+        const { id } = req.body;
+        const currentDB = readDB();
+        const target = currentDB.mediaLog.find(m => m.id === id);
+        if (target?.image) removeUploadedImageIfLocal(target.image);
+        currentDB.mediaLog = currentDB.mediaLog.filter(m => m.id !== id);
+        writeDB(currentDB);
+        res.json({ success: true, mediaLog: currentDB.mediaLog });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Добавление / обновление элемента GEAR
+app.post('/api/admin/gear/save', (req, res) => {
+    try {
+        const { id, title, category, status, specs, price, note, fileBase64, filename, existingImage, removeImage } = req.body;
+        const currentDB = readDB();
+        const itemId = id || `GEAR-${Date.now()}`;
+        const prevItem = currentDB.gear.find(g => g.id === itemId);
+
+        let finalImage = existingImage !== undefined ? String(existingImage).trim() : (prevItem?.image || '');
+        if (removeImage) {
+            removeUploadedImageIfLocal(finalImage);
+            finalImage = '';
+        }
+        if (fileBase64) {
+            if (prevItem?.image) removeUploadedImageIfLocal(prevItem.image);
+            finalImage = saveUploadedImage(fileBase64, 'gear', filename);
+        }
+
+        const item = {
+            id: itemId,
+            title: (title || 'БЕЗ НАЗВАНИЯ').trim(),
+            category: (category || 'ПК / ЖЕЛЕЗО').trim().toUpperCase(),
+            status: ['ACTIVE', 'BACKUP', 'SOLD'].includes(String(status || '').toUpperCase())
+                ? String(status).toUpperCase()
+                : 'ACTIVE',
+            specs: (specs || '').trim(),
+            price: (price || '').trim(),
+            image: finalImage,
+            note: (note || '').trim()
+        };
+
+        const existingIdx = currentDB.gear.findIndex(g => g.id === itemId);
+        if (existingIdx >= 0) {
+            currentDB.gear[existingIdx] = item;
+        } else {
+            currentDB.gear.unshift(item);
+        }
+
+        writeDB(currentDB);
+        res.json({ success: true, item, gear: currentDB.gear });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Удаление элемента GEAR
+app.post('/api/admin/gear/delete', (req, res) => {
+    try {
+        const { id } = req.body;
+        const currentDB = readDB();
+        const target = currentDB.gear.find(g => g.id === id);
+        if (target?.image) removeUploadedImageIfLocal(target.image);
+        currentDB.gear = currentDB.gear.filter(g => g.id !== id);
+        writeDB(currentDB);
+        res.json({ success: true, gear: currentDB.gear });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Загрузка GPX-трека
 app.post('/api/admin/tracks/upload', (req, res) => {
     try {
@@ -447,6 +595,8 @@ app.post('/api/data', (req, res) => {
         wiki: Array.isArray(newData.wiki) ? newData.wiki : (Array.isArray(newData.articles) ? newData.articles : currentDB.wiki),
         tracks: Array.isArray(newData.tracks) ? newData.tracks : currentDB.tracks,
         wishlist: Array.isArray(newData.wishlist) ? newData.wishlist : currentDB.wishlist,
+        mediaLog: Array.isArray(newData.mediaLog) ? newData.mediaLog : currentDB.mediaLog,
+        gear: Array.isArray(newData.gear) ? newData.gear : currentDB.gear,
         discord: {
             status: newData.discord?.status || currentDB.discord.status,
             text: newData.discord?.text || currentDB.discord.text,

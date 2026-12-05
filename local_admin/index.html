@@ -170,6 +170,16 @@
                 <span>WISHLIST</span>
                 <span id="badge-wishlist-count" class="bg-black text-[#FF5722] px-1.5 py-0.5 border border-[#232631] text-[10px]">0</span>
             </button>
+            <button class="tab-btn px-4 py-3 flex items-center gap-2 uppercase shrink-0" onclick="switchTab('medialog')">
+                <i class="fa-solid fa-gamepad text-[#00E5FF]"></i>
+                <span>MEDIA_LOG</span>
+                <span id="badge-medialog-count" class="bg-black text-[#00E5FF] px-1.5 py-0.5 border border-[#232631] text-[10px]">0</span>
+            </button>
+            <button class="tab-btn px-4 py-3 flex items-center gap-2 uppercase shrink-0" onclick="switchTab('gear')">
+                <i class="fa-solid fa-microchip text-[#CCFF00]"></i>
+                <span>GEAR // SETUP</span>
+                <span id="badge-gear-count" class="bg-black text-[#CCFF00] px-1.5 py-0.5 border border-[#232631] text-[10px]">0</span>
+            </button>
             <button class="tab-btn px-4 py-3 flex items-center gap-2 uppercase shrink-0" onclick="switchTab('tracks')">
                 <i class="fa-solid fa-route text-[#CCFF00]"></i>
                 <span>GPX МАРШРУТЫ</span>
@@ -556,6 +566,258 @@
         </section>
 
         <!-- ============================================================== -->
+        <!-- TAB 2.6: MEDIA_LOG -->
+        <!-- ============================================================== -->
+        <section id="tab-medialog" class="space-y-6 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-extrabold uppercase tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad text-[#00E5FF]"></i>
+                        <span>MEDIA_LOG // МЕДИА-ПОЛКА</span>
+                    </h1>
+                    <p class="text-xs text-neutral-400 font-mono mt-1">
+                        Игры, фильмы, сериалы, аниме и книги. Обложки загружаются файлом и сохраняются в public/uploads/.
+                    </p>
+                </div>
+                <button onclick="startNewMediaItem()" class="brutal-btn px-4 py-2 bg-[#00E5FF] text-black flex items-center gap-2 text-xs">
+                    <i class="fa-solid fa-plus"></i> НОВАЯ ЗАПИСЬ
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-3">
+                    <div class="text-xs font-mono text-neutral-400 uppercase font-bold flex items-center justify-between">
+                        <span>НА ПОЛКЕ</span>
+                        <span id="medialog-count-label">0 записей</span>
+                    </div>
+                    <div id="medialog-items-list" class="space-y-2 max-h-[600px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="brutal-panel p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-[#232631] pb-3">
+                            <span id="media-editor-mode-badge" class="font-extrabold uppercase text-sm text-[#00E5FF]">
+                                НОВАЯ ЗАПИСЬ МЕДИА
+                            </span>
+                            <span id="media-item-id-badge" class="text-neutral-500 font-mono text-[11px]">ID: NEW</span>
+                        </div>
+
+                        <form onsubmit="handleSaveMediaItem(event)" class="space-y-3">
+                            <input type="hidden" id="media-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Название *</label>
+                                    <input type="text" id="media-title" required placeholder="Например: Elden Ring" class="w-full px-3 py-2 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Тип медиа</label>
+                                    <select id="media-type" class="w-full px-3 py-2 text-xs font-bold">
+                                        <option value="ИГРА" selected>ИГРА</option>
+                                        <option value="ФИЛЬМ">ФИЛЬМ</option>
+                                        <option value="СЕРИАЛ">СЕРИАЛ</option>
+                                        <option value="АНИМЕ">АНИМЕ</option>
+                                        <option value="КНИГА">КНИГА</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Статус</label>
+                                    <select id="media-status" class="w-full px-3 py-2 text-xs font-bold">
+                                        <option value="PLAYING">В ПРОЦЕССЕ</option>
+                                        <option value="COMPLETED">ПРОЙДЕНО</option>
+                                        <option value="PLANNED" selected>В ПЛАНАХ</option>
+                                        <option value="DROPPED">БРОШЕНО</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Оценка (0–10)</label>
+                                    <input type="number" id="media-rating" min="0" max="10" value="0" class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Год (опц.)</label>
+                                    <input type="text" id="media-year" placeholder="2026" class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Обложка / картинка (загрузка файлом)</label>
+                                <div id="media-dropzone"
+                                    onclick="document.getElementById('media-file-input').click()"
+                                    ondragover="event.preventDefault(); this.classList.add('border-[#00E5FF]')"
+                                    ondragleave="event.preventDefault(); this.classList.remove('border-[#00E5FF]')"
+                                    ondrop="handleDropModuleImage(event, 'media')"
+                                    class="border-2 border-dashed border-[#232631] hover:border-[#00E5FF] bg-[#0A0B0E] p-4 text-center cursor-pointer transition-colors">
+                                    <input type="file" id="media-file-input" accept="image/*" class="hidden" onchange="handleSelectModuleImage(event, 'media')">
+                                    <div id="media-image-placeholder" class="text-xs text-neutral-400 font-mono">
+                                        <i class="fa-solid fa-cloud-arrow-up text-lg text-[#00E5FF] mb-1 block"></i>
+                                        Кликни или перетащи картинку сюда (PNG, JPG, WEBP)
+                                    </div>
+                                    <div id="media-image-preview-wrap" class="hidden flex items-center justify-center gap-4">
+                                        <img id="media-image-preview" src="" alt="Preview" class="h-24 w-24 object-cover border border-[#232631]">
+                                        <div class="text-left space-y-2">
+                                            <div id="media-image-name" class="text-[11px] font-mono text-[#CCFF00]"></div>
+                                            <button type="button" onclick="event.stopPropagation(); clearModuleImage('media')" class="brutal-btn px-2.5 py-1 bg-[#FF3366] text-white text-[10px]">
+                                                УБРАТЬ КАРТИНКУ
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Отзыв / заметка</label>
+                                <textarea id="media-review" rows="3" placeholder="Впечатления, мысли, за что зацепило..." class="w-full px-3 py-2 text-xs"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                <button type="button" id="btn-delete-media" onclick="handleDeleteCurrentMedia()" class="hidden brutal-btn px-4 py-2 bg-[#FF3366] text-white text-xs">
+                                    <i class="fa-solid fa-trash mr-1"></i> УДАЛИТЬ
+                                </button>
+                                <div class="flex gap-2 ml-auto">
+                                    <button type="button" onclick="startNewMediaItem()" class="brutal-btn px-4 py-2 bg-[#232631] text-white">
+                                        ОЧИСТИТЬ
+                                    </button>
+                                    <button type="submit" class="brutal-btn px-6 py-2 bg-[#00E5FF] text-black font-extrabold">
+                                        <i class="fa-solid fa-floppy-disk mr-1"></i> СОХРАНИТЬ
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2.7: GEAR // SETUP -->
+        <!-- ============================================================== -->
+        <section id="tab-gear" class="space-y-6 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-extrabold uppercase tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-microchip text-[#CCFF00]"></i>
+                        <span>GEAR // СЕТАП И СНАРЯЖЕНИЕ</span>
+                    </h1>
+                    <p class="text-xs text-neutral-400 font-mono mt-1">
+                        ПК, велосипед, периферия и EDC. Фото загружаются файлом и сохраняются в public/uploads/.
+                    </p>
+                </div>
+                <button onclick="startNewGearItem()" class="brutal-btn px-4 py-2 bg-[#CCFF00] text-black flex items-center gap-2 text-xs">
+                    <i class="fa-solid fa-plus"></i> ДОБАВИТЬ ДЕВАЙС
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-3">
+                    <div class="text-xs font-mono text-neutral-400 uppercase font-bold flex items-center justify-between">
+                        <span>В АРСЕНАЛЕ</span>
+                        <span id="gear-count-label">0 позиций</span>
+                    </div>
+                    <div id="gear-items-list" class="space-y-2 max-h-[600px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="brutal-panel p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-[#232631] pb-3">
+                            <span id="gear-editor-mode-badge" class="font-extrabold uppercase text-sm text-[#CCFF00]">
+                                НОВЫЙ ДЕВАЙС / СНАРЯЖЕНИЕ
+                            </span>
+                            <span id="gear-item-id-badge" class="text-neutral-500 font-mono text-[11px]">ID: NEW</span>
+                        </div>
+
+                        <form onsubmit="handleSaveGearItem(event)" class="space-y-3">
+                            <input type="hidden" id="gear-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Название *</label>
+                                    <input type="text" id="gear-title" required placeholder="Например: Гравийный велосипед" class="w-full px-3 py-2 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Категория</label>
+                                    <input type="text" id="gear-category" list="gear-cats-list" value="ПК / ЖЕЛЕЗО" placeholder="ПК / ВЕЛОСИПЕД / EDC" class="w-full px-3 py-2 text-xs uppercase font-bold">
+                                    <datalist id="gear-cats-list">
+                                        <option value="ПК / ЖЕЛЕЗО"></option>
+                                        <option value="ВЕЛОСИПЕД"></option>
+                                        <option value="ПЕРИФЕРИЯ"></option>
+                                        <option value="EDC / КАМЕРА"></option>
+                                        <option value="СОФТ"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Статус</label>
+                                    <select id="gear-status" class="w-full px-3 py-2 text-xs font-bold">
+                                        <option value="ACTIVE" selected>ACTIVE (В строю)</option>
+                                        <option value="BACKUP">BACKUP (В резерве)</option>
+                                        <option value="SOLD">SOLD (Архив / Продано)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Характеристики</label>
+                                    <input type="text" id="gear-specs" placeholder="RTX 4070 / 32GB RAM" class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Цена (опц.)</label>
+                                    <input type="text" id="gear-price" placeholder="~45 000 ₽" class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Фото девайса (загрузка файлом)</label>
+                                <div id="gear-dropzone"
+                                    onclick="document.getElementById('gear-file-input').click()"
+                                    ondragover="event.preventDefault(); this.classList.add('border-[#CCFF00]')"
+                                    ondragleave="event.preventDefault(); this.classList.remove('border-[#CCFF00]')"
+                                    ondrop="handleDropModuleImage(event, 'gear')"
+                                    class="border-2 border-dashed border-[#232631] hover:border-[#CCFF00] bg-[#0A0B0E] p-4 text-center cursor-pointer transition-colors">
+                                    <input type="file" id="gear-file-input" accept="image/*" class="hidden" onchange="handleSelectModuleImage(event, 'gear')">
+                                    <div id="gear-image-placeholder" class="text-xs text-neutral-400 font-mono">
+                                        <i class="fa-solid fa-cloud-arrow-up text-lg text-[#CCFF00] mb-1 block"></i>
+                                        Кликни или перетащи фото сюда (PNG, JPG, WEBP)
+                                    </div>
+                                    <div id="gear-image-preview-wrap" class="hidden flex items-center justify-center gap-4">
+                                        <img id="gear-image-preview" src="" alt="Preview" class="h-24 w-24 object-cover border border-[#232631]">
+                                        <div class="text-left space-y-2">
+                                            <div id="gear-image-name" class="text-[11px] font-mono text-[#CCFF00]"></div>
+                                            <button type="button" onclick="event.stopPropagation(); clearModuleImage('gear')" class="brutal-btn px-2.5 py-1 bg-[#FF3366] text-white text-[10px]">
+                                                УБРАТЬ ФОТО
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Заметка / опыт использования</label>
+                                <textarea id="gear-note" rows="3" placeholder="Плюсы, минусы, почему выбрал именно это..." class="w-full px-3 py-2 text-xs"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                <button type="button" id="btn-delete-gear" onclick="handleDeleteCurrentGear()" class="hidden brutal-btn px-4 py-2 bg-[#FF3366] text-white text-xs">
+                                    <i class="fa-solid fa-trash mr-1"></i> УДАЛИТЬ
+                                </button>
+                                <div class="flex gap-2 ml-auto">
+                                    <button type="button" onclick="startNewGearItem()" class="brutal-btn px-4 py-2 bg-[#232631] text-white">
+                                        ОЧИСТИТЬ
+                                    </button>
+                                    <button type="submit" class="brutal-btn px-6 py-2 bg-[#CCFF00] text-black font-extrabold">
+                                        <i class="fa-solid fa-floppy-disk mr-1"></i> СОХРАНИТЬ
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
         <!-- TAB 3: GPX ТРЕКИ -->
         <!-- ============================================================== -->
         <section id="tab-tracks" class="space-y-6 hidden">
@@ -853,7 +1115,7 @@
         // Tab Switching
         function switchTab(tabId) {
             playSfx('click');
-            const tabs = ['photos', 'wiki', 'wishlist', 'tracks', 'git', 'settings'];
+            const tabs = ['photos', 'wiki', 'wishlist', 'medialog', 'gear', 'tracks', 'git', 'settings'];
             tabs.forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 if (el) el.classList.toggle('hidden', t !== tabId);
@@ -877,6 +1139,8 @@
                 renderPhotos();
                 renderWiki();
                 renderWishlist();
+                renderMediaLog();
+                renderGear();
                 renderTracks();
                 renderGitStatus();
                 renderSettings();
@@ -1366,6 +1630,305 @@
                     <div class="text-[10px] text-neutral-400 flex justify-between">
                         <span>Приоритет: ${w.priority || 'MEDIUM'}</span>
                         <span>${w.price || ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =================================================================
+        // MEDIA_LOG & GEAR IMAGE UPLOAD + CRUD
+        // =================================================================
+        const moduleImageState = {
+            media: { fileBase64: '', filename: '', existingImage: '', removeImage: false },
+            gear: { fileBase64: '', filename: '', existingImage: '', removeImage: false }
+        };
+
+        function updateModuleImagePreview(mod, src, label) {
+            const placeholder = document.getElementById(`${mod}-image-placeholder`);
+            const wrap = document.getElementById(`${mod}-image-preview-wrap`);
+            const img = document.getElementById(`${mod}-image-preview`);
+            const nameEl = document.getElementById(`${mod}-image-name`);
+            if (src) {
+                img.src = src;
+                nameEl.textContent = label || 'Изображение загружено';
+                placeholder.classList.add('hidden');
+                wrap.classList.remove('hidden');
+            } else {
+                img.src = '';
+                nameEl.textContent = '';
+                placeholder.classList.remove('hidden');
+                wrap.classList.add('hidden');
+            }
+        }
+
+        async function processModuleImageFile(mod, file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('ВЫБЕРИТЕ ИЗОБРАЖЕНИЕ', 'error');
+                return;
+            }
+            const compressed = await compressImage(file, 1400, 0.85);
+            moduleImageState[mod] = {
+                fileBase64: compressed,
+                filename: file.name,
+                existingImage: '',
+                removeImage: false
+            };
+            updateModuleImagePreview(mod, compressed, file.name);
+            playSfx('click');
+        }
+
+        function handleDropModuleImage(e, mod) {
+            e.preventDefault();
+            document.getElementById(`${mod}-dropzone`)?.classList.remove('border-[#00E5FF]', 'border-[#CCFF00]');
+            const file = e.dataTransfer?.files?.[0];
+            if (file) processModuleImageFile(mod, file);
+        }
+
+        function handleSelectModuleImage(e, mod) {
+            const file = e.target?.files?.[0];
+            if (file) processModuleImageFile(mod, file);
+        }
+
+        function clearModuleImage(mod) {
+            moduleImageState[mod] = { fileBase64: '', filename: '', existingImage: '', removeImage: true };
+            const input = document.getElementById(`${mod}-file-input`);
+            if (input) input.value = '';
+            updateModuleImagePreview(mod, '', '');
+        }
+
+        // --- MEDIA_LOG ---
+        function startNewMediaItem() {
+            document.getElementById('media-id').value = '';
+            document.getElementById('media-title').value = '';
+            document.getElementById('media-type').value = 'ИГРА';
+            document.getElementById('media-status').value = 'PLANNED';
+            document.getElementById('media-rating').value = '0';
+            document.getElementById('media-year').value = '';
+            document.getElementById('media-review').value = '';
+            document.getElementById('media-editor-mode-badge').textContent = 'НОВАЯ ЗАПИСЬ МЕДИА';
+            document.getElementById('media-item-id-badge').textContent = 'ID: NEW';
+            document.getElementById('btn-delete-media').classList.add('hidden');
+            moduleImageState.media = { fileBase64: '', filename: '', existingImage: '', removeImage: false };
+            const input = document.getElementById('media-file-input');
+            if (input) input.value = '';
+            updateModuleImagePreview('media', '', '');
+        }
+
+        function editMediaItem(id) {
+            const item = (appData.db?.mediaLog || []).find(m => m.id === id);
+            if (!item) return;
+            playSfx('click');
+            document.getElementById('media-id').value = item.id;
+            document.getElementById('media-title').value = item.title || '';
+            document.getElementById('media-type').value = item.mediaType || 'ИГРА';
+            document.getElementById('media-status').value = item.status || 'PLANNED';
+            document.getElementById('media-rating').value = item.rating ?? 0;
+            document.getElementById('media-year').value = item.year || '';
+            document.getElementById('media-review').value = item.review || '';
+            document.getElementById('media-editor-mode-badge').textContent = 'РЕДАКТИРОВАНИЕ ЗАПИСИ';
+            document.getElementById('media-item-id-badge').textContent = `ID: ${item.id}`;
+            document.getElementById('btn-delete-media').classList.remove('hidden');
+            moduleImageState.media = {
+                fileBase64: '',
+                filename: '',
+                existingImage: item.image || '',
+                removeImage: false
+            };
+            const previewSrc = item.image ? (item.image.startsWith('/') || item.image.startsWith('http') || item.image.startsWith('data:') ? item.image : '/' + item.image) : '';
+            updateModuleImagePreview('media', previewSrc, item.image || '');
+        }
+
+        async function handleSaveMediaItem(e) {
+            e.preventDefault();
+            playSfx('click');
+            const payload = {
+                id: document.getElementById('media-id').value,
+                title: document.getElementById('media-title').value.trim(),
+                mediaType: document.getElementById('media-type').value,
+                status: document.getElementById('media-status').value,
+                rating: Number(document.getElementById('media-rating').value || 0),
+                year: document.getElementById('media-year').value.trim(),
+                review: document.getElementById('media-review').value.trim(),
+                ...moduleImageState.media
+            };
+            try {
+                const res = await fetch('/api/admin/media/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.mediaLog = data.mediaLog;
+                showToast('ЗАПИСЬ MEDIA_LOG СОХРАНЕНА!');
+                playSfx('success');
+                editMediaItem(data.item.id);
+                renderMediaLog();
+                refreshGitStatus();
+            } catch (err) {
+                showToast('ОШИБКА СОХРАНЕНИЯ MEDIA_LOG', 'error');
+            }
+        }
+
+        async function handleDeleteCurrentMedia() {
+            const id = document.getElementById('media-id').value;
+            if (!id || !confirm('Удалить эту запись из MEDIA_LOG?')) return;
+            playSfx('click');
+            try {
+                const res = await fetch('/api/admin/media/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.mediaLog = data.mediaLog;
+                showToast('ЗАПИСЬ УДАЛЕНА');
+                startNewMediaItem();
+                renderMediaLog();
+                refreshGitStatus();
+            } catch (e) {
+                showToast('ОШИБКА УДАЛЕНИЯ', 'error');
+            }
+        }
+
+        function renderMediaLog() {
+            const list = appData.db?.mediaLog || [];
+            document.getElementById('badge-medialog-count').textContent = list.length;
+            document.getElementById('medialog-count-label').textContent = `${list.length} записей`;
+            const container = document.getElementById('medialog-items-list');
+            if (list.length === 0) {
+                container.innerHTML = '<div class="p-4 text-center text-neutral-500 text-xs">Полка пока пуста.</div>';
+                return;
+            }
+            container.innerHTML = list.map(m => `
+                <div onclick="editMediaItem('${m.id}')" class="p-3 bg-[#0A0B0E] border border-[#232631] hover:border-[#00E5FF] cursor-pointer transition-colors flex items-center gap-3">
+                    ${m.image ? `<img src="/${m.image}" class="w-10 h-10 object-cover border border-[#232631] shrink-0" onerror="this.style.display='none'">` : ''}
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="text-[#00E5FF] font-bold">${m.mediaType || 'ИГРА'}</span>
+                            <span class="text-[#CCFF00]">${m.rating > 0 ? '★ ' + m.rating + '/10' : m.status}</span>
+                        </div>
+                        <div class="font-bold text-white text-xs truncate">${m.title}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- GEAR // SETUP ---
+        function startNewGearItem() {
+            document.getElementById('gear-id').value = '';
+            document.getElementById('gear-title').value = '';
+            document.getElementById('gear-category').value = 'ПК / ЖЕЛЕЗО';
+            document.getElementById('gear-status').value = 'ACTIVE';
+            document.getElementById('gear-specs').value = '';
+            document.getElementById('gear-price').value = '';
+            document.getElementById('gear-note').value = '';
+            document.getElementById('gear-editor-mode-badge').textContent = 'НОВЫЙ ДЕВАЙС / СНАРЯЖЕНИЕ';
+            document.getElementById('gear-item-id-badge').textContent = 'ID: NEW';
+            document.getElementById('btn-delete-gear').classList.add('hidden');
+            moduleImageState.gear = { fileBase64: '', filename: '', existingImage: '', removeImage: false };
+            const input = document.getElementById('gear-file-input');
+            if (input) input.value = '';
+            updateModuleImagePreview('gear', '', '');
+        }
+
+        function editGearItem(id) {
+            const item = (appData.db?.gear || []).find(g => g.id === id);
+            if (!item) return;
+            playSfx('click');
+            document.getElementById('gear-id').value = item.id;
+            document.getElementById('gear-title').value = item.title || '';
+            document.getElementById('gear-category').value = item.category || 'ПК / ЖЕЛЕЗО';
+            document.getElementById('gear-status').value = item.status || 'ACTIVE';
+            document.getElementById('gear-specs').value = item.specs || '';
+            document.getElementById('gear-price').value = item.price || '';
+            document.getElementById('gear-note').value = item.note || '';
+            document.getElementById('gear-editor-mode-badge').textContent = 'РЕДАКТИРОВАНИЕ ДЕВАЙСА';
+            document.getElementById('gear-item-id-badge').textContent = `ID: ${item.id}`;
+            document.getElementById('btn-delete-gear').classList.remove('hidden');
+            moduleImageState.gear = {
+                fileBase64: '',
+                filename: '',
+                existingImage: item.image || '',
+                removeImage: false
+            };
+            const previewSrc = item.image ? (item.image.startsWith('/') || item.image.startsWith('http') || item.image.startsWith('data:') ? item.image : '/' + item.image) : '';
+            updateModuleImagePreview('gear', previewSrc, item.image || '');
+        }
+
+        async function handleSaveGearItem(e) {
+            e.preventDefault();
+            playSfx('click');
+            const payload = {
+                id: document.getElementById('gear-id').value,
+                title: document.getElementById('gear-title').value.trim(),
+                category: document.getElementById('gear-category').value.trim(),
+                status: document.getElementById('gear-status').value,
+                specs: document.getElementById('gear-specs').value.trim(),
+                price: document.getElementById('gear-price').value.trim(),
+                note: document.getElementById('gear-note').value.trim(),
+                ...moduleImageState.gear
+            };
+            try {
+                const res = await fetch('/api/admin/gear/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.gear = data.gear;
+                showToast('ДЕВАЙС СОХРАНЁН!');
+                playSfx('success');
+                editGearItem(data.item.id);
+                renderGear();
+                refreshGitStatus();
+            } catch (err) {
+                showToast('ОШИБКА СОХРАНЕНИЯ GEAR', 'error');
+            }
+        }
+
+        async function handleDeleteCurrentGear() {
+            const id = document.getElementById('gear-id').value;
+            if (!id || !confirm('Удалить эту позицию из GEAR?')) return;
+            playSfx('click');
+            try {
+                const res = await fetch('/api/admin/gear/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.gear = data.gear;
+                showToast('ПОЗИЦИЯ УДАЛЕНА');
+                startNewGearItem();
+                renderGear();
+                refreshGitStatus();
+            } catch (e) {
+                showToast('ОШИБКА УДАЛЕНИЯ', 'error');
+            }
+        }
+
+        function renderGear() {
+            const list = appData.db?.gear || [];
+            document.getElementById('badge-gear-count').textContent = list.length;
+            document.getElementById('gear-count-label').textContent = `${list.length} позиций`;
+            const container = document.getElementById('gear-items-list');
+            if (list.length === 0) {
+                container.innerHTML = '<div class="p-4 text-center text-neutral-500 text-xs">Сетап пока пуст.</div>';
+                return;
+            }
+            container.innerHTML = list.map(g => `
+                <div onclick="editGearItem('${g.id}')" class="p-3 bg-[#0A0B0E] border border-[#232631] hover:border-[#CCFF00] cursor-pointer transition-colors flex items-center gap-3">
+                    ${g.image ? `<img src="/${g.image}" class="w-10 h-10 object-cover border border-[#232631] shrink-0" onerror="this.style.display='none'">` : ''}
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
+                            <span class="text-[#CCFF00] font-bold">${g.category || 'ПК / ЖЕЛЕЗО'}</span>
+                            <span class="text-neutral-400">${g.status || 'ACTIVE'}</span>
+                        </div>
+                        <div class="font-bold text-white text-xs truncate">${g.title}</div>
                     </div>
                 </div>
             `).join('');
