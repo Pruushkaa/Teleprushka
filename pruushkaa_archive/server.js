@@ -57,6 +57,7 @@ function normalizeDB(data = {}) {
         photos: Array.isArray(data.photos) ? data.photos : [],
         wiki: Array.isArray(data.wiki) ? data.wiki : (Array.isArray(data.articles) ? data.articles : []),
         tracks: Array.isArray(data.tracks) ? data.tracks : [],
+        wishlist: Array.isArray(data.wishlist) ? data.wishlist : [],
         discord: {
             status: discord.status || 'online',
             text: discord.text || 'В сети',
@@ -254,6 +255,55 @@ app.post('/api/admin/wiki/delete', (req, res) => {
     }
 });
 
+// Добавление / обновление элемента вишлиста
+app.post('/api/admin/wishlist/save', (req, res) => {
+    try {
+        const { id, title, category, priority, status, price, url, image, note } = req.body;
+        const currentDB = readDB();
+        const itemId = id || `WISH-${Date.now()}`;
+        const item = {
+            id: itemId,
+            title: (title || 'НОВОЕ ЖЕЛАНИЕ').trim(),
+            category: (category || 'ДРУГОЕ').trim().toUpperCase(),
+            priority: ['HIGH', 'MEDIUM', 'LOW'].includes(String(priority || '').toUpperCase())
+                ? String(priority).toUpperCase()
+                : 'MEDIUM',
+            status: ['WANT', 'RESERVED', 'DONE'].includes(String(status || '').toUpperCase())
+                ? String(status).toUpperCase()
+                : 'WANT',
+            price: (price || '').trim(),
+            url: (url || '').trim(),
+            image: (image || '').trim(),
+            note: (note || '').trim()
+        };
+
+        const existingIdx = currentDB.wishlist.findIndex(w => w.id === itemId);
+        if (existingIdx >= 0) {
+            currentDB.wishlist[existingIdx] = item;
+        } else {
+            currentDB.wishlist.unshift(item);
+        }
+
+        writeDB(currentDB);
+        res.json({ success: true, item, wishlist: currentDB.wishlist });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Удаление элемента вишлиста
+app.post('/api/admin/wishlist/delete', (req, res) => {
+    try {
+        const { id } = req.body;
+        const currentDB = readDB();
+        currentDB.wishlist = currentDB.wishlist.filter(w => w.id !== id);
+        writeDB(currentDB);
+        res.json({ success: true, wishlist: currentDB.wishlist });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 // Загрузка GPX-трека
 app.post('/api/admin/tracks/upload', (req, res) => {
     try {
@@ -396,6 +446,7 @@ app.post('/api/data', (req, res) => {
         photos: Array.isArray(newData.photos) ? newData.photos : currentDB.photos,
         wiki: Array.isArray(newData.wiki) ? newData.wiki : (Array.isArray(newData.articles) ? newData.articles : currentDB.wiki),
         tracks: Array.isArray(newData.tracks) ? newData.tracks : currentDB.tracks,
+        wishlist: Array.isArray(newData.wishlist) ? newData.wishlist : currentDB.wishlist,
         discord: {
             status: newData.discord?.status || currentDB.discord.status,
             text: newData.discord?.text || currentDB.discord.text,

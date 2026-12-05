@@ -165,6 +165,11 @@
                 <span>ВИКИ СРП</span>
                 <span id="badge-wiki-count" class="bg-black text-[#00E5FF] px-1.5 py-0.5 border border-[#232631] text-[10px]">0</span>
             </button>
+            <button class="tab-btn px-4 py-3 flex items-center gap-2 uppercase shrink-0" onclick="switchTab('wishlist')">
+                <i class="fa-solid fa-gift text-[#FF5722]"></i>
+                <span>WISHLIST</span>
+                <span id="badge-wishlist-count" class="bg-black text-[#FF5722] px-1.5 py-0.5 border border-[#232631] text-[10px]">0</span>
+            </button>
             <button class="tab-btn px-4 py-3 flex items-center gap-2 uppercase shrink-0" onclick="switchTab('tracks')">
                 <i class="fa-solid fa-route text-[#CCFF00]"></i>
                 <span>GPX МАРШРУТЫ</span>
@@ -433,6 +438,122 @@
             </div>
         </section>
 
+
+        <!-- ============================================================== -->
+        <!-- TAB 2.5: WISHLIST -->
+        <!-- ============================================================== -->
+        <section id="tab-wishlist" class="space-y-6 hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-extrabold uppercase tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-gift text-[#FF5722]"></i>
+                        <span>WISHLIST // СПИСОК ЖЕЛАНИЙ</span>
+                    </h1>
+                    <p class="text-xs text-neutral-400 font-mono mt-1">
+                        Управление позициями вишлиста: приоритет, статус, ориентировочная цена и ссылки.
+                    </p>
+                </div>
+                <button onclick="startNewWishlistItem()" class="brutal-btn px-4 py-2 bg-[#FF5722] text-white flex items-center gap-2 text-xs">
+                    <i class="fa-solid fa-plus"></i> НОВОЕ ЖЕЛАНИЕ
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-4 space-y-3">
+                    <div class="text-xs font-mono text-neutral-400 uppercase font-bold flex items-center justify-between">
+                        <span>ПОЗИЦИИ В СПИСКЕ</span>
+                        <span id="wishlist-count-label">0 позиций</span>
+                    </div>
+                    <div id="wishlist-items-list" class="space-y-2 max-h-[600px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="lg:col-span-8">
+                    <div class="brutal-panel p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-[#232631] pb-3">
+                            <span id="wishlist-editor-mode-badge" class="font-extrabold uppercase text-sm text-[#FF5722]">
+                                НОВАЯ ПОЗИЦИЯ
+                            </span>
+                            <span id="wishlist-item-id-badge" class="text-neutral-500 font-mono text-[11px]">ID: NEW</span>
+                        </div>
+
+                        <form onsubmit="handleSaveWishlistItem(event)" class="space-y-3">
+                            <input type="hidden" id="wishlist-id" value="">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Название *</label>
+                                    <input type="text" id="wishlist-title" required placeholder="Например: Велокомпьютер GPS" class="w-full px-3 py-2 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Категория</label>
+                                    <input type="text" id="wishlist-category" list="wishlist-cats-list" value="ЖЕЛЕЗО" placeholder="ЖЕЛЕЗО / ВЕЛО / АУДИО" class="w-full px-3 py-2 text-xs uppercase font-bold">
+                                    <datalist id="wishlist-cats-list">
+                                        <option value="ЖЕЛЕЗО"></option>
+                                        <option value="ВЕЛО"></option>
+                                        <option value="АУДИО"></option>
+                                        <option value="КНИГИ / ИГРЫ"></option>
+                                        <option value="ДРУГОЕ"></option>
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Приоритет</label>
+                                    <select id="wishlist-priority" class="w-full px-3 py-2 text-xs font-bold">
+                                        <option value="HIGH">HIGH (Высокий)</option>
+                                        <option value="MEDIUM" selected>MEDIUM (Средний)</option>
+                                        <option value="LOW">LOW (Низкий)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Статус</label>
+                                    <select id="wishlist-status" class="w-full px-3 py-2 text-xs font-bold">
+                                        <option value="WANT" selected>WANT (В планах)</option>
+                                        <option value="RESERVED">RESERVED (Забронировано)</option>
+                                        <option value="DONE">DONE (Исполнено)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Цена (опц.)</label>
+                                    <input type="text" id="wishlist-price" placeholder="~12 000 ₽" class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Ссылка (URL)</label>
+                                    <input type="url" id="wishlist-url" placeholder="https://..." class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Картинка (URL, опц.)</label>
+                                    <input type="text" id="wishlist-image" placeholder="https://... или public/photos/..." class="w-full px-3 py-2 text-xs font-mono">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] font-bold text-neutral-400 uppercase mb-1">Комментарий / заметка</label>
+                                <textarea id="wishlist-note" rows="3" placeholder="Почему хочется, цвет, модель или уточнение..." class="w-full px-3 py-2 text-xs"></textarea>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                                <button type="button" id="btn-delete-wishlist" onclick="handleDeleteCurrentWishlist()" class="hidden brutal-btn px-4 py-2 bg-[#FF3366] text-white text-xs">
+                                    <i class="fa-solid fa-trash mr-1"></i> УДАЛИТЬ
+                                </button>
+                                <div class="flex gap-2 ml-auto">
+                                    <button type="button" onclick="startNewWishlistItem()" class="brutal-btn px-4 py-2 bg-[#232631] text-white">
+                                        ОЧИСТИТЬ
+                                    </button>
+                                    <button type="submit" class="brutal-btn px-6 py-2 bg-[#FF5722] text-white font-extrabold">
+                                        <i class="fa-solid fa-floppy-disk mr-1"></i> СОХРАНИТЬ
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- ============================================================== -->
         <!-- TAB 3: GPX ТРЕКИ -->
@@ -732,7 +853,7 @@
         // Tab Switching
         function switchTab(tabId) {
             playSfx('click');
-            const tabs = ['photos', 'wiki', 'tracks', 'git', 'settings'];
+            const tabs = ['photos', 'wiki', 'wishlist', 'tracks', 'git', 'settings'];
             tabs.forEach(t => {
                 const el = document.getElementById(`tab-${t}`);
                 if (el) el.classList.toggle('hidden', t !== tabId);
@@ -755,6 +876,7 @@
                 appData = data;
                 renderPhotos();
                 renderWiki();
+                renderWishlist();
                 renderTracks();
                 renderGitStatus();
                 renderSettings();
@@ -1131,6 +1253,123 @@
             `).join('');
         }
 
+
+        // =================================================================
+        // WISHLIST MODULE
+        // =================================================================
+        function startNewWishlistItem() {
+            document.getElementById('wishlist-id').value = '';
+            document.getElementById('wishlist-title').value = '';
+            document.getElementById('wishlist-category').value = 'ЖЕЛЕЗО';
+            document.getElementById('wishlist-priority').value = 'MEDIUM';
+            document.getElementById('wishlist-status').value = 'WANT';
+            document.getElementById('wishlist-price').value = '';
+            document.getElementById('wishlist-url').value = '';
+            document.getElementById('wishlist-image').value = '';
+            document.getElementById('wishlist-note').value = '';
+            document.getElementById('wishlist-editor-mode-badge').textContent = 'НОВАЯ ПОЗИЦИЯ';
+            document.getElementById('wishlist-item-id-badge').textContent = 'ID: NEW';
+            document.getElementById('btn-delete-wishlist').classList.add('hidden');
+        }
+
+        function editWishlistItem(id) {
+            const item = (appData.db?.wishlist || []).find(w => w.id === id);
+            if (!item) return;
+            playSfx('click');
+            document.getElementById('wishlist-id').value = item.id;
+            document.getElementById('wishlist-title').value = item.title || '';
+            document.getElementById('wishlist-category').value = item.category || 'ДРУГОЕ';
+            document.getElementById('wishlist-priority').value = item.priority || 'MEDIUM';
+            document.getElementById('wishlist-status').value = item.status || 'WANT';
+            document.getElementById('wishlist-price').value = item.price || '';
+            document.getElementById('wishlist-url').value = item.url || '';
+            document.getElementById('wishlist-image').value = item.image || '';
+            document.getElementById('wishlist-note').value = item.note || '';
+            document.getElementById('wishlist-editor-mode-badge').textContent = 'РЕДАКТИРОВАНИЕ ПОЗИЦИИ';
+            document.getElementById('wishlist-item-id-badge').textContent = `ID: ${item.id}`;
+            document.getElementById('btn-delete-wishlist').classList.remove('hidden');
+        }
+
+        async function handleSaveWishlistItem(e) {
+            e.preventDefault();
+            playSfx('click');
+            const payload = {
+                id: document.getElementById('wishlist-id').value,
+                title: document.getElementById('wishlist-title').value.trim(),
+                category: document.getElementById('wishlist-category').value.trim(),
+                priority: document.getElementById('wishlist-priority').value,
+                status: document.getElementById('wishlist-status').value,
+                price: document.getElementById('wishlist-price').value.trim(),
+                url: document.getElementById('wishlist-url').value.trim(),
+                image: document.getElementById('wishlist-image').value.trim(),
+                note: document.getElementById('wishlist-note').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/admin/wishlist/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.wishlist = data.wishlist;
+                showToast('ПОЗИЦИЯ СОХРАНЕНА!');
+                playSfx('success');
+                renderWishlist();
+                refreshGitStatus();
+            } catch (err) {
+                showToast('ОШИБКА СОХРАНЕНИЯ', 'error');
+            }
+        }
+
+        async function handleDeleteCurrentWishlist() {
+            const id = document.getElementById('wishlist-id').value;
+            if (!id || !confirm('Точно удалить эту позицию из вишлиста?')) return;
+            playSfx('click');
+            try {
+                const res = await fetch('/api/admin/wishlist/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                if (!res.ok) throw new Error();
+                const data = await res.json();
+                appData.db.wishlist = data.wishlist;
+                showToast('ПОЗИЦИЯ УДАЛЕНА');
+                startNewWishlistItem();
+                renderWishlist();
+                refreshGitStatus();
+            } catch (e) {
+                showToast('ОШИБКА УДАЛЕНИЯ', 'error');
+            }
+        }
+
+        function renderWishlist() {
+            const list = appData.db?.wishlist || [];
+            document.getElementById('badge-wishlist-count').textContent = list.length;
+            document.getElementById('wishlist-count-label').textContent = `${list.length} позиций`;
+
+            const container = document.getElementById('wishlist-items-list');
+            if (list.length === 0) {
+                container.innerHTML = '<div class="p-4 text-center text-neutral-500 text-xs">Вишлист пока пуст.</div>';
+                return;
+            }
+
+            container.innerHTML = list.map(w => `
+                <div onclick="editWishlistItem('${w.id}')" class="p-3 bg-[#0A0B0E] border border-[#232631] hover:border-[#FF5722] cursor-pointer transition-colors space-y-1">
+                    <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-[#FF5722] font-bold">${w.category || 'ДРУГОЕ'}</span>
+                        <span class="px-1.5 py-0.2 border border-[#232631] ${w.status === 'DONE' ? 'text-[#CCFF00]' : (w.status === 'RESERVED' ? 'text-[#B388FF]' : 'text-neutral-400')}">${w.status || 'WANT'}</span>
+                    </div>
+                    <div class="font-bold text-white text-xs truncate ${w.status === 'DONE' ? 'line-through opacity-60' : ''}">${w.title}</div>
+                    <div class="text-[10px] text-neutral-400 flex justify-between">
+                        <span>Приоритет: ${w.priority || 'MEDIUM'}</span>
+                        <span>${w.price || ''}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
 
         // =================================================================
         // TRACKS MODULE

@@ -344,6 +344,41 @@
       }
     }
   ],
+  "wishlist": [
+    {
+      "id": "WISH-01",
+      "title": "Велокомпьютер с GPS и поддержкой GPX",
+      "category": "ВЕЛО",
+      "priority": "HIGH",
+      "status": "WANT",
+      "price": "~12 000 ₽",
+      "url": "",
+      "image": "",
+      "note": "Для записи длинных заездов без посадки батареи телефона."
+    },
+    {
+      "id": "WISH-02",
+      "title": "Виниловая пластинка или кассета из топа Last.fm",
+      "category": "АУДИО",
+      "priority": "MEDIUM",
+      "status": "WANT",
+      "price": "~4 500 ₽",
+      "url": "",
+      "image": "",
+      "note": "На полку в коллекцию."
+    },
+    {
+      "id": "WISH-03",
+      "title": "Механический кейкап-сет в индустриальных цветах",
+      "category": "ЖЕЛЕЗО",
+      "priority": "LOW",
+      "status": "WANT",
+      "price": "~3 000 ₽",
+      "url": "",
+      "image": "",
+      "note": "Оранжевый/чёрный/лайм под стиль ARCHIVE_OS."
+    }
+  ],
   "discord": {
     "status": "online",
     "text": "В сети",

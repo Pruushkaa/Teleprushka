@@ -1245,6 +1245,22 @@
             content: a.content || ''
         }));
 
+        const normalizeWishlist = (arr) => arr.map((w, idx) => ({
+            id: w.id || `WISH-0${idx + 1}`,
+            title: w.title || `ЖЕЛАНИЕ // ${idx + 1}`,
+            category: (w.category || 'ДРУГОЕ').toUpperCase(),
+            priority: ['HIGH', 'MEDIUM', 'LOW'].includes(String(w.priority || '').toUpperCase())
+                ? String(w.priority).toUpperCase()
+                : 'MEDIUM',
+            status: ['WANT', 'RESERVED', 'DONE'].includes(String(w.status || '').toUpperCase())
+                ? String(w.status).toUpperCase()
+                : 'WANT',
+            price: w.price || '',
+            url: w.url || '',
+            image: w.image || '',
+            note: w.note || ''
+        }));
+
         // Список из localStorage (если там непустой массив), иначе — fallback; оба через normalize
         const loadStoredList = (key, normalize, fallback) => {
             try {
@@ -1353,6 +1369,17 @@
                 localStorage.setItem('pruushkaa_wiki_v2', JSON.stringify(wikiList));
             } catch (quotaErr) {
                 console.info('LocalStorage quota reached for wiki, saved safely to IndexedDB');
+            }
+        };
+
+        // Сохранение вишлиста в IndexedDB + localStorage
+        const persistAllWishlist = async (wishlist) => {
+            if (!Array.isArray(wishlist)) return;
+            await saveToIDB('pruushkaa_wishlist_v3', wishlist);
+            try {
+                localStorage.setItem('pruushkaa_wishlist_v2', JSON.stringify(wishlist));
+            } catch (quotaErr) {
+                console.info('LocalStorage quota reached for wishlist, saved safely to IndexedDB');
             }
         };
 
@@ -3070,6 +3097,255 @@
             );
         };
 
+        const INITIAL_WISHLIST = [
+            {
+                id: 'WISH-01',
+                title: 'Велокомпьютер с GPS и поддержкой GPX',
+                category: 'ВЕЛО',
+                priority: 'HIGH',
+                status: 'WANT',
+                price: '~12 000 ₽',
+                url: '',
+                image: '',
+                note: 'Для записи длинных заездов без посадки батареи телефона.'
+            },
+            {
+                id: 'WISH-02',
+                title: 'Виниловая пластинка или кассета из топа Last.fm',
+                category: 'АУДИО',
+                priority: 'MEDIUM',
+                status: 'WANT',
+                price: '~4 500 ₽',
+                url: '',
+                image: '',
+                note: 'На полку в коллекцию.'
+            },
+            {
+                id: 'WISH-03',
+                title: 'Механический кейкап-сет в индустриальных цветах',
+                category: 'ЖЕЛЕЗО',
+                priority: 'LOW',
+                status: 'WANT',
+                price: '~3 000 ₽',
+                url: '',
+                image: '',
+                note: 'Оранжевый/чёрный/лайм под стиль ARCHIVE_OS.'
+            }
+        ];
+
+        const WishlistSection = ({ items, notify }) => {
+            const [selectedCat, setSelectedCat] = useState('ВСЕ');
+            const [selectedStatus, setSelectedStatus] = useState('ALL');
+            const [searchQuery, setSearchQuery] = useState('');
+
+            const categories = useMemo(() => {
+                const cats = new Set(items.map(i => i.category).filter(Boolean));
+                return ['ВСЕ', ...Array.from(cats)];
+            }, [items]);
+
+            const priorityOrder = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+            const statusOrder = { WANT: 0, RESERVED: 1, DONE: 2 };
+
+            const filteredItems = useMemo(() => {
+                const q = searchQuery.trim().toLowerCase();
+                return items
+                    .filter((item) => {
+                        if (selectedCat !== 'ВСЕ' && item.category !== selectedCat) return false;
+                        if (selectedStatus !== 'ALL' && item.status !== selectedStatus) return false;
+                        if (q) {
+                            const hay = `${item.title} ${item.category} ${item.note} ${item.price}`.toLowerCase();
+                            if (!hay.includes(q)) return false;
+                        }
+                        return true;
+                    })
+                    .sort((a, b) => {
+                        const sDiff = (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9);
+                        if (sDiff !== 0) return sDiff;
+                        return (priorityOrder[a.priority] ?? 9) - (priorityOrder[b.priority] ?? 9);
+                    });
+            }, [items, selectedCat, selectedStatus, searchQuery]);
+
+            const stats = useMemo(() => ({
+                total: items.length,
+                want: items.filter(i => i.status === 'WANT').length,
+                reserved: items.filter(i => i.status === 'RESERVED').length,
+                done: items.filter(i => i.status === 'DONE').length
+            }), [items]);
+
+            const priorityBadge = (p) => {
+                if (p === 'HIGH') return { label: 'ПРИОРИТЕТ: ВЫСОКИЙ', cls: 'bg-[#FF5722] text-white' };
+                if (p === 'LOW') return { label: 'ПРИОРИТЕТ: НИЗКИЙ', cls: 'bg-[#00E5FF] text-black' };
+                return { label: 'ПРИОРИТЕТ: СРЕДНИЙ', cls: 'bg-[#CCFF00] text-black' };
+            };
+
+            const statusBadge = (s) => {
+                if (s === 'DONE') return { label: 'ИСПОЛНЕНО', cls: 'bg-black text-[#CCFF00]' };
+                if (s === 'RESERVED') return { label: 'ЗАБРОНИРОВАНО', cls: 'bg-[#B388FF] text-black' };
+                return { label: 'В ПЛАНАХ', cls: 'bg-white text-black' };
+            };
+
+            return (
+                <section className="space-y-6">
+                    <div className="brutal-card p-5 sm:p-6 bg-white text-black">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black pb-4 mb-4">
+                            <div>
+                                <div className="inline-block font-mono text-[11px] font-extrabold uppercase bg-black text-[#CCFF00] px-2.5 py-0.5 mb-2">
+                                    WISHLIST // HARDWARE &amp; LOOT
+                                </div>
+                                <h2 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+                                    СПИСОК ЖЕЛАНИЙ
+                                </h2>
+                                <p className="font-mono text-xs text-neutral-600 font-bold mt-1">
+                                    Вещи, гаджеты и артефакты, которые хочется добавить в сетап или коллекцию.
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-2 font-mono text-xs shrink-0">
+                                <div className="border-2 border-black bg-[#F4F0EA] px-3 py-2 text-center">
+                                    <div className="text-lg font-extrabold leading-none">{stats.want}</div>
+                                    <div className="text-[10px] font-bold text-neutral-600 mt-1">АКТИВНО</div>
+                                </div>
+                                <div className="border-2 border-black bg-[#B388FF] px-3 py-2 text-center">
+                                    <div className="text-lg font-extrabold leading-none">{stats.reserved}</div>
+                                    <div className="text-[10px] font-bold text-black mt-1">БРОНЬ</div>
+                                </div>
+                                <div className="border-2 border-black bg-[#CCFF00] px-3 py-2 text-center">
+                                    <div className="text-lg font-extrabold leading-none">{stats.done}</div>
+                                    <div className="text-[10px] font-bold text-black mt-1">ГОТОВО</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between font-mono text-xs">
+                            <div className="flex flex-wrap gap-1.5">
+                                {categories.map((cat) => (
+                                    <button
+                                        key={cat}
+                                        onClick={() => { sfx.playClick(); setSelectedCat(cat); }}
+                                        className={`brutal-btn px-2.5 py-1 font-extrabold uppercase ${
+                                            selectedCat === cat ? 'bg-[#FF5722] text-white' : 'bg-[#F4F0EA] text-black'
+                                        }`}
+                                    >
+                                        {cat}
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2">
+                                <select
+                                    value={selectedStatus}
+                                    onChange={(e) => { sfx.playClick(); setSelectedStatus(e.target.value); }}
+                                    className="border-2 border-black bg-[#F4F0EA] px-2.5 py-1.5 font-bold uppercase focus:outline-none focus:bg-[#CCFF00]"
+                                >
+                                    <option value="ALL">СТАТУС: ВСЕ ({stats.total})</option>
+                                    <option value="WANT">В ПЛАНАХ ({stats.want})</option>
+                                    <option value="RESERVED">ЗАБРОНИРОВАНО ({stats.reserved})</option>
+                                    <option value="DONE">ИСПОЛНЕНО ({stats.done})</option>
+                                </select>
+                                <input
+                                    type="text"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    placeholder="ПОИСК ПО СПИСКУ..."
+                                    className="border-2 border-black bg-white px-3 py-1.5 font-bold focus:outline-none focus:bg-[#CCFF00] min-w-[180px]"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {filteredItems.length === 0 ? (
+                        <div className="brutal-card p-8 bg-white text-black text-center font-mono">
+                            <i className="fa-solid fa-box-open text-3xl text-neutral-400 mb-3 block"></i>
+                            <div className="font-extrabold uppercase text-sm">НИЧЕГО НЕ НАЙДЕНО</div>
+                            <div className="text-xs text-neutral-600 mt-1">Попробуй сбросить фильтры или добавить позиции через /admin.</div>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {filteredItems.map((item) => {
+                                const pBadge = priorityBadge(item.priority);
+                                const sBadge = statusBadge(item.status);
+                                const isDone = item.status === 'DONE';
+                                return (
+                                    <article
+                                        key={item.id}
+                                        className={`brutal-card bg-white text-black flex flex-col justify-between overflow-hidden ${
+                                            isDone ? 'opacity-70' : ''
+                                        }`}
+                                    >
+                                        {item.image && (
+                                            <div className="h-44 border-b-3 border-black bg-neutral-100 overflow-hidden">
+                                                <img
+                                                    src={item.image}
+                                                    alt={item.title}
+                                                    className="w-full h-full object-cover"
+                                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                                />
+                                            </div>
+                                        )}
+                                        <div className="p-4 flex-1 flex flex-col justify-between">
+                                            <div>
+                                                <div className="flex flex-wrap items-center justify-between gap-1.5 font-mono text-[10px] font-extrabold mb-3">
+                                                    <span className={`px-2 py-0.5 border-2 border-black ${pBadge.cls}`}>
+                                                        {pBadge.label}
+                                                    </span>
+                                                    <span className={`px-2 py-0.5 border-2 border-black ${sBadge.cls}`}>
+                                                        {sBadge.label}
+                                                    </span>
+                                                </div>
+
+                                                <div className="font-mono text-[11px] font-bold text-neutral-500 uppercase mb-1">
+                                                    [{item.category}] {item.price ? `// ${item.price}` : ''}
+                                                </div>
+
+                                                <h3 className={`text-lg font-extrabold leading-snug mb-2 ${isDone ? 'line-through' : ''}`}>
+                                                    {item.title}
+                                                </h3>
+
+                                                {item.note && (
+                                                    <p className="font-mono text-xs text-neutral-700 leading-relaxed mb-4">
+                                                        {item.note}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="pt-3 border-t-2 border-black flex items-center justify-between gap-2 font-mono text-xs">
+                                                {item.url ? (
+                                                    <a
+                                                        href={item.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        onClick={() => sfx.playClick()}
+                                                        className="brutal-btn flex-1 py-1.5 px-3 bg-[#CCFF00] text-black font-extrabold text-center flex items-center justify-center gap-1.5"
+                                                    >
+                                                        <span>ССЫЛКА</span>
+                                                        <i className="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-[11px] text-neutral-500 font-bold">БЕЗ ССЫЛКИ</span>
+                                                )}
+
+                                                <button
+                                                    onClick={() => {
+                                                        sfx.playClick();
+                                                        copyTextToClipboard(item.url ? `${item.title} — ${item.url}` : item.title);
+                                                        if (notify) notify(`СКОПИРОВАНО: ${item.title}`);
+                                                    }}
+                                                    className="brutal-btn py-1.5 px-2.5 bg-[#F4F0EA] text-black font-extrabold"
+                                                    title="Скопировать название/ссылку"
+                                                >
+                                                    <i className="fa-regular fa-copy"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
         const CommandPalette = ({ isOpen, onClose, actions }) => {
             const [query, setQuery] = useState('');
             const inputRef = useRef(null);
@@ -3192,6 +3468,7 @@
                     if (raw === 'tracks' || raw === 'track' || raw === 'gpx') return 'TRACKS';
                     if (raw === 'photos' || raw === 'photo' || raw === 'gallery') return 'PHOTOS';
                     if (raw === 'wiki' || raw === 'articles' || raw === 'article') return 'WIKI';
+                    if (raw === 'wishlist' || raw === 'wish') return 'WISHLIST';
                     if (raw === 'tools' || raw === 'utilities' || raw === 'terminal') return 'TOOLS';
                     if (raw === 'all') return 'ALL';
                     return 'HOME';
@@ -3266,6 +3543,8 @@
 
             const [wikiArticles, setWikiArticles] = useState(() => loadStoredList('pruushkaa_wiki_v2', normalizeWiki, INITIAL_WIKI_ARTICLES));
 
+            const [wishlistItems, setWishlistItems] = useState(() => loadStoredList('pruushkaa_wishlist_v2', normalizeWishlist, INITIAL_WISHLIST));
+
             const discordTag = "pruushkaa";
 
             const notify = useCallback((msg, type = "info") => {
@@ -3288,6 +3567,12 @@
                 loadFromIDB('pruushkaa_wiki_v3').then((idbWiki) => {
                     if (isMounted && Array.isArray(idbWiki) && idbWiki.length > 0) {
                         setWikiArticles(normalizeWiki(idbWiki));
+                    }
+                }).catch(() => {});
+
+                loadFromIDB('pruushkaa_wishlist_v3').then((idbWishlist) => {
+                    if (isMounted && Array.isArray(idbWishlist) && idbWishlist.length > 0) {
+                        setWishlistItems(normalizeWishlist(idbWishlist));
                     }
                 }).catch(() => {});
 
@@ -3331,6 +3616,12 @@
                         const normalizedW = normalizeWiki(serverWiki);
                         setWikiArticles(normalizedW);
                         persistAllWiki(normalizedW);
+                    }
+
+                    if (Array.isArray(data.wishlist) && data.wishlist.length > 0) {
+                        const normalizedWL = normalizeWishlist(data.wishlist);
+                        setWishlistItems(normalizedWL);
+                        persistAllWishlist(normalizedWL);
                     }
 
                     if (Array.isArray(data.tracks) && data.tracks.length > 0) {
@@ -3457,6 +3748,14 @@
                     run: () => {
                         changeSection('WIKI');
                         notify("ПЕРЕКЛЮЧЕНО НА ВИКИ СРП");
+                    }
+                },
+                {
+                    label: "Открыть раздел: WISHLIST (список желаний)",
+                    cmd: "view --wishlist",
+                    run: () => {
+                        changeSection('WISHLIST');
+                        notify("ОТКРЫТ WISHLIST");
                     }
                 },
                 {
@@ -3631,6 +3930,7 @@
                                 { id: 'TRACKS', label: `МАРШРУТЫ // GPX (${tracks.length})`, icon: 'fa-map-location-dot' },
                                 { id: 'PHOTOS', label: `ФОТОАРХИВ (${photos.length})`, icon: 'fa-camera-retro' },
                                 { id: 'WIKI', label: `ВИКИ СРП (${wikiArticles.length})`, icon: 'fa-book-journal-whills' },
+                                { id: 'WISHLIST', label: `WISHLIST (${wishlistItems.length})`, icon: 'fa-gift' },
                                 { id: 'TOOLS', label: 'ТЕРМИНАЛ УТИЛИТ', icon: 'fa-screwdriver-wrench' }
                             ].map((tab) => (
                                 <button
@@ -4064,6 +4364,30 @@
                             </div>
                             <SrpWiki
                                 articles={wikiArticles}
+                            />
+                        </div>
+                    )}
+
+                    {activeSection === 'WISHLIST' && (
+                        <div className="mb-8">
+                            <div className="flex items-center justify-between mb-4 font-mono text-xs">
+                                <button
+                                    onClick={() => {
+                                        sfx.playClick();
+                                        changeSection('HOME');
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    className="brutal-btn bg-black text-[#CCFF00] px-3.5 py-1.5 font-extrabold flex items-center gap-2"
+                                >
+                                    <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ (МУЗЫКА И СОЦСЕТИ)
+                                </button>
+                                <span className="text-neutral-600 font-bold hidden sm:inline">
+                                    РАЗДЕЛ: WISHLIST ({wishlistItems.length} ПОЗИЦИЙ)
+                                </span>
+                            </div>
+                            <WishlistSection
+                                items={wishlistItems}
+                                notify={notify}
                             />
                         </div>
                     )}
