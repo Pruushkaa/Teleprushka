@@ -395,16 +395,6 @@
       "price": "",
       "image": "",
       "note": "Главный транспорт для маршрутов из раздела TRACKS."
-    },
-    {
-      "id": "GEAR-02",
-      "title": "Рабочая станция // ARCHIVE_OS",
-      "category": "ПК / ЖЕЛЕЗО",
-      "status": "ACTIVE",
-      "specs": "Dev / Music / GPX",
-      "price": "",
-      "image": "",
-      "note": "Основная машина для кода, скробблинга и экспериментов."
     }
   ],
   "discord": {
