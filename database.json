@@ -363,6 +363,50 @@
       "note": ""
     }
   ],
+  "mediaLog": [
+    {
+      "id": "MEDIA-1796451790260",
+      "title": "NieR: Automata",
+      "mediaType": "ИГРА",
+      "status": "PLAYING",
+      "rating": 0,
+      "year": "",
+      "image": "public/uploads/media_images_1796451790261.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1796451742140",
+      "title": "Steins:gate Reboot",
+      "mediaType": "ИГРА",
+      "status": "PLAYING",
+      "rating": 0,
+      "year": "",
+      "image": "public/uploads/media_1images__1__1796451742142.jpg",
+      "review": ""
+    }
+  ],
+  "gear": [
+    {
+      "id": "GEAR-01",
+      "title": "Основной велосипед",
+      "category": "ВЕЛОСИПЕД",
+      "status": "ACTIVE",
+      "specs": "Дальние заезды по 70–170 км",
+      "price": "",
+      "image": "",
+      "note": "Главный транспорт для маршрутов из раздела TRACKS."
+    },
+    {
+      "id": "GEAR-02",
+      "title": "Рабочая станция // ARCHIVE_OS",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "Dev / Music / GPX",
+      "price": "",
+      "image": "",
+      "note": "Основная машина для кода, скробблинга и экспериментов."
+    }
+  ],
   "discord": {
     "status": "online",
     "text": "В сети",
