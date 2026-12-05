@@ -48,22 +48,6 @@
     }
   },
   {
-    "id": "ride-2026-06-20260610_1147491",
-    "title": "Заезд 10.06.2026 (11:47) #1",
-    "date": "2026-06-10",
-    "file": "public/tracks/20260610_1147491.gpx",
-    "description": "GPX трек: 20260610_1147491.gpx",
-    "tags": [
-      "route",
-      "cycling"
-    ],
-    "telemetry": {
-      "distanceKm": 74.7,
-      "elevationGainM": 274,
-      "movingTime": "9ч 29м"
-    }
-  },
-  {
     "id": "ride-2026-06-20260610_11474912",
     "title": "Заезд 10.06.2026 (11:47) #12",
     "date": "2026-06-10",
