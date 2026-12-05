@@ -330,6 +330,28 @@
   ],
   "wishlist": [
     {
+      "id": "WISH-1796451626364",
+      "title": "Манга Врата штейна 0 том 3-6",
+      "category": "ЖЕЛЕЗО",
+      "priority": "MEDIUM",
+      "status": "WANT",
+      "price": "1000",
+      "url": "",
+      "image": "",
+      "note": ""
+    },
+    {
+      "id": "WISH-1796451595912",
+      "title": "Манга Врата штейна том 3",
+      "category": "ЖЕЛЕЗО",
+      "priority": "MEDIUM",
+      "status": "WANT",
+      "price": "200",
+      "url": "",
+      "image": "",
+      "note": ""
+    },
+    {
       "id": "WISH-1796446822599",
       "title": "Манга созданный в бездне 2-9 том",
       "category": "ЖКНИГИЕЛЕЗО",
@@ -349,49 +371,5 @@
   },
   "adminPass": "admin",
   "lastFmApiKey": "684b6a85757601272919018585e32a99",
-  "lastFmUser": "Pruushkaa",
-  "mediaLog": [
-    {
-      "id": "MEDIA-01",
-      "title": "Cyberpunk 2077: Phantom Liberty",
-      "mediaType": "ИГРА",
-      "status": "COMPLETED",
-      "rating": 9,
-      "year": "2026",
-      "image": "",
-      "review": "Атмосфера Пёсьего города и саундтрек — 10/10."
-    },
-    {
-      "id": "MEDIA-02",
-      "title": "Blade Runner 2049",
-      "mediaType": "ФИЛЬМ",
-      "status": "COMPLETED",
-      "rating": 10,
-      "year": "2017",
-      "image": "",
-      "review": "Визуальный эталон и звук Вильнёва."
-    }
-  ],
-  "gear": [
-    {
-      "id": "GEAR-01",
-      "title": "Основной велосипед",
-      "category": "ВЕЛОСИПЕД",
-      "status": "ACTIVE",
-      "specs": "Дальние заезды по 70–170 км",
-      "price": "",
-      "image": "",
-      "note": "Главный транспорт для маршрутов из раздела TRACKS."
-    },
-    {
-      "id": "GEAR-02",
-      "title": "Рабочая станция // ARCHIVE_OS",
-      "category": "ПК / ЖЕЛЕЗО",
-      "status": "ACTIVE",
-      "specs": "Dev / Music / GPX",
-      "price": "",
-      "image": "",
-      "note": "Основная машина для кода, скробблинга и экспериментов."
-    }
-  ]
+  "lastFmUser": "Pruushkaa"
 }

@@ -47,7 +47,8 @@
             background-size: 32px 32px;
         }
 
-        .brutal-card {
+        .brutal-card,
+        .brutal-panel {
             border: 2px solid #232631;
             background: #14161D;
             box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
@@ -55,6 +56,29 @@
         }
         .brutal-card:hover {
             border-color: #383D4E;
+        }
+
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+        textarea,
+        select {
+            background-color: #0A0B0E;
+            color: #FFFFFF;
+            border: 1px solid #232631;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+        textarea:focus,
+        select:focus {
+            border-color: #CCFF00;
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: #6B7280;
+        }
+        select option {
+            background-color: #0A0B0E;
+            color: #FFFFFF;
         }
 
         .brutal-btn {
