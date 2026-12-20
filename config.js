@@ -19,6 +19,11 @@ window.APP_CONFIG = {
     LISTENBRAINZ_USER: 'Prushka',
     LISTENBRAINZ_API_BASE: 'https://api.listenbrainz.org/1',
 
+    // Spotify Direct API (через ваш Cloudflare Worker из scripts/spotify-worker.js)
+    // Пример: 'https://spotify-live.your-subdomain.workers.dev'
+    SPOTIFY_API_BASE: '',
+    SPOTIFY_POLL_INTERVAL_MS: 5000,
+
     // iTunes Preview API
     ITUNES_SEARCH_BASE: 'https://itunes.apple.com/search',
 

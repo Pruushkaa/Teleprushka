@@ -20,7 +20,7 @@ const UPLOADS_DIR = path.join(SITE_DIR, 'public', 'uploads');
 const TRACKS_DIR = path.join(SITE_DIR, 'public', 'tracks');
 
 // Служебные файлы репозитория, которые не должны раздаваться как публичная статика основного сайта
-const PRIVATE_PATHS = /^\/(pruushkaa_archive|local_admin|scripts|node_modules|package(-lock)?\.json)(\/|$)/i;
+const PRIVATE_PATHS = /^\/(pruushkaa_archive|local_admin|scripts|node_modules|spotify\.local\.json|package(-lock)?\.json)(\/|$)/i;
 
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
@@ -613,6 +613,132 @@ app.post('/api/data', (req, res) => {
         return res.json({ success: true, message: 'Данные успешно сохранены в database.json', data: updatedDB });
     } else {
         return res.status(500).json({ error: 'Не удалось записать database.json' });
+    }
+});
+
+// --- SPOTIFY DIRECT API (локальный прокси без Cloudflare Worker) ---
+const SPOTIFY_CREDS_FILE = path.join(SITE_DIR, 'spotify.local.json');
+let spotifyAccessTokenCache = null;
+let spotifyAccessTokenExp = 0;
+
+function readSpotifyCreds() {
+    let fileCreds = {};
+    try {
+        if (fs.existsSync(SPOTIFY_CREDS_FILE)) {
+            fileCreds = JSON.parse(fs.readFileSync(SPOTIFY_CREDS_FILE, 'utf8'));
+        }
+    } catch (e) {}
+    return {
+        clientId: (process.env.SPOTIFY_CLIENT_ID || fileCreds.clientId || '').trim(),
+        clientSecret: (process.env.SPOTIFY_CLIENT_SECRET || fileCreds.clientSecret || '').trim(),
+        refreshToken: (process.env.SPOTIFY_REFRESH_TOKEN || fileCreds.refreshToken || '').trim()
+    };
+}
+
+async function getSpotifyAccessToken() {
+    if (spotifyAccessTokenCache && Date.now() < spotifyAccessTokenExp) {
+        return spotifyAccessTokenCache;
+    }
+    const { clientId, clientSecret, refreshToken } = readSpotifyCreds();
+    if (!clientId || !clientSecret || !refreshToken) {
+        throw new Error('Spotify credentials not configured');
+    }
+    const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
+    const res = await fetch('https://accounts.spotify.com/api/token', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Basic ${basic}`,
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: new URLSearchParams({
+            grant_type: 'refresh_token',
+            refresh_token: refreshToken
+        })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) {
+        throw new Error(data.error_description || data.error || `Spotify Token HTTP ${res.status}`);
+    }
+    spotifyAccessTokenCache = data.access_token;
+    spotifyAccessTokenExp = Date.now() + Math.max(60, (data.expires_in || 3600) - 120) * 1000;
+    return spotifyAccessTokenCache;
+}
+
+function normalizeSpotifyTrackServer(track, { nowPlaying = false, progressMs = 0, playedAt = null } = {}) {
+    if (!track) return null;
+    const artists = Array.isArray(track.artists) ? track.artists.map((a) => a.name).filter(Boolean).join(', ') : 'Unknown Artist';
+    const images = track.album?.images || [];
+    const image = images[0]?.url || images[1]?.url || '';
+    const durationSec = track.duration_ms ? Math.max(1, Math.round(track.duration_ms / 1000)) : 180;
+    return {
+        id: track.id || '',
+        name: track.name || 'Unknown Track',
+        artist: artists || 'Unknown Artist',
+        album: track.album?.name || 'Single',
+        image,
+        url: track.external_urls?.spotify || 'https://open.spotify.com/',
+        previewUrl: track.preview_url || null,
+        duration: durationSec,
+        progressSec: nowPlaying ? Math.max(0, Math.floor((progressMs || 0) / 1000)) : 0,
+        nowPlaying,
+        playedAt: playedAt || null
+    };
+}
+
+app.get('/api/spotify/live', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    try {
+        const token = await getSpotifyAccessToken();
+        const authHeader = { 'Authorization': `Bearer ${token}` };
+        const [nowRes, recentRes] = await Promise.all([
+            fetch('https://api.spotify.com/v1/me/player/currently-playing', { headers: authHeader }),
+            fetch('https://api.spotify.com/v1/me/player/recently-played?limit=4', { headers: authHeader })
+        ]);
+
+        let currentTrack = null;
+        if (nowRes.status === 200) {
+            const nowJson = await nowRes.json().catch(() => null);
+            if (nowJson?.item && nowJson.currently_playing_type === 'track') {
+                currentTrack = normalizeSpotifyTrackServer(nowJson.item, {
+                    nowPlaying: Boolean(nowJson.is_playing),
+                    progressMs: nowJson.progress_ms || 0
+                });
+            }
+        }
+
+        let recentTracks = [];
+        if (recentRes.ok) {
+            const recentJson = await recentRes.json().catch(() => null);
+            const items = Array.isArray(recentJson?.items) ? recentJson.items : [];
+            recentTracks = items
+                .map((entry) => normalizeSpotifyTrackServer(entry.track, { nowPlaying: false, playedAt: entry.played_at || null }))
+                .filter(Boolean);
+        }
+
+        const tracks = [];
+        if (currentTrack) {
+            tracks.push(currentTrack);
+            for (const r of recentTracks) {
+                if (r.id && currentTrack.id && r.id === currentTrack.id) continue;
+                tracks.push(r);
+                if (tracks.length >= 4) break;
+            }
+        } else {
+            tracks.push(...recentTracks.slice(0, 4));
+        }
+
+        res.json({
+            ok: true,
+            source: 'spotify',
+            isPlaying: Boolean(currentTrack?.nowPlaying),
+            tracks
+        });
+    } catch (err) {
+        res.status(200).json({
+            ok: false,
+            source: 'spotify',
+            error: err?.message || 'Spotify error'
+        });
     }
 });
 

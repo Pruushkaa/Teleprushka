@@ -141,6 +141,7 @@
             const [loadingSample, setLoadingSample] = useState(false);
             const [sampleUrl, setSampleUrl] = useState(null);
             const [apiStatus, setApiStatus] = useState('STANDBY'); // 'LIVE' | 'OFFLINE' | 'STANDBY' | 'ERROR'
+            const [activeSource, setActiveSource] = useState('LISTENBRAINZ'); // 'SPOTIFY' | 'LISTENBRAINZ'
             const [errorMsg, setErrorMsg] = useState(null);
             const audioRef = useRef(null);
 
@@ -154,6 +155,24 @@
             const cleanUser = (lastFmUser || CONFIG.LASTFM_USER || 'Pruushkaa').trim();
             const lbUser = (CONFIG.LISTENBRAINZ_USER || 'Prushka').trim();
             const lbBase = (CONFIG.LISTENBRAINZ_API_BASE || 'https://api.listenbrainz.org/1').replace(/\/+$/, '');
+            const spotifyBase = useMemo(() => {
+                const cfgBase = (CONFIG.SPOTIFY_API_BASE || '').trim();
+                if (cfgBase) return cfgBase.replace(/\/+$/, '');
+                try {
+                    const saved = (localStorage.getItem('pruushkaa_spotify_api_base') || '').trim();
+                    if (saved) return saved.replace(/\/+$/, '');
+                } catch (e) {}
+                if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
+                    const host = window.location.hostname;
+                    if (host === 'localhost' || host === '127.0.0.1') {
+                        return window.location.port === '3001' ? '/api/spotify/live' : 'http://localhost:3001/api/spotify/live';
+                    }
+                    if (!/\.github\.io$/i.test(host)) {
+                        return '/api/spotify/live';
+                    }
+                }
+                return '';
+            }, []);
 
             const currentTrack = tracks[activeIdx] || tracks[0];
             const currentTrackKey = `${currentTrack?.artist || ''}::${currentTrack?.name || ''}`;
@@ -227,8 +246,74 @@
                     };
                 };
 
+                const formatIsoTime = (isoStr) => {
+                    if (!isoStr) return 'ПОСЛЕДНИЙ ТРЕК';
+                    try {
+                        const d = new Date(isoStr);
+                        return d.toLocaleString('ru-RU', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    } catch (e) {
+                        return 'ПОСЛЕДНИЙ ТРЕК';
+                    }
+                };
+
+                const fetchFromSpotifyApi = async () => {
+                    if (!spotifyBase) return false;
+                    const res = await fetch(spotifyBase, {
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) throw new Error(`Spotify API HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data?.ok || !Array.isArray(data.tracks) || data.tracks.length === 0) {
+                        return false;
+                    }
+
+                    const parsed = data.tracks.map((t) => {
+                        const isNow = Boolean(t.nowPlaying);
+                        return {
+                            name: t.name || 'Unknown Track',
+                            artist: t.artist || 'Unknown Artist',
+                            album: t.album || 'Single',
+                            image: t.image || `https://placehold.co/300x300/121212/1DB954?text=${encodeURIComponent((t.artist || 'SPOTIFY').slice(0, 12))}`,
+                            nowPlaying: isNow,
+                            url: t.url || 'https://open.spotify.com/',
+                            duration: t.duration || 180,
+                            progressSec: isNow ? (t.progressSec || 0) : 0,
+                            previewUrl: t.previewUrl || null,
+                            tags: ['spotify', isNow ? 'live' : 'recent'],
+                            genreKey: 'electronic',
+                            timestamp: isNow ? 'NOW PLAYING' : formatIsoTime(t.playedAt)
+                        };
+                    });
+
+                    if (isMounted) {
+                        setTracks(parsed);
+                        setActiveSource('SPOTIFY');
+                        setApiStatus(parsed[0].nowPlaying ? 'LIVE' : 'OFFLINE');
+                        setErrorMsg(null);
+                        if (parsed[0].nowPlaying && !isPlayingSample) {
+                            setProgress(parsed[0].progressSec || 0);
+                        }
+                    }
+                    return true;
+                };
+
                 const fetchLiveScrobble = async () => {
                     try {
+                        if (spotifyBase) {
+                            try {
+                                const handled = await fetchFromSpotifyApi();
+                                if (handled) return;
+                            } catch (spErr) {
+                                console.warn('Spotify API fallback to ListenBrainz:', spErr.message);
+                            }
+                        }
+
                         const userEnc = encodeURIComponent(lbUser);
                         const [nowRes, recentRes] = await Promise.all([
                             fetch(`${lbBase}/user/${userEnc}/playing-now`, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }),
@@ -270,6 +355,7 @@
 
                             if (isMounted) {
                                 setTracks(parsed);
+                                setActiveSource('LISTENBRAINZ');
                                 setApiStatus(parsed[0].nowPlaying ? 'LIVE' : 'OFFLINE');
                                 setErrorMsg(null);
                             }
@@ -289,7 +375,8 @@
                 };
 
                 fetchLiveScrobble();
-                pollTimer = setInterval(fetchLiveScrobble, CONFIG.LASTFM_POLL_INTERVAL_MS || 10000);
+                const pollMs = spotifyBase ? (CONFIG.SPOTIFY_POLL_INTERVAL_MS || 5000) : (CONFIG.LASTFM_POLL_INTERVAL_MS || 10000);
+                pollTimer = setInterval(fetchLiveScrobble, pollMs);
                 document.addEventListener('visibilitychange', handleVisibilityOrFocus);
                 window.addEventListener('focus', handleVisibilityOrFocus);
 
@@ -299,7 +386,7 @@
                     document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
                     window.removeEventListener('focus', handleVisibilityOrFocus);
                 };
-            }, [lbBase, lbUser]);
+            }, [lbBase, lbUser, spotifyBase]);
 
             useEffect(() => {
                 if (isPlayingSample && audioRef.current) {
@@ -398,10 +485,10 @@
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3 mb-4">
                         <div className="flex items-center gap-2">
                             <span className="inline-flex items-center justify-center w-6 h-6 bg-black text-white font-mono text-xs font-bold">
-                                <i className="fa-brands fa-lastfm text-[#FF5722]"></i>
+                                <i className={activeSource === 'SPOTIFY' ? 'fa-brands fa-spotify text-[#1DB954]' : 'fa-brands fa-lastfm text-[#FF5722]'}></i>
                             </span>
                             <span className="font-mono font-extrabold text-xs tracking-wider uppercase bg-white px-2 py-0.5 border-2 border-black">
-                                LISTENBRAINZ // @{lbUser}
+                                {activeSource === 'SPOTIFY' ? 'SPOTIFY API // LIVE' : `LISTENBRAINZ // @${lbUser}`}
                             </span>
                             <span
                                 className={`font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 border-2 border-black ${
@@ -415,11 +502,11 @@
                                 }`}
                             >
                                 {apiStatus === 'LIVE'
-                                    ? '● LISTENBRAINZ: LIVE'
+                                    ? `● ${activeSource}: LIVE`
                                     : apiStatus === 'CONFIG_REQUIRED'
                                     ? '⚙ API STANDBY'
                                     : apiStatus === 'OFFLINE'
-                                    ? '■ LISTENBRAINZ: ПОСЛЕДНИЙ ТРЕК'
+                                    ? `■ ${activeSource}: ПОСЛЕДНИЙ ТРЕК`
                                     : '▲ ОШИБКА API'}
                             </span>
                         </div>
