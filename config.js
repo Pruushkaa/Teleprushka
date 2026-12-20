@@ -21,7 +21,7 @@ window.APP_CONFIG = {
 
     // Spotify Direct API (через ваш Cloudflare Worker из scripts/spotify-worker.js)
     // Пример: 'https://spotify-live.your-subdomain.workers.dev'
-    SPOTIFY_API_BASE: '',
+    SPOTIFY_API_BASE: 'https://spotify-live.imoziev66.workers.dev',
     SPOTIFY_POLL_INTERVAL_MS: 5000,
 
     // iTunes Preview API
