@@ -1,16 +1,6 @@
 {
   "photos": [
     {
-      "id": "IMG-1795972466720",
-      "title": "Машуня",
-      "category": "ИРЛ / АРХИВ",
-      "date": "2026.11",
-      "src": "public/photos/photo_2026-11-28_20-13-41_1795972466718.jpg",
-      "url": "public/photos/photo_2026-11-28_20-13-41_1795972466718.jpg",
-      "fallback": "https://placehold.co/600x600/FF5722/000000?text=PHOTO+ARCHIVE",
-      "desc": "любимая девушка"
-    },
-    {
       "id": "IMG-1795972441385",
       "title": "Моя полочка",
       "category": "ИРЛ / АРХИВ",
@@ -387,13 +377,73 @@
   ],
   "gear": [
     {
-      "id": "GEAR-01",
-      "title": "Основной велосипед",
+      "id": "GEAR-1797835077578",
+      "title": "HONOR Watch GS Pro",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "Аккумулятор: 790 мА·ч (до 25 дней в обычном режиме, до 48 часов с активным GPS и до 100 часов в энергосберегающем GPS-режиме для походов)",
+      "price": "1500$",
+      "image": "public/uploads/gear_shopping_1797835077578.jpg",
+      "note": ""
+    },
+    {
+      "id": "GEAR-1797834912808",
+      "title": "Marshall Major V",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "",
+      "price": "",
+      "image": "public/uploads/gear_51K8eJaYsKL__AC_UF1000_1000_QL80__1797834912809.jpg",
+      "note": ""
+    },
+    {
+      "id": "GEAR-1797834201638",
+      "title": "A4Tech Bloody A7",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "Avago A3050, 4000 DPI",
+      "price": "1800",
+      "image": "public/uploads/gear_ima23ges__1__1797834201639.jpg",
+      "note": "7 лет служит"
+    },
+    {
+      "id": "GEAR-1797834001327",
+      "title": "ASUS Vivobook Go E1504FA-BQ522",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "15.6\", Full HD (1920×1080) AMD Ryzen 5 7520U  встроенная AMD Radeon 610M Graphics 16 ГБ LPDDR5 Li-Ion 42 Вт·ч",
+      "price": "58000",
+      "image": "public/uploads/gear_photo_2026-12-21_09-14-13_1797834001328.jpg",
+      "note": "мой основной ноут"
+    },
+    {
+      "id": "GEAR-1797833368884",
+      "title": "Велокомпьютер",
       "category": "ВЕЛОСИПЕД",
       "status": "ACTIVE",
-      "specs": "Дальние заезды по 70–170 км",
-      "price": "",
-      "image": "",
+      "specs": "Беспроводной Sigma BC 8.0 WL ATS",
+      "price": "5000",
+      "image": "public/uploads/gear_imag2332es__1__1797833368886.jpg",
+      "note": "отличный велокомьтер"
+    },
+    {
+      "id": "GEAR-1797832972879",
+      "title": "компьтер",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "RTX 3060 TI I 5 10400f 16GB",
+      "price": "10000",
+      "image": "public/uploads/gear_photo_2026-12-21_09-14-00_1797833744833.jpg",
+      "note": "мой основной компьтер"
+    },
+    {
+      "id": "GEAR-01",
+      "title": "горный велосипед Cube 2018 года",
+      "category": "ВЕЛОСИПЕД",
+      "status": "ACTIVE",
+      "specs": "Aluminium Lite (27.5\") ~14,4 кг  Schwalbe Smart Sam Active 2.1  Гидравлические дисковые Shimano BR-M31524 скорости: Shimano RD-M360-SGS (задний), FD-TY700-TS6 (передний)SR Suntour XCM Coil Disc, ход 100 мм",
+      "price": "70000",
+      "image": "public/uploads/gear_images__122__1797833208797.jpg",
       "note": "Главный транспорт для маршрутов из раздела TRACKS."
     }
   ],
