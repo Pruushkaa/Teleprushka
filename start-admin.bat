@@ -11,9 +11,9 @@ echo   [PRUUSHKAA // ARCHIVE_OS] LOCAL CONTROL TERMINAL
 echo   Directory: %CD%
 echo ===================================================================
 echo.
-echo   [1/2] Opening http://localhost:3001/admin in your browser...
-start http://localhost:3001/admin
-echo   [2/2] Server running on http://localhost:3001
+echo   [1/2] Opening http://localhost:3005/admin in your browser...
+start http://localhost:3005/admin
+echo   [2/2] Server running on http://localhost:3005
 echo.
 echo   To stop the server, press Ctrl+C or close this window.
 echo ===================================================================

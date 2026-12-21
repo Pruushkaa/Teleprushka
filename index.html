@@ -165,7 +165,7 @@
                 if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
                     const host = window.location.hostname;
                     if (host === 'localhost' || host === '127.0.0.1') {
-                        return window.location.port === '3001' ? '/api/spotify/live' : 'http://localhost:3001/api/spotify/live';
+                        return window.location.port === '3005' ? '/api/spotify/live' : 'http://localhost:3005/api/spotify/live';
                     }
                     if (!/\.github\.io$/i.test(host)) {
                         return '/api/spotify/live';
@@ -4142,8 +4142,8 @@
                         `/database.json?${bust}`
                     ];
                     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-                        if (window.location.port !== '3001') {
-                            candidateUrls.unshift(`http://localhost:3001/api/data?${bust}`);
+                        if (window.location.port !== '3005') {
+                            candidateUrls.unshift(`http://localhost:3005/api/data?${bust}`);
                         }
                     }
 
