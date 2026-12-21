@@ -370,16 +370,132 @@
         return promise;
     }
 
+    function getListenBrainzConfig() {
+        const cfg = (typeof window !== 'undefined' && window.APP_CONFIG) ? window.APP_CONFIG : {};
+        const base = String(cfg.LISTENBRAINZ_API_BASE || 'https://api.listenbrainz.org/1').trim().replace(/\/+$/, '');
+        const user = String(cfg.LISTENBRAINZ_USER || 'Prushka').trim();
+        return { base, user };
+    }
+
+    function normalizeListenBrainzTrack(item) {
+        if (!item || !item.listened_at) return null;
+        const meta = item.track_metadata || {};
+        const addInfo = meta.additional_info || {};
+        const mbid = meta.mbid_mapping || {};
+        const trackName = String(meta.track_name || mbid.recording_name || 'Unknown Track').trim();
+        const artistName = String(meta.artist_name || 'Unknown Artist').trim();
+        const albumName = String(meta.release_name || '').trim();
+        const albumId = String(addInfo.release_mbid || mbid.release_mbid || '').trim();
+        const imgUrl = mbid.caa_release_mbid
+            ? `https://coverartarchive.org/release/${encodeURIComponent(mbid.caa_release_mbid)}/front-250`
+            : '';
+
+        return {
+            track: trackName,
+            artist: artistName,
+            album: albumName,
+            albumId: albumId,
+            date: parseInt(item.listened_at, 10) * 1000,
+            image: imgUrl,
+            nowPlaying: false,
+            isLiveSynced: true
+        };
+    }
+
+    /**
+     * Fetch listens from ListenBrainz API for [fromSec, toSec] by paginating backwards via max_ts.
+     * Used when the Last.fm proxy worker ignores from/to/page and caps limit at 50.
+     */
+    async function fetchListenBrainzRange(fromSec, toSec, maxPages = 20) {
+        const { base, user } = getListenBrainzConfig();
+        if (!base || !user) return [];
+
+        const userEnc = encodeURIComponent(user);
+        const minTs = fromSec ? Math.floor(fromSec) : 0;
+        let maxTs = toSec ? Math.floor(toSec) + 1 : undefined;
+        const pageSize = 500;
+        const results = [];
+
+        for (let page = 0; page < maxPages; page++) {
+            if (page > 0) {
+                await new Promise(r => setTimeout(r, 80));
+            }
+
+            const params = new URLSearchParams({ count: String(pageSize) });
+            if (maxTs !== undefined) {
+                params.set('max_ts', String(maxTs));
+            }
+
+            const url = `${base}/user/${userEnc}/listens?${params.toString()}`;
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) {
+                throw new Error(`ListenBrainz API HTTP ${res.status}`);
+            }
+
+            const data = await res.json();
+            const listens = Array.isArray(data?.payload?.listens) ? data.payload.listens : [];
+            if (listens.length === 0) break;
+
+            let oldestTs = Infinity;
+            let reachedMin = false;
+
+            for (let i = 0; i < listens.length; i++) {
+                const item = listens[i];
+                const ts = parseInt(item?.listened_at, 10);
+                if (!ts) continue;
+                if (ts < oldestTs) oldestTs = ts;
+
+                if (minTs && ts < minTs) {
+                    reachedMin = true;
+                    continue;
+                }
+                if (toSec && ts > Math.floor(toSec)) {
+                    continue;
+                }
+
+                const norm = normalizeListenBrainzTrack(item);
+                if (norm && norm.date) {
+                    results.push(norm);
+                }
+            }
+
+            if (reachedMin || listens.length < pageSize || !Number.isFinite(oldestTs)) {
+                break;
+            }
+            if (maxTs !== undefined && oldestTs >= maxTs) {
+                break;
+            }
+            maxTs = oldestTs;
+        }
+
+        return results;
+    }
+
     /**
      * Fetch newly listened tracks from Last.fm API since a specific timestamp
      * Paginates through all pages (from page 1 to totalPages) using limit=200
      */
     async function fetchNewScrobblesFromApi(user, apiKey, maxTimestampMs, limit = 200) {
-        if (!user || !apiKey || apiKey.length < 16) {
+        if (!user) {
             return [];
         }
 
         const fromSec = Math.floor(maxTimestampMs / 1000) + 1;
+
+        // The Last.fm proxy worker ignores from/to/page and caps limit at 50,
+        // so fetch the full delta directly from ListenBrainz when using the proxy.
+        if (isProxyBase()) {
+            try {
+                return await fetchListenBrainzRange(fromSec, undefined, 25);
+            } catch (lbErr) {
+                console.warn('ListenBrainz delta sync failed, falling back to proxy worker:', lbErr);
+            }
+        }
+
+        if (!apiKey || apiKey.length < 16) {
+            return [];
+        }
+
         const cleanUser = String(user).trim();
         const cleanKey = String(apiKey).trim();
 
@@ -431,14 +547,28 @@
      * Handles complete pagination (pages 1 to totalPages) and filters nowplaying
      */
     async function fetchTracksForPeriod(user, apiKey, fromSec, toSec) {
-        if (!user || !apiKey || apiKey.length < 16) {
+        if (!user) {
+            return [];
+        }
+
+        const fromVal = fromSec ? Math.floor(fromSec) : undefined;
+        const toVal = toSec ? Math.floor(toSec) : undefined;
+
+        // The Last.fm proxy worker ignores from/to/page, so fetch the exact period from ListenBrainz.
+        if (isProxyBase()) {
+            try {
+                return await fetchListenBrainzRange(fromVal, toVal, 15);
+            } catch (lbErr) {
+                console.warn('ListenBrainz period fetch failed, falling back to proxy worker:', lbErr);
+            }
+        }
+
+        if (!apiKey || apiKey.length < 16) {
             return [];
         }
 
         const cleanUser = String(user).trim();
         const cleanKey = String(apiKey).trim();
-        const fromVal = fromSec ? Math.floor(fromSec) : undefined;
-        const toVal = toSec ? Math.floor(toSec) : undefined;
 
         // 1. Fetch Page 1 to inspect totalPages and first batch of tracks
         const data = await fetchLastFmJson({
@@ -1597,6 +1727,7 @@
         normalizeApiTrack: normalizeApiTrack,
         mergeScrobbles: mergeScrobbles,
         fetchNewScrobblesFromApi: fetchNewScrobblesFromApi,
+        fetchListenBrainzRange: fetchListenBrainzRange,
         fetchTracksForPeriod: fetchTracksForPeriod,
         fetchWeeklyReportTracks: fetchWeeklyReportTracks,
         pollLiveTrack: pollLiveTrack,

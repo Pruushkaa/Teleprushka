@@ -1454,6 +1454,7 @@
             volume,
             setVolume,
             liveStatus,
+            liveSource = 'LASTFM',
             syncStatus,
             syncError,
             newTracksCount,
@@ -1479,13 +1480,15 @@
                                 darkMode ? 'border-[rgba(255,255,255,0.12)]' : 'border-black'
                             }`}>
                                 <div className="flex items-center gap-2">
-                                    <span className="w-6 h-6 bg-black text-[#FF5722] flex items-center justify-center font-mono font-black text-xs border border-black">
-                                        <i className="fa-brands fa-lastfm"></i>
+                                    <span className={`w-6 h-6 bg-black flex items-center justify-center font-mono font-black text-xs border border-black ${
+                                        liveSource === 'SPOTIFY' ? 'text-[#1DB954]' : 'text-[#FF5722]'
+                                    }`}>
+                                        <i className={liveSource === 'SPOTIFY' ? 'fa-brands fa-spotify' : 'fa-brands fa-lastfm'}></i>
                                     </span>
                                     <span className={`font-mono font-extrabold text-xs tracking-wider uppercase px-2 py-0.5 border ${
                                         darkMode ? 'bg-black/60 text-white border-[rgba(255,255,255,0.15)]' : 'bg-[#F4F0EA] text-black border-black'
                                     }`}>
-                                        LAST.FM // @Pruushkaa
+                                        {liveSource === 'SPOTIFY' ? 'SPOTIFY API // LIVE' : 'LAST.FM // @Pruushkaa'}
                                     </span>
                                 </div>
 
@@ -1625,16 +1628,22 @@
                                         />
                                     </div>
 
-                                    {/* Last.fm link */}
+                                    {/* Spotify / Last.fm link */}
                                     {activeTrack && (
                                         <a
-                                            href={`https://www.last.fm/music/${encodeURIComponent(activeTrack.artist || '')}/_/${encodeURIComponent(activeTrack.track || activeTrack.name || '')}`}
+                                            href={
+                                                activeTrack.source === 'spotify' && activeTrack.url
+                                                    ? activeTrack.url
+                                                    : `https://www.last.fm/music/${encodeURIComponent(activeTrack.artist || '')}/_/${encodeURIComponent(activeTrack.track || activeTrack.name || '')}`
+                                            }
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="brutal-btn bg-black text-white px-2.5 py-1.5 font-bold hover:bg-[#FF5722]"
-                                            title="Открыть на Last.fm"
+                                            className={`brutal-btn bg-black text-white px-2.5 py-1.5 font-bold ${
+                                                activeTrack.source === 'spotify' ? 'hover:bg-[#1DB954] hover:text-black' : 'hover:bg-[#FF5722]'
+                                            }`}
+                                            title={activeTrack.source === 'spotify' ? 'Открыть в Spotify' : 'Открыть на Last.fm'}
                                         >
-                                            <i className="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                            <i className={activeTrack.source === 'spotify' ? 'fa-brands fa-spotify text-xs' : 'fa-solid fa-arrow-up-right-from-square text-[10px]'}></i>
                                         </a>
                                     )}
                                 </div>
@@ -3590,7 +3599,26 @@
             });
             const [liveTrack, setLiveTrack] = useState(null);
             const [liveStatus, setLiveStatus] = useState('OFFLINE'); // 'LIVE' | 'OFFLINE'
+            const [liveSource, setLiveSource] = useState('LASTFM'); // 'SPOTIFY' | 'LASTFM'
             const latestSeenDateRef = useRef(0);
+            const spotifyBase = useMemo(() => {
+                const cfgBase = (CONFIG.SPOTIFY_API_BASE || '').trim();
+                if (cfgBase) return cfgBase.replace(/\/+$/, '');
+                try {
+                    const saved = (localStorage.getItem('pruushkaa_spotify_api_base') || '').trim();
+                    if (saved) return saved.replace(/\/+$/, '');
+                } catch (e) {}
+                if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
+                    const host = window.location.hostname;
+                    if (host === 'localhost' || host === '127.0.0.1') {
+                        return window.location.port === '3001' ? '/api/spotify/live' : 'http://localhost:3001/api/spotify/live';
+                    }
+                    if (!/\.github\.io$/i.test(host)) {
+                        return '/api/spotify/live';
+                    }
+                }
+                return '';
+            }, []);
 
             // Audio Player
             const [activeTrack, setActiveTrack] = useState(null);
@@ -3774,17 +3802,103 @@
                 return () => { isMounted = false; };
             }, [lastFmApiKey, lastFmUser]);
 
-            // 3. Live Last.fm Polling (every 30 seconds)
+            // 3. Live Track Polling (Spotify API primary, Last.fm/ListenBrainz fallback)
             useEffect(() => {
-                if (!lastFmApiKey || lastFmApiKey.length < 16 || !window.MusicAnalytics) return;
                 let isMounted = true;
                 let timer = null;
 
+                const normalizeSpotifyLiveTrack = (t) => {
+                    if (!t) return null;
+                    const isNow = Boolean(t.nowPlaying);
+                    const playedTs = t.playedAt ? Date.parse(t.playedAt) : 0;
+                    return {
+                        id: t.id || '',
+                        track: t.name || 'Unknown Track',
+                        name: t.name || 'Unknown Track',
+                        artist: t.artist || 'Unknown Artist',
+                        album: t.album || 'Single',
+                        image: t.image || '',
+                        url: t.url || 'https://open.spotify.com/',
+                        previewUrl: t.previewUrl || null,
+                        duration: t.duration || 180,
+                        progressSec: isNow ? (t.progressSec || 0) : 0,
+                        nowPlaying: isNow,
+                        source: 'spotify',
+                        date: Number.isFinite(playedTs) && playedTs > 0 ? playedTs : (isNow ? Date.now() : 0)
+                    };
+                };
+
+                const pollSpotify = async () => {
+                    if (!spotifyBase) return false;
+                    const res = await fetch(spotifyBase, {
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) throw new Error(`Spotify API HTTP ${res.status}`);
+                    const data = await res.json();
+                    if (!data?.ok || !Array.isArray(data.tracks) || data.tracks.length === 0) {
+                        return false;
+                    }
+
+                    const first = normalizeSpotifyLiveTrack(data.tracks[0]);
+                    if (!isMounted || !first) return false;
+
+                    setLiveSource('SPOTIFY');
+                    if (first.nowPlaying) {
+                        setLiveTrack(first);
+                        setLiveStatus('LIVE');
+                        if (!isPlayingRef.current) {
+                            setActiveTrack(first);
+                            setDuration(first.duration || 180);
+                            setProgress(first.progressSec || 0);
+                        }
+                    } else {
+                        setLiveStatus('OFFLINE');
+                        setLiveTrack(null);
+                        if (!isPlayingRef.current) {
+                            setActiveTrack(prev => (!prev || prev.source === 'spotify' ? first : prev));
+                        }
+                    }
+
+                    const recentCompleted = data.tracks
+                        .map(normalizeSpotifyLiveTrack)
+                        .filter(t => t && !t.nowPlaying && t.date);
+
+                    for (const completed of recentCompleted) {
+                        if (completed.date > (latestSeenDateRef.current || 0)) {
+                            latestSeenDateRef.current = completed.date;
+                            setMergedScrobbles(prev => {
+                                const { merged, addedCount } = window.MusicAnalytics.mergeScrobbles(prev, [completed]);
+                                if (addedCount > 0) {
+                                    setNewTracksCount(c => c + addedCount);
+                                    if (sfx.enabled) sfx.playSuccess();
+                                }
+                                return merged;
+                            });
+                        }
+                    }
+
+                    return true;
+                };
+
                 const pollLive = async () => {
+                    // 1. Primary: Spotify Live Worker
+                    if (spotifyBase) {
+                        try {
+                            const handled = await pollSpotify();
+                            if (handled) return;
+                        } catch (spErr) {
+                            console.warn('Spotify live polling fallback to Last.fm/ListenBrainz:', spErr.message);
+                        }
+                    }
+
+                    // 2. Fallback: Last.fm / ListenBrainz proxy
+                    if (!lastFmApiKey || lastFmApiKey.length < 16 || !window.MusicAnalytics) return;
                     try {
                         const res = await window.MusicAnalytics.pollLiveTrack(lastFmUser, lastFmApiKey);
                         if (!isMounted || !res) return;
 
+                        setLiveSource('LASTFM');
                         if (res.isNowPlaying && res.nowPlayingTrack) {
                             setLiveTrack(res.nowPlayingTrack);
                             setLiveStatus('LIVE');
@@ -3822,7 +3936,7 @@
                         } catch (uErr) {}
                     } catch (e) {
                         // Stop polling if the API key is rejected (401/403, Pro Required error 33, etc.)
-                        if (e?.isFatalKeyError || e?.status === 403 || e?.status === 401) {
+                        if (!spotifyBase && (e?.isFatalKeyError || e?.status === 403 || e?.status === 401)) {
                             if (timer) {
                                 clearInterval(timer);
                                 timer = null;
@@ -3836,13 +3950,13 @@
                 };
 
                 pollLive();
-                const intervalMs = CONFIG.LASTFM_POLL_INTERVAL_MS || 30000;
+                const intervalMs = spotifyBase ? (CONFIG.SPOTIFY_POLL_INTERVAL_MS || 5000) : (CONFIG.LASTFM_POLL_INTERVAL_MS || 30000);
                 timer = setInterval(pollLive, intervalMs);
                 return () => {
                     isMounted = false;
                     if (timer) clearInterval(timer);
                 };
-            }, [lastFmApiKey, lastFmUser]);
+            }, [spotifyBase, lastFmApiKey, lastFmUser]);
 
             // 4. Audio Playback Engine (iTunes Search + Web Audio Synth Fallback)
             const stopAudio = useCallback(() => {
@@ -4266,6 +4380,7 @@
                             volume={volume}
                             setVolume={setVolume}
                             liveStatus={liveStatus}
+                            liveSource={liveSource}
                             syncStatus={syncStatus}
                             syncError={syncError}
                             newTracksCount={newTracksCount}
