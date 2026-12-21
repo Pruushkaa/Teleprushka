@@ -96,6 +96,191 @@
             default: 'linear-gradient(135deg, #FFFFFF 0%, #FFF3E0 100%)'
         };
 
+        const TRACK_GRADIENTS = [
+            { gradient: 'linear-gradient(135deg, #FF5722 0%, #FF8A65 50%, #FFD54F 100%)', accent: '#FF5722' },
+            { gradient: 'linear-gradient(135deg, #80DEEA 0%, #CCFF00 100%)', accent: '#00C853' },
+            { gradient: 'linear-gradient(135deg, #F48FB1 0%, #90CAF9 100%)', accent: '#D81B60' },
+            { gradient: 'linear-gradient(135deg, #B388FF 0%, #FF8A80 100%)', accent: '#651FFF' },
+            { gradient: 'linear-gradient(135deg, #4DD0E1 0%, #9FA8DA 100%)', accent: '#0277BD' },
+            { gradient: 'linear-gradient(135deg, #FFD54F 0%, #F48FB1 100%)', accent: '#EF6C00' },
+            { gradient: 'linear-gradient(135deg, #69F0AE 0%, #40C4FF 100%)', accent: '#00897B' },
+            { gradient: 'linear-gradient(135deg, #FF80AB 0%, #FFAB91 100%)', accent: '#C2185B' },
+            { gradient: 'linear-gradient(135deg, #CCFF00 0%, #FFE082 100%)', accent: '#111111' },
+            { gradient: 'linear-gradient(135deg, #FFCC80 0%, #CE93D8 100%)', accent: '#8E24AA' },
+            { gradient: 'linear-gradient(135deg, #81D4FA 0%, #A7FFEB 100%)', accent: '#0097A7' },
+            { gradient: 'linear-gradient(135deg, #FF8A80 0%, #F8BBD0 100%)', accent: '#D50000' }
+        ];
+
+        function hashTrackKey(str = '') {
+            let hash = 2166136261;
+            const clean = String(str).trim().toLowerCase();
+            for (let i = 0; i < clean.length; i++) {
+                hash ^= clean.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            return hash >>> 0;
+        }
+
+        function getTrackThemes(trackList = []) {
+            const used = new Set();
+            return trackList.map((track, idx) => {
+                const key = `${track?.artist || ''}::${track?.name || ''}`;
+                let paletteIdx = hashTrackKey(key) % TRACK_GRADIENTS.length;
+                if (used.has(paletteIdx) && used.size < TRACK_GRADIENTS.length) {
+                    while (used.has(paletteIdx)) {
+                        paletteIdx = (paletteIdx + 1) % TRACK_GRADIENTS.length;
+                    }
+                } else if (idx > 0 && paletteIdx === (hashTrackKey(`${trackList[idx - 1]?.artist || ''}::${trackList[idx - 1]?.name || ''}`) % TRACK_GRADIENTS.length)) {
+                    paletteIdx = (paletteIdx + 1) % TRACK_GRADIENTS.length;
+                }
+                used.add(paletteIdx);
+                return TRACK_GRADIENTS[paletteIdx];
+            });
+        }
+
+        const coverThemeCache = new Map();
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0;
+            const l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h *= 60;
+            }
+            return { h, s, l };
+        }
+
+        function clampNum(v, min, max) {
+            return Math.min(max, Math.max(min, v));
+        }
+
+        function hslToHex(h, s, l) {
+            h = ((h % 360) + 360) % 360;
+            s = clampNum(s, 0, 1);
+            l = clampNum(l, 0, 1);
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            const toHex = (n) => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function extractCoverTheme(imgUrl) {
+            if (!imgUrl || /placehold\.co/i.test(imgUrl)) return Promise.resolve(null);
+            if (coverThemeCache.has(imgUrl)) return Promise.resolve(coverThemeCache.get(imgUrl));
+
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.decoding = 'async';
+
+                img.onload = () => {
+                    try {
+                        const size = 32;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                        if (!ctx) { resolve(null); return; }
+
+                        ctx.drawImage(img, 0, 0, size, size);
+                        const data = ctx.getImageData(0, 0, size, size).data;
+
+                        const BINS = 12;
+                        const weights = new Float32Array(BINS);
+                        const hueSums = new Float32Array(BINS);
+                        const satSums = new Float32Array(BINS);
+                        let satTotal = 0;
+                        let count = 0;
+
+                        for (let i = 0; i < data.length; i += 4) {
+                            const a = data[i + 3];
+                            if (a < 180) continue;
+                            const { h, s, l } = rgbToHsl(data[i], data[i + 1], data[i + 2]);
+                            satTotal += s;
+                            count++;
+                            if (l < 0.08 || l > 0.94) continue;
+                            const w = (s * s * 2.2) + 0.12;
+                            const bin = Math.floor(h / (360 / BINS)) % BINS;
+                            weights[bin] += w;
+                            hueSums[bin] += h * w;
+                            satSums[bin] += s * w;
+                        }
+
+                        if (!count) { resolve(null); return; }
+
+                        const avgSat = satTotal / count;
+                        let theme;
+                        if (avgSat < 0.12) {
+                            theme = {
+                                gradient: 'linear-gradient(135deg, #CFD8DC 0%, #ECEFF1 55%, #B0BEC5 100%)',
+                                accent: '#111111'
+                            };
+                        } else {
+                            let primaryBin = 0;
+                            for (let b = 1; b < BINS; b++) {
+                                if (weights[b] > weights[primaryBin]) primaryBin = b;
+                            }
+                            if (weights[primaryBin] === 0) { resolve(null); return; }
+
+                            const h1 = hueSums[primaryBin] / weights[primaryBin];
+                            const s1Raw = satSums[primaryBin] / weights[primaryBin];
+
+                            let secondaryBin = -1;
+                            let bestSecondaryWeight = 0;
+                            for (let b = 0; b < BINS; b++) {
+                                const dist = Math.min(Math.abs(b - primaryBin), BINS - Math.abs(b - primaryBin));
+                                if (dist >= 2 && weights[b] > bestSecondaryWeight) {
+                                    bestSecondaryWeight = weights[b];
+                                    secondaryBin = b;
+                                }
+                            }
+
+                            const hasDistinctSecondary = secondaryBin !== -1 && bestSecondaryWeight > weights[primaryBin] * 0.28;
+                            const h2 = hasDistinctSecondary
+                                ? (hueSums[secondaryBin] / weights[secondaryBin])
+                                : (h1 + 32) % 360;
+                            const s2Raw = hasDistinctSecondary
+                                ? (satSums[secondaryBin] / weights[secondaryBin])
+                                : s1Raw;
+
+                            const stop1 = hslToHex(h1, clampNum(s1Raw * 1.15, 0.58, 0.88), 0.64);
+                            const stop2 = hslToHex(h2, clampNum(s2Raw * 1.1, 0.52, 0.84), 0.78);
+                            const accent = hslToHex(h1, clampNum(s1Raw * 1.25, 0.72, 0.94), 0.44);
+
+                            theme = {
+                                gradient: `linear-gradient(135deg, ${stop1} 0%, ${stop2} 100%)`,
+                                accent
+                            };
+                        }
+
+                        coverThemeCache.set(imgUrl, theme);
+                        resolve(theme);
+                    } catch (err) {
+                        resolve(null);
+                    }
+                };
+
+                img.onerror = () => resolve(null);
+                img.src = imgUrl;
+            });
+        }
+
         const FALLBACK_TRACKS = [
             {
                 name: "Kerosene",
@@ -143,6 +328,7 @@
             const [apiStatus, setApiStatus] = useState('STANDBY'); // 'LIVE' | 'OFFLINE' | 'STANDBY' | 'ERROR'
             const [activeSource, setActiveSource] = useState('LISTENBRAINZ'); // 'SPOTIFY' | 'LISTENBRAINZ'
             const [errorMsg, setErrorMsg] = useState(null);
+            const [coverThemes, setCoverThemes] = useState({});
             const audioRef = useRef(null);
 
             const isKeyConfigured = (key) => {
@@ -176,7 +362,19 @@
 
             const currentTrack = tracks[activeIdx] || tracks[0];
             const currentTrackKey = `${currentTrack?.artist || ''}::${currentTrack?.name || ''}`;
+            const currentCoverUrl = currentTrack?.image || '';
             const isNowPlaying = Boolean(currentTrack?.nowPlaying);
+
+            useEffect(() => {
+                if (!currentCoverUrl || coverThemes[currentCoverUrl]) return;
+                let cancelled = false;
+                extractCoverTheme(currentCoverUrl).then((theme) => {
+                    if (!cancelled && theme) {
+                        setCoverThemes((prev) => (prev[currentCoverUrl] ? prev : { ...prev, [currentCoverUrl]: theme }));
+                    }
+                });
+                return () => { cancelled = true; };
+            }, [currentCoverUrl, coverThemes]);
 
             useEffect(() => {
                 let isMounted = true;
@@ -473,7 +671,10 @@
 
             const activeDuration = isPlayingSample ? sampleDuration : (currentTrack.duration || 180);
             const pct = Math.min(100, Math.round((progress / activeDuration) * 100));
-            const bgGradient = GENRE_GRADIENTS[currentTrack.genreKey] || GENRE_GRADIENTS.default;
+            const trackThemes = useMemo(() => getTrackThemes(tracks), [tracks]);
+            const activeTheme = coverThemes[currentCoverUrl] || trackThemes[activeIdx] || trackThemes[0] || TRACK_GRADIENTS[0];
+            const bgGradient = activeTheme.gradient || GENRE_GRADIENTS[currentTrack.genreKey] || GENRE_GRADIENTS.default;
+            const accentColor = activeTheme.accent || '#FF5722';
             const isLongTitle = `${currentTrack.name} — ${currentTrack.artist}`.length > 26;
 
             return (
@@ -633,8 +834,8 @@
                             <div className="space-y-1">
                                 <div className="w-full h-4 bg-white border-2 border-black p-0.5 relative">
                                     <div
-                                        className="h-full bg-[#FF5722] transition-all duration-500"
-                                        style={{ width: `${pct}%` }}
+                                        className="h-full transition-all duration-500"
+                                        style={{ width: `${pct}%`, backgroundColor: accentColor }}
                                     />
                                 </div>
                                 <div className="flex justify-between font-mono text-[11px] font-bold">
