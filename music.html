@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PRUUSHKAA // Музыкальная аналитика Last.fm (40,000+ скробблов)</title>
-    <meta name="title" content="PRUUSHKAA // Музыкальная аналитика Last.fm (40,000+ скробблов)" />
-    <meta name="description" content="Глубокая аналитика 40,000+ скробблов Last.fm: интерактивные чарты, тепловая карта прослушиваний, гиперфиксации, 24-часовой радар и плеер сэмплов." />
+    <title>PRUUSHKAA // Музыкальная аналитика Last.fm (46,000+ скробблов)</title>
+    <meta name="title" content="PRUUSHKAA // Музыкальная аналитика Last.fm (46,000+ скробблов)" />
+    <meta name="description" content="Глубокая аналитика 46,000+ скробблов Last.fm: интерактивные чарты, тепловая карта прослушиваний, гиперфиксации, 24-часовой радар и плеер сэмплов." />
     <link rel="canonical" href="https://pruushkaa.github.io/Teleprushka/music.html" />
 
     <!-- Open Graph / Facebook / Discord / Telegram -->
@@ -13,13 +13,13 @@
     <meta property="og:url" content="https://pruushkaa.github.io/Teleprushka/music.html" />
     <meta property="og:site_name" content="PRUUSHKAA // ARCHIVE_OS" />
     <meta property="og:title" content="PRUUSHKAA // Музыкальная аналитика Last.fm" />
-    <meta property="og:description" content="Интерактивный дашборд Last.fm: 40,000+ скробблов, чарты артистов, репит-стрики, heatmap и аудиоплеер." />
+    <meta property="og:description" content="Интерактивный дашборд Last.fm: 46,000+ скробблов, чарты артистов, репит-стрики, heatmap и аудиоплеер." />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:url" content="https://pruushkaa.github.io/Teleprushka/music.html" />
     <meta name="twitter:title" content="PRUUSHKAA // Музыкальная аналитика Last.fm" />
-    <meta name="twitter:description" content="Интерактивный дашборд Last.fm: 40,000+ скробблов, чарты артистов, репит-стрики, heatmap и аудиоплеер." />
+    <meta name="twitter:description" content="Интерактивный дашборд Last.fm: 46,000+ скробблов, чарты артистов, репит-стрики, heatmap и аудиоплеер." />
 
     <!-- Theme color -->
     <meta name="theme-color" content="#121212" />
@@ -262,7 +262,7 @@
                         <p className={`font-mono text-xs mb-4 ${
                             darkMode ? 'text-[#888888]' : 'text-neutral-600'
                         }`}>
-                            Распределение 40,000+ скробблов по часам суток. Наведи курсор на столбец для просмотра детализации.
+                            Распределение 46,000+ скробблов по часам суток. Наведи курсор на столбец для просмотра детализации.
                         </p>
                     </div>
 
@@ -1181,7 +1181,7 @@
                                 <div className={`font-mono text-xs font-bold flex items-center gap-2 mt-0.5 flex-wrap ${
                                     darkMode ? 'text-[#888888]' : 'text-neutral-600'
                                 }`}>
-                                    <span>ПОИСК И ПАГИНАЦИЯ ПО ВСЕЙ БАЗЕ ({scrobbles?.length ? scrobbles.length.toLocaleString() : '40,092'} ТРЕКОВ)</span>
+                                    <span>ПОИСК И ПАГИНАЦИЯ ПО ВСЕЙ БАЗЕ ({scrobbles?.length ? scrobbles.length.toLocaleString() : '46,252'} ТРЕКОВ)</span>
                                     {newTracksCount > 0 && (
                                         <span className="bg-[#CCFF00] text-black px-1.5 py-0.2 border border-black text-[10px] font-black shadow-[1px_1px_0px_#000]">
                                             +{newTracksCount} LIVE СИНХРОНИЗИРОВАНО
@@ -1675,7 +1675,7 @@
                                     <span className={`font-mono text-2xl sm:text-3xl font-black tracking-tight ${
                                         darkMode ? 'text-white' : 'text-black'
                                     }`}>
-                                        {(stats?.count || 40211).toLocaleString()}
+                                        {(stats?.count || 46252).toLocaleString()}
                                     </span>
                                     {newTracksCount > 0 && (
                                         <span className="font-mono text-[10px] font-black bg-[#CCFF00] text-black px-1.5 py-0.5 border border-black shadow-[1px_1px_0px_#000] animate-pulse">
@@ -3600,7 +3600,7 @@
                 return {
                     artistCount: 2438,
                     trackCount: 6490,
-                    playcount: 40211,
+                    playcount: 46252,
                     albumCount: 2893
                 };
             });
@@ -4134,7 +4134,7 @@
                                     <div className={`font-mono text-[11px] font-bold flex items-center gap-2 flex-wrap ${
                                         darkMode ? 'text-[#888888]' : 'text-neutral-600'
                                     }`}>
-                                        <span>SYS_STATUS: MUSIC_RADAR // {currentStats?.count ? currentStats.count.toLocaleString() : '40,092'} SCROBBLES LOGGED</span>
+                                        <span>SYS_STATUS: MUSIC_RADAR // {currentStats?.count ? currentStats.count.toLocaleString() : '46,252'} SCROBBLES LOGGED</span>
                                         {newTracksCount > 0 && (
                                             <span className="text-black bg-[#CCFF00] px-1.5 py-0.2 border border-black font-black text-[10px]">
                                                 +{newTracksCount} LIVE
@@ -4232,7 +4232,7 @@
                                     className="brutal-btn px-3 py-1.5 font-extrabold uppercase flex items-center gap-1.5 bg-[#FF5722] text-white shadow-[3px_3px_0px_#000]"
                                 >
                                     <i className="fa-solid fa-chart-simple"></i>
-                                    <span>АНАЛИТИКА МУЗЫКИ // {currentStats?.count ? `${Math.floor(currentStats.count / 1000)}K` : '40K'}</span>
+                                    <span>АНАЛИТИКА МУЗЫКИ // {currentStats?.count ? `${Math.floor(currentStats.count / 1000)}K` : '46K'}</span>
                                     <span className="text-[10px] bg-black text-[#CCFF00] px-1 py-0.2">ACTIVE</span>
                                 </a>
 
@@ -4471,7 +4471,7 @@
                                 <span>PRUUSHKAA_ARCHIVE // MUSIC_RADAR ANALYTICS v3.1</span>
                             </div>
                             <div className="text-neutral-400">
-                                LAST.FM: <span className="text-[#FF5722] font-bold">@Pruushkaa</span> // {currentStats?.count ? currentStats.count.toLocaleString() : '40,092'} SCROBBLES LOGGED
+                                LAST.FM: <span className="text-[#FF5722] font-bold">@Pruushkaa</span> // {currentStats?.count ? currentStats.count.toLocaleString() : '46,252'} SCROBBLES LOGGED
                             </div>
                             <button
                                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
