@@ -402,73 +402,99 @@
         };
     }
 
+    const lbRangeCache = new Map();
+    const lbRangeInFlight = new Map();
+    const LB_RANGE_CACHE_TTL_MS = 5 * 60 * 1000;
+
     /**
      * Fetch listens from ListenBrainz API for [fromSec, toSec] by paginating backwards via max_ts.
      * Used when the Last.fm proxy worker ignores from/to/page and caps limit at 50.
+     * Includes in-flight deduplication and a short 5-minute memory cache.
      */
     async function fetchListenBrainzRange(fromSec, toSec, maxPages = 20) {
         const { base, user } = getListenBrainzConfig();
         if (!base || !user) return [];
 
-        const userEnc = encodeURIComponent(user);
         const minTs = fromSec ? Math.floor(fromSec) : 0;
-        let maxTs = toSec ? Math.floor(toSec) + 1 : undefined;
-        const pageSize = 500;
-        const results = [];
+        const maxBound = toSec ? Math.floor(toSec) : 0;
+        const cacheKey = `${user}|${minTs}|${maxBound}`;
 
-        for (let page = 0; page < maxPages; page++) {
-            if (page > 0) {
-                await new Promise(r => setTimeout(r, 80));
-            }
-
-            const params = new URLSearchParams({ count: String(pageSize) });
-            if (maxTs !== undefined) {
-                params.set('max_ts', String(maxTs));
-            }
-
-            const url = `${base}/user/${userEnc}/listens?${params.toString()}`;
-            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
-            if (!res.ok) {
-                throw new Error(`ListenBrainz API HTTP ${res.status}`);
-            }
-
-            const data = await res.json();
-            const listens = Array.isArray(data?.payload?.listens) ? data.payload.listens : [];
-            if (listens.length === 0) break;
-
-            let oldestTs = Infinity;
-            let reachedMin = false;
-
-            for (let i = 0; i < listens.length; i++) {
-                const item = listens[i];
-                const ts = parseInt(item?.listened_at, 10);
-                if (!ts) continue;
-                if (ts < oldestTs) oldestTs = ts;
-
-                if (minTs && ts < minTs) {
-                    reachedMin = true;
-                    continue;
-                }
-                if (toSec && ts > Math.floor(toSec)) {
-                    continue;
-                }
-
-                const norm = normalizeListenBrainzTrack(item);
-                if (norm && norm.date) {
-                    results.push(norm);
-                }
-            }
-
-            if (reachedMin || listens.length < pageSize || !Number.isFinite(oldestTs)) {
-                break;
-            }
-            if (maxTs !== undefined && oldestTs >= maxTs) {
-                break;
-            }
-            maxTs = oldestTs;
+        const cached = lbRangeCache.get(cacheKey);
+        if (cached && (Date.now() - cached.ts) < LB_RANGE_CACHE_TTL_MS) {
+            return cached.items;
+        }
+        if (lbRangeInFlight.has(cacheKey)) {
+            return lbRangeInFlight.get(cacheKey);
         }
 
-        return results;
+        const promise = (async () => {
+            const userEnc = encodeURIComponent(user);
+            let maxTs = maxBound ? maxBound + 1 : undefined;
+            const pageSize = 500;
+            const results = [];
+
+            for (let page = 0; page < maxPages; page++) {
+                if (page > 0) {
+                    await new Promise(r => setTimeout(r, 80));
+                }
+
+                const params = new URLSearchParams({ count: String(pageSize) });
+                if (maxTs !== undefined) {
+                    params.set('max_ts', String(maxTs));
+                }
+
+                const url = `${base}/user/${userEnc}/listens?${params.toString()}`;
+                const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) {
+                    throw new Error(`ListenBrainz API HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                const listens = Array.isArray(data?.payload?.listens) ? data.payload.listens : [];
+                if (listens.length === 0) break;
+
+                let oldestTs = Infinity;
+                let reachedMin = false;
+
+                for (let i = 0; i < listens.length; i++) {
+                    const item = listens[i];
+                    const ts = parseInt(item?.listened_at, 10);
+                    if (!ts) continue;
+                    if (ts < oldestTs) oldestTs = ts;
+
+                    if (minTs && ts < minTs) {
+                        reachedMin = true;
+                        continue;
+                    }
+                    if (maxBound && ts > maxBound) {
+                        continue;
+                    }
+
+                    const norm = normalizeListenBrainzTrack(item);
+                    if (norm && norm.date) {
+                        results.push(norm);
+                    }
+                }
+
+                if (reachedMin || listens.length < pageSize || !Number.isFinite(oldestTs)) {
+                    break;
+                }
+                if (maxTs !== undefined && oldestTs >= maxTs) {
+                    break;
+                }
+                maxTs = oldestTs;
+            }
+
+            if (results.length > 0) {
+                lbRangeCache.set(cacheKey, { ts: Date.now(), items: results });
+            }
+            return results;
+        })().finally(() => {
+            lbRangeInFlight.delete(cacheKey);
+        });
+
+        lbRangeInFlight.set(cacheKey, promise);
+        return promise;
     }
 
     /**

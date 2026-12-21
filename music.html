@@ -2051,6 +2051,7 @@
             isPlaying,
             lastFmUser = 'Pruushkaa',
             lastFmApiKey = '',
+            syncStatus = 'IDLE',
             onNewScrobblesLoaded
         }) => {
             const [reportType, setReportType] = useState(initialReportType || 'WEEK');
@@ -2223,7 +2224,7 @@
                                     <span className="text-[10px] bg-[#CCFF00] text-black px-1.5 py-0.2 border border-black font-black">
                                         REPORT
                                     </span>
-                                    {isLoadingPeriod && (
+                                    {(isLoadingPeriod || syncStatus === 'SYNCING') && (
                                         <span className="text-[10px] bg-[#A855F7] text-white px-1.5 py-0.2 border border-black font-black flex items-center gap-1">
                                             <i className="fa-solid fa-spinner fa-spin text-[9px]"></i>
                                             <span>SYNCING</span>
@@ -2327,6 +2328,12 @@
 
                     {/* REPORT CONTENT BODY */}
                     <main className="max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6 pb-20">
+                        {report.hero.scrobbles === 0 && (isLoadingPeriod || syncStatus === 'SYNCING') && (
+                            <div className="brutal-card px-4 py-3 bg-[#1f1b2e] border-2 border-[#A855F7] text-white font-mono text-xs flex items-center gap-3">
+                                <i className="fa-solid fa-spinner fa-spin text-[#CCFF00] text-sm"></i>
+                                <span>Загрузка актуальных скробблов из ListenBrainz за выбранный период… Это займёт пару секунд.</span>
+                            </div>
+                        )}
 
                         {/* ==================================================== */}
                         {/* СЕКЦИЯ 1: HERO БАННЕР С ДНЯМИ НЕДЕЛИ / МЕСЯЦА / ГОДА */}
@@ -4526,6 +4533,7 @@
                             isPlaying={isPlaying}
                             lastFmUser={lastFmUser}
                             lastFmApiKey={lastFmApiKey}
+                            syncStatus={syncStatus}
                             onNewScrobblesLoaded={(newTracks) => {
                                 if (newTracks && newTracks.length > 0) {
                                     setMergedScrobbles(prev => {

@@ -37,6 +37,25 @@ jobs:
       - name: Sync tracks & build manifest
         run: npm run build
 
+      - name: Bust browser cache for local JS/CSS assets
+        env:
+          VER: ${{ github.sha }}
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const ver = (process.env.VER || String(Date.now())).slice(0, 8);
+          const re = /((?:src|href)="(?:assets\/[^"]+|config\.js|public\/data\/music-summary\.js))(?:\?v=[^"]*)?(")/g;
+          for (const file of ['index.html', 'music.html']) {
+            const html = fs.readFileSync(file, 'utf8');
+            const updated = html.replace(re, `$1?v=${ver}$2`);
+            if (updated === html) {
+              throw new Error(`No local asset tags matched in ${file}`);
+            }
+            fs.writeFileSync(file, updated, 'utf8');
+            console.log(`Stamped cache version ${ver} in ${file}`);
+          }
+          EOF
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
