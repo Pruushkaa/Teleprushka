@@ -4173,76 +4173,77 @@
         ];
 
         const BONSAI_PIXEL_PALETTE = {
-            K: '#000000',
-            P: '#1A1A1D',
-            S: '#3A3A40',
-            O: '#FF5722',
-            D: '#3B2618',
-            B: '#5C3B24',
-            W: '#8D6242',
-            g: '#1B5E20',
-            G: '#2E7D32',
-            l: '#7CB342',
-            L: '#CCFF00',
-            o: '#FF5722'
+            L: '#D8F800', // bright yellow-lime top highlight
+            l: '#6CE619', // vivid lime transition
+            G: '#18B838', // emerald core green
+            g: '#008732', // deep shadow green underside
+            d: '#006124', // darkest moss shadow
+            m: '#0A7A2C', // moss base
+            M: '#1EA83D', // moss highlight
+            B: '#522E17', // dark chocolate bark
+            W: '#C98E5B', // warm caramel wood
+            w: '#DFAB79', // light wood highlight
+            C: '#F4F0EA', // minimal pot light side
+            c: '#DDD6CB', // minimal pot shadow side
+            K: '#1A1A1D'  // crisp thin pot outline
         };
 
         const BONSAI_PIXEL_ART = [
             "....................................",
-            "...............KKKKKKK..............",
-            ".............KKlLLlGGgKK............",
-            "............KlLLllGGoGGgK...........",
-            "...........KllGGGGGGGGggK...........",
-            "...........KgGGGGgGGgggGK...........",
-            "............KKKggggggKKK............",
-            "...............KWBBDK...............",
-            ".....KKKKKK.....KWBK......KKKKKK....",
-            "...KKlLLGGgKK...KWBK...KKlLLlGGgKK..",
-            "..KlLllGGoGggK..KBDK..KlLllGGGoGGgK.",
-            ".KllGGGGGGGGgK.KWBK..KllGGGGGGGGggK.",
-            ".KgGGGgGGgggKKKWBBDKKKgGGGgGGgggKK..",
-            "..KKKKgKKKWWBBWWBBDKKBBBBKKgKKKK....",
-            "......KKKK...KKKWBDDKKK...KKK.......",
-            "...............KWBBDK...............",
-            "..............KWBBDK................",
-            ".............KWBBDK.................",
-            ".............KWBBDK.................",
-            "............KWWBBDDKK...............",
-            "..........KKlLDllDDlLKK.............",
-            "........KKKKKKKKKKKKKKKKKKK.........",
-            "........KOOOOOOOOOOOOOOOOOK.........",
-            ".........KSPPPPPPPPPPPPPPK..........",
-            ".........KSPPPPPPPPPPPPPPK..........",
-            "..........KPPPPPPPPPPPPPK...........",
-            "..........KKK.........KKK...........",
-            "...l..o...KKK.........KKK....L......"
+            "..........LLLL......................",
+            ".........LLllLL.....................",
+            "........LllGGllL....LLLL..L.........",
+            "....LL..LllGGlGlL..LLllLLLLL........",
+            "...LllLLllGGGGGGlLLllGGllGGll.......",
+            ".LLlGGllGGGgGGGggllGGGGllGGGll......",
+            "LllGGGgGGGGGGgGGGgGGGGgGGGGGGllL....",
+            "llGGgGGGgGGGGgGGGGGGgGGGgGGGGgglL...",
+            ".ggGgGgGGgBggGGgGGGgGGGGGGGgGGGgg...",
+            "..ggg.gg.BBBgBggGGgGGGGgGGggGGgg....",
+            "...........BBBBBBggGGGgGgGgGg.gg....",
+            "....LL...BBBBWBBBg.gg..gg...........",
+            "...LllLBBBBBBWWBBB..................",
+            ".LLlGGllBBB..BWWBBB.................",
+            "LllGGGgGBB....BWWBBB................",
+            ".ggGgGgg......BWwWBB................",
+            "...gg........BBWWBB.................",
+            "............BBWwWB..................",
+            "...........BBWWBB...................",
+            "..........BBWBWB....................",
+            "..........BBWWB.....................",
+            "..........BWWWB.....................",
+            ".........BBWBBWB....................",
+            "......dmmMMmMmMMmmd.................",
+            ".....KKKKKKKKKKKKKKK................",
+            ".....KCCCCCCCCcccccK................",
+            ".....KCCCCCCCCcccccK................",
+            ".....KCCCCCCCCcccccK................",
+            "......KKKKKKKKKKKKK................."
         ];
 
         const BONSAI_AMBIENT_LEAVES = [
-            { id: 'l1', x: 7,  y: 13, color: '#7CB342', delay: '0s',   dur: '5.2s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 14 },
-            { id: 'l2', x: 16, y: 6,  color: '#CCFF00', delay: '1.3s', dur: '6.0s', d1: '3px',  d2: '-2px', d3: '2px',  dend: '-1px', fy: 21 },
-            { id: 'l3', x: 29, y: 13, color: '#2E7D32', delay: '2.5s', dur: '4.9s', d1: '2px',  d2: '-3px', d3: '1px',  dend: '-2px', fy: 14 },
-            { id: 'l4', x: 11, y: 13, color: '#FF5722', delay: '3.7s', dur: '5.6s', d1: '-3px', d2: '1px',  d3: '-2px', dend: '0px',  fy: 14 },
-            { id: 'l5', x: 21, y: 6,  color: '#7CB342', delay: '0.8s', dur: '6.2s', d1: '-2px', d2: '3px',  d3: '-1px', dend: '2px',  fy: 21 },
-            { id: 'l6', x: 26, y: 13, color: '#CCFF00', delay: '4.4s', dur: '5.4s', d1: '2px',  d2: '-2px', d3: '2px',  dend: '0px',  fy: 14 },
-            { id: 'l7', x: 4,  y: 13, color: '#2E7D32', delay: '2.0s', dur: '5.8s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 14 },
-            { id: 'l8', x: 18, y: 6,  color: '#FF5722', delay: '4.9s', dur: '6.1s', d1: '-3px', d2: '2px',  d3: '-2px', dend: '1px',  fy: 21 },
-            { id: 'l9', x: 32, y: 12, color: '#7CB342', delay: '3.0s', dur: '5.0s', d1: '1px',  d2: '-2px', d3: '1px',  dend: '-1px', fy: 15 }
+            { id: 'l1', x: 3,  y: 9,  color: '#6CE619', delay: '0s',   dur: '5.4s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 20 },
+            { id: 'l2', x: 11, y: 10, color: '#D8F800', delay: '1.3s', dur: '6.0s', d1: '2px',  d2: '-2px', d3: '2px',  dend: '-1px', fy: 19 },
+            { id: 'l3', x: 25, y: 11, color: '#18B838', delay: '2.5s', dur: '5.0s', d1: '2px',  d2: '-3px', d3: '1px',  dend: '-2px', fy: 18 },
+            { id: 'l4', x: 5,  y: 16, color: '#D8F800', delay: '3.7s', dur: '4.6s', d1: '-2px', d2: '1px',  d3: '-2px', dend: '0px',  fy: 13 },
+            { id: 'l5', x: 21, y: 11, color: '#6CE619', delay: '0.8s', dur: '5.8s', d1: '-2px', d2: '3px',  d3: '-1px', dend: '2px',  fy: 18 },
+            { id: 'l6', x: 29, y: 10, color: '#008732', delay: '4.4s', dur: '5.5s', d1: '2px',  d2: '-2px', d3: '2px',  dend: '0px',  fy: 19 },
+            { id: 'l7', x: 1,  y: 16, color: '#18B838', delay: '2.0s', dur: '4.8s', d1: '-1px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 13 },
+            { id: 'l8', x: 28, y: 11, color: '#D8F800', delay: '4.9s', dur: '5.9s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 18 },
+            { id: 'l9', x: 31, y: 9,  color: '#6CE619', delay: '3.0s', dur: '5.3s', d1: '1px',  d2: '-2px', d3: '1px',  dend: '-1px', fy: 20 }
         ];
 
         const { staticPixels: BONSAI_STATIC_PIXELS, canopyPixels: BONSAI_CANOPY_PIXELS } = (() => {
             const staticPixels = [];
             const canopyPixels = [];
-            const leafChars = new Set(['g', 'G', 'l', 'L', 'o']);
+            const leafChars = new Set(['L', 'l', 'G', 'g']);
             BONSAI_PIXEL_ART.forEach((row, y) => {
                 for (let x = 0; x < row.length; x++) {
                     const ch = row[x];
                     const fill = BONSAI_PIXEL_PALETTE[ch];
                     if (!fill) continue;
                     const px = { x, y, fill, key: `${x}-${y}` };
-                    const isTopCrown = y >= 1 && y <= 5;
-                    const isSidePad = y >= 8 && y <= 11 && (x <= 13 || x >= 22);
-                    if (isTopCrown || isSidePad || (y <= 12 && leafChars.has(ch))) {
+                    if (leafChars.has(ch)) {
                         canopyPixels.push(px);
                     } else {
                         staticPixels.push(px);
@@ -4258,11 +4259,11 @@
             const triggerGust = useCallback(() => {
                 if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover();
                 const now = Date.now();
-                const palette = ['#7CB342', '#CCFF00', '#2E7D32', '#FF5722', '#8BC34A'];
+                const palette = ['#D8F800', '#6CE619', '#18B838', '#008732'];
                 const extra = Array.from({ length: 8 }, (_, i) => {
-                    const pad = i % 3;
-                    const baseX = pad === 0 ? 3 + Math.floor(Math.random() * 9) : pad === 1 ? 13 + Math.floor(Math.random() * 9) : 23 + Math.floor(Math.random() * 9);
-                    const baseY = pad === 1 ? 5 : 12;
+                    const isLeftPad = i % 3 === 0;
+                    const baseX = isLeftPad ? 2 + Math.floor(Math.random() * 5) : 10 + Math.floor(Math.random() * 21);
+                    const baseY = isLeftPad ? 16 : 9 + Math.floor(Math.random() * 3);
                     return {
                         id: `${now}-${i}`,
                         x: baseX,
@@ -4274,7 +4275,7 @@
                         d2: `${Math.round((Math.random() - 0.5) * 8)}px`,
                         d3: `${Math.round((Math.random() - 0.5) * 6)}px`,
                         dend: `${Math.round((Math.random() - 0.5) * 4)}px`,
-                        fy: 27 - baseY
+                        fy: 29 - baseY
                     };
                 });
                 setGustLeaves((prev) => [...prev.slice(-16), ...extra]);
@@ -4300,7 +4301,6 @@
                             '--fall-y': `${leaf.fy}px`
                         }}
                     >
-                        <rect x="-0.15" y="-0.15" width="1.3" height="1.3" fill="#000000" />
                         <rect x="0" y="0" width="1" height="1" fill={leaf.color} />
                     </g>
                 </g>
@@ -4314,13 +4314,13 @@
                     aria-hidden="true"
                 >
                     <svg
-                        viewBox="0 0 36 28"
+                        viewBox="0 0 36 30"
                         shapeRendering="crispEdges"
                         style={{ imageRendering: 'pixelated' }}
-                        className="w-[180px] h-[140px] md:w-[216px] md:h-[168px] overflow-visible transition-transform duration-150 group-hover:-translate-y-0.5"
+                        className="w-[172px] h-[144px] md:w-[206px] md:h-[172px] overflow-visible transition-transform duration-150 group-hover:-translate-y-0.5"
                         xmlns="http://www.w3.org/2000/svg"
                     >
-                        {/* Static trunk, soil, pot & ground leaves */}
+                        {/* Static trunk, moss & minimalist pot */}
                         {BONSAI_STATIC_PIXELS.map((px) => (
                             <rect key={px.key} x={px.x} y={px.y} width="1" height="1" fill={px.fill} />
                         ))}
