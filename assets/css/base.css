@@ -284,51 +284,46 @@ body.theme-cyber ::-webkit-scrollbar-track {
    4B. HERO BONSAI & FALLING LEAVES ANIMATION
    ========================================================================== */
 @keyframes bonsai-sway {
-    0%, 100% { transform: rotate(-1.2deg); }
-    50% { transform: rotate(1.4deg); }
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(1px); }
 }
 
 @keyframes bonsai-leaf-fall {
     0% {
-        transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+        transform: translate3d(0, 0, 0);
         opacity: 0;
     }
     10% {
         opacity: 1;
     }
     30% {
-        transform: translate3d(var(--drift-x-1, -18px), 26px, 0) rotate(110deg) scale(0.96);
+        transform: translate3d(var(--drift-x-1, -3px), var(--fall-y-1, 4px), 0);
     }
     55% {
-        transform: translate3d(var(--drift-x-2, 12px), 58px, 0) rotate(220deg) scale(0.92);
+        transform: translate3d(var(--drift-x-2, 2px), var(--fall-y-2, 9px), 0);
     }
     80% {
-        transform: translate3d(var(--drift-x-3, -14px), 92px, 0) rotate(330deg) scale(0.86);
-        opacity: 0.9;
+        transform: translate3d(var(--drift-x-3, -2px), var(--fall-y-3, 14px), 0);
+        opacity: 0.95;
     }
     100% {
-        transform: translate3d(var(--drift-x-end, 4px), var(--fall-y, 122px), 0) rotate(420deg) scale(0.75);
+        transform: translate3d(var(--drift-x-end, 1px), var(--fall-y, 18px), 0);
         opacity: 0;
     }
 }
 
 .bonsai-canopy-sway {
-    transform-origin: 112px 116px;
-    animation: bonsai-sway 5.5s ease-in-out infinite;
+    animation: bonsai-sway 2.8s steps(1, end) infinite;
 }
 
 .bonsai-leaf {
     opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: bonsai-leaf-fall var(--dur, 5.5s) ease-in-out var(--delay, 0s) infinite;
+    animation: bonsai-leaf-fall var(--dur, 5.5s) steps(14, end) var(--delay, 0s) infinite;
 }
 
 .bonsai-leaf-burst {
     opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: bonsai-leaf-fall var(--dur, 2.8s) ease-in-out var(--delay, 0s) 1 forwards;
+    animation: bonsai-leaf-fall var(--dur, 2.8s) steps(12, end) var(--delay, 0s) 1 forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
