@@ -355,6 +355,36 @@
   ],
   "mediaLog": [
     {
+      "id": "MEDIA-1798095665258",
+      "title": "Steins:gate",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2025",
+      "image": "public/uploads/media_Classics_CompleteSeries_Blu-ray_29_1798095665259.jpg",
+      "review": "отличная новелла у меня в сердцк"
+    },
+    {
+      "id": "MEDIA-1798095501222",
+      "title": "Steins:gate",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 9,
+      "year": "2023",
+      "image": "public/uploads/media_images__1__1798095570786.jpg",
+      "review": "Аниме на уровне новеллы прям кайф"
+    },
+    {
+      "id": "MEDIA-1798095262794",
+      "title": "Minecraft",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "",
+      "image": "public/uploads/media_images__1__1798095262794.jpg",
+      "review": "Самая моя любимая игра в веках, сильно сформировало"
+    },
+    {
       "id": "MEDIA-1796451790260",
       "title": "NieR: Automata",
       "mediaType": "ИГРА",
@@ -376,6 +406,16 @@
     }
   ],
   "gear": [
+    {
+      "id": "GEAR-1798095096958",
+      "title": "Телефон Sumsung S24",
+      "category": "ПК / ЖЕЛЕЗО",
+      "status": "ACTIVE",
+      "specs": "",
+      "price": "70000",
+      "image": "public/uploads/gear_ASSET_MP_144120845_1798095096959.jpg",
+      "note": "нравится"
+    },
     {
       "id": "GEAR-1797835077578",
       "title": "HONOR Watch GS Pro",
