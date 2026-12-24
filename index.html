@@ -64,7 +64,7 @@
         <div class="min-h-screen flex items-center justify-center p-6 font-mono">
             <div class="bg-white border-4 border-black p-6 shadow-[8px_8px_0px_#000] max-w-md w-full">
                 <div class="flex items-center justify-between border-b-2 border-black pb-3 mb-4">
-                    <span class="font-extrabold text-sm tracking-widest uppercase">ARCHIVE_BOOT_LOADER v3.1</span>
+                    <span class="font-extrabold text-sm tracking-widest uppercase">ARCHIVE_BOOT_LOADER v3.2</span>
                     <span class="w-3 h-3 bg-[#FF5722] border border-black animate-ping"></span>
                 </div>
                 <p class="text-xs font-bold mb-2">&gt; MOUNTING PRUUSHKAA_ARCHIVE...</p>
@@ -4172,6 +4172,225 @@
             }
         ];
 
+        const BONSAI_AMBIENT_LEAVES = [
+            { id: 'l1', x: 54, y: 76, color: '#7CB342', size: 1.05, delay: '0s', dur: '5.8s', d1: '-14px', d2: '10px', d3: '-8px', dend: '2px', fy: '90px' },
+            { id: 'l2', x: 96, y: 40, color: '#CCFF00', size: 0.9, delay: '1.4s', dur: '6.6s', d1: '18px', d2: '-14px', d3: '12px', dend: '-6px', fy: '124px' },
+            { id: 'l3', x: 156, y: 66, color: '#4CAF50', size: 1.0, delay: '2.7s', dur: '5.4s', d1: '12px', d2: '-18px', d3: '8px', dend: '-10px', fy: '98px' },
+            { id: 'l4', x: 74, y: 72, color: '#FF5722', size: 0.85, delay: '3.9s', dur: '6.2s', d1: '-22px', d2: '8px', d3: '-16px', dend: '-4px', fy: '94px' },
+            { id: 'l5', x: 118, y: 46, color: '#7CB342', size: 0.95, delay: '0.8s', dur: '7.0s', d1: '-12px', d2: '20px', d3: '-10px', dend: '14px', fy: '118px' },
+            { id: 'l6', x: 142, y: 62, color: '#CCFF00', size: 0.82, delay: '4.6s', dur: '5.9s', d1: '16px', d2: '-10px', d3: '14px', dend: '0px', fy: '102px' },
+            { id: 'l7', x: 38, y: 80, color: '#4CAF50', size: 0.9, delay: '2.1s', dur: '6.4s', d1: '-16px', d2: '14px', d3: '-6px', dend: '8px', fy: '86px' },
+            { id: 'l8', x: 108, y: 36, color: '#FF5722', size: 0.78, delay: '5.1s', dur: '6.8s', d1: '-18px', d2: '12px', d3: '-14px', dend: '4px', fy: '128px' },
+            { id: 'l9', x: 168, y: 72, color: '#8BC34A', size: 0.9, delay: '3.2s', dur: '5.6s', d1: '10px', d2: '-16px', d3: '6px', dend: '-8px', fy: '92px' }
+        ];
+
+        const BonsaiCorner = () => {
+            const [gustLeaves, setGustLeaves] = useState([]);
+
+            const triggerGust = useCallback(() => {
+                if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover();
+                const now = Date.now();
+                const palette = ['#7CB342', '#CCFF00', '#4CAF50', '#FF5722', '#8BC34A'];
+                const extra = Array.from({ length: 7 }, (_, i) => {
+                    const pad = i % 3;
+                    const baseX = pad === 0 ? 48 + Math.random() * 38 : pad === 1 ? 86 + Math.random() * 44 : 138 + Math.random() * 38;
+                    const baseY = pad === 0 ? 66 + Math.random() * 14 : pad === 1 ? 34 + Math.random() * 14 : 58 + Math.random() * 14;
+                    return {
+                        id: `${now}-${i}`,
+                        x: Math.round(baseX),
+                        y: Math.round(baseY),
+                        color: palette[Math.floor(Math.random() * palette.length)],
+                        size: 0.8 + Math.random() * 0.35,
+                        delay: `${(i * 0.09).toFixed(2)}s`,
+                        dur: `${(2.4 + Math.random() * 1.4).toFixed(2)}s`,
+                        d1: `${Math.round((Math.random() - 0.5) * 44)}px`,
+                        d2: `${Math.round((Math.random() - 0.5) * 52)}px`,
+                        d3: `${Math.round((Math.random() - 0.5) * 40)}px`,
+                        dend: `${Math.round((Math.random() - 0.5) * 32)}px`,
+                        fy: `${Math.round(166 - baseY)}px`
+                    };
+                });
+                setGustLeaves((prev) => [...prev.slice(-14), ...extra]);
+                setTimeout(() => {
+                    setGustLeaves((prev) => prev.filter((item) => !item.id.startsWith(`${now}-`)));
+                }, 4200);
+            }, []);
+
+            const renderLeafShape = (leaf, isBurst = false) => (
+                <g
+                    key={leaf.id}
+                    transform={`translate(${leaf.x}, ${leaf.y})`}
+                >
+                    <g
+                        className={isBurst ? 'bonsai-leaf-burst' : 'bonsai-leaf'}
+                        style={{
+                            '--delay': leaf.delay,
+                            '--dur': leaf.dur,
+                            '--drift-x-1': leaf.d1,
+                            '--drift-x-2': leaf.d2,
+                            '--drift-x-3': leaf.d3,
+                            '--drift-x-end': leaf.dend,
+                            '--fall-y': leaf.fy
+                        }}
+                    >
+                        <path
+                            d="M 0 -5 C 4 -3 5 2 0 5 C -5 2 -4 -3 0 -5 Z"
+                            fill={leaf.color}
+                            stroke="#000000"
+                            strokeWidth="1.2"
+                            transform={`scale(${leaf.size})`}
+                        />
+                        <line x1="0" y1="-3" x2="0" y2="3" stroke="#000000" strokeWidth="0.7" opacity="0.55" transform={`scale(${leaf.size})`} />
+                    </g>
+                </g>
+            );
+
+            return (
+                <div
+                    onClick={triggerGust}
+                    title="Бонсай // нажми, чтобы стряхнуть листья"
+                    className="hidden sm:block shrink-0 self-end -mb-5 -mr-2 cursor-pointer select-none group"
+                    aria-hidden="true"
+                >
+                    <svg
+                        viewBox="0 0 210 168"
+                        className="w-[155px] h-[124px] md:w-[195px] md:h-[156px] overflow-visible transition-transform duration-150 group-hover:scale-[1.03]"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                    >
+                        {/* Subtle ambient falling leaves behind pot edge */}
+                        {BONSAI_AMBIENT_LEAVES.map((leaf) => renderLeafShape(leaf, false))}
+                        {gustLeaves.map((leaf) => renderLeafShape(leaf, true))}
+
+                        {/* Small resting leaves near pot */}
+                        <path d="M 38 164 C 42 161 46 163 44 166 C 41 167 38 166 38 164 Z" fill="#7CB342" stroke="#000" strokeWidth="1.2" />
+                        <path d="M 52 165 C 55 162 59 164 57 166.5 C 54 167.5 51.5 166.5 52 165 Z" fill="#FF5722" stroke="#000" strokeWidth="1.1" />
+                        <path d="M 164 164.5 C 167 161.5 172 163 169.5 166 C 166.5 167.5 163.5 166 164 164.5 Z" fill="#CCFF00" stroke="#000" strokeWidth="1.2" />
+
+                        {/* Brutalist Pot Shadow */}
+                        <polygon points="71,138 161,138 152,166 80,166" fill="#000000" opacity="0.16" />
+
+                        {/* Pot Feet */}
+                        <rect x="78" y="159" width="16" height="7" fill="#111111" stroke="#000000" strokeWidth="2" />
+                        <rect x="126" y="159" width="16" height="7" fill="#111111" stroke="#000000" strokeWidth="2" />
+
+                        {/* Ceramic Pot Body */}
+                        <polygon points="65,134 155,134 146,160 74,160" fill="#171717" stroke="#000000" strokeWidth="2.6" strokeLinejoin="miter" />
+                        {/* Accent Stripe */}
+                        <rect x="61" y="128" width="98" height="7" fill="#FF5722" stroke="#000000" strokeWidth="2.6" />
+                        {/* Tiny brutalist pot highlight */}
+                        <line x1="78" y1="142" x2="108" y2="142" stroke="#FFFFFF" strokeWidth="1.6" opacity="0.35" />
+
+                        {/* Soil & Moss */}
+                        <path d="M 69 128 Q 110 119 151 128 Z" fill="#3B2A1E" stroke="#000000" strokeWidth="2.2" />
+                        <path d="M 75 127 Q 86 121 97 127 Z" fill="#7CB342" stroke="#000000" strokeWidth="1.4" />
+                        <path d="M 122 127 Q 134 121 145 127 Z" fill="#CCFF00" stroke="#000000" strokeWidth="1.4" />
+
+                        {/* Trunk & Branches */}
+                        <g stroke="#000000" strokeLinejoin="round" strokeLinecap="round">
+                            {/* Root flare (nebari) + main S-curve trunk */}
+                            <path
+                                d="M 98 127 C 96 116 86 110 88 99 C 90 88 108 88 114 78 C 120 68 114 57 108 49 L 116 47 C 124 58 131 70 124 83 C 118 94 102 96 101 103 C 100 110 114 114 124 127 Z"
+                                fill="#5C4033"
+                                strokeWidth="2.6"
+                            />
+                            {/* Bark highlight */}
+                            <path
+                                d="M 103 118 C 98 111 94 105 95 99 C 96 93 112 91 118 81 C 122 73 119 63 114 55"
+                                fill="none"
+                                stroke="#8D6E63"
+                                strokeWidth="2.2"
+                                opacity="0.7"
+                            />
+                            {/* Left branch */}
+                            <path
+                                d="M 91 96 C 78 96 66 93 56 84 L 62 80 C 71 87 82 89 96 89 Z"
+                                fill="#5C4033"
+                                strokeWidth="2.4"
+                            />
+                            {/* Right branch */}
+                            <path
+                                d="M 121 82 C 134 81 144 79 154 71 L 159 76 C 148 86 135 89 118 90 Z"
+                                fill="#5C4033"
+                                strokeWidth="2.4"
+                            />
+                            {/* Small upper-left twig */}
+                            <path
+                                d="M 112 63 C 104 60 98 58 94 52"
+                                fill="none"
+                                stroke="#000000"
+                                strokeWidth="3.5"
+                            />
+                            <path
+                                d="M 112 63 C 104 60 98 58 94 52"
+                                fill="none"
+                                stroke="#5C4033"
+                                strokeWidth="1.6"
+                            />
+                        </g>
+
+                        {/* Foliage Canopy Pads (gentle wind sway) */}
+                        <g className="bonsai-canopy-sway">
+                            {/* Rear subtle pad */}
+                            <path
+                                d="M 76 62 C 74 52 84 46 95 49 C 102 46 112 50 111 59 C 108 66 80 68 76 62 Z"
+                                fill="#1B5E20"
+                                stroke="#000000"
+                                strokeWidth="2.3"
+                            />
+
+                            {/* Left low pad */}
+                            <path
+                                d="M 22 80 C 20 68 32 61 44 63 C 49 53 66 51 74 60 C 85 59 95 67 92 78 C 88 86 27 88 22 80 Z"
+                                fill="#2E7D32"
+                                stroke="#000000"
+                                strokeWidth="2.6"
+                            />
+                            <path
+                                d="M 29 76 C 31 67 42 64 49 67 C 54 58 66 58 72 65 C 79 65 86 70 84 76 Z"
+                                fill="#558B2F"
+                            />
+                            <circle cx="43" cy="70" r="3.2" fill="#CCFF00" stroke="#000" strokeWidth="1.2" />
+                            <circle cx="67" cy="63" r="2.6" fill="#8BC34A" />
+
+                            {/* Right mid pad */}
+                            <path
+                                d="M 126 70 C 125 59 136 52 147 54 C 154 44 172 44 179 54 C 190 54 198 63 194 72 C 189 80 132 80 126 70 Z"
+                                fill="#2E7D32"
+                                stroke="#000000"
+                                strokeWidth="2.6"
+                            />
+                            <path
+                                d="M 134 67 C 135 59 145 56 151 59 C 158 50 170 51 175 58 C 182 58 188 63 186 68 Z"
+                                fill="#7CB342"
+                            />
+                            <circle cx="163" cy="54" r="3" fill="#CCFF00" stroke="#000" strokeWidth="1.2" />
+                            <circle cx="144" cy="62" r="2.4" fill="#8BC34A" />
+
+                            {/* Top apex crown */}
+                            <path
+                                d="M 78 44 C 76 32 88 24 100 27 C 106 15 125 14 134 25 C 147 24 157 34 153 45 C 148 53 84 54 78 44 Z"
+                                fill="#1B5E20"
+                                stroke="#000000"
+                                strokeWidth="2.6"
+                            />
+                            <path
+                                d="M 85 41 C 85 31 96 27 104 31 C 110 20 125 20 131 29 C 140 28 147 34 145 41 Z"
+                                fill="#4CAF50"
+                            />
+                            <path
+                                d="M 101 29 C 108 22 121 22 127 29 C 122 33 107 34 101 29 Z"
+                                fill="#8BC34A"
+                            />
+                            <circle cx="115" cy="24" r="3.4" fill="#CCFF00" stroke="#000" strokeWidth="1.2" />
+                            <circle cx="94" cy="36" r="2.4" fill="#CCFF00" stroke="#000" strokeWidth="1.1" />
+                            <circle cx="136" cy="35" r="2.6" fill="#FF5722" stroke="#000" strokeWidth="1.1" />
+                        </g>
+                    </svg>
+                </div>
+            );
+        };
+
         const App = () => {
             const [sfxEnabled, setSfxEnabled] = useState(true);
             const [darkMode, setDarkMode] = useState(() => {
@@ -4671,7 +4890,7 @@
                                 <div className="font-extrabold text-base sm:text-lg tracking-tight leading-none flex items-center gap-2">
                                     <span>PRUUSHKAA_ARCHIVE</span>
                                     <span className="text-[10px] font-mono bg-[#CCFF00] px-1.5 py-0.5 border border-black">
-                                        v3.1
+                                        v3.2
                                     </span>
                                 </div>
                                 <div className="font-mono text-[11px] text-neutral-600 font-bold">
@@ -4782,34 +5001,38 @@
                     {activeSection === 'HOME' && (
                         <>
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-                                <div className="lg:col-span-8 brutal-card p-6 bg-white text-black relative flex flex-col justify-between">
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 mb-5">
-                                        <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-none border-4 border-black shadow-[5px_5px_0px_#FF5722] overflow-hidden shrink-0 bg-neutral-900">
-                                            <img
-                                                src="image_718c24.jpg"
-                                                alt="Pruushkaa Avatar"
-                                                onError={(e) => {
-                                                    e.target.onerror = null;
-                                                    e.target.src = "https://placehold.co/300x300/121212/CCFF00?text=PRUUSHKAA";
-                                                }}
-                                                className="w-full h-full object-cover"
-                                            />
+                                <div className="lg:col-span-8 brutal-card p-6 bg-white text-black relative flex flex-col justify-between overflow-hidden">
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mb-5 relative z-10">
+                                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 min-w-0">
+                                            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-none border-4 border-black shadow-[5px_5px_0px_#FF5722] overflow-hidden shrink-0 bg-neutral-900">
+                                                <img
+                                                    src="image_718c24.jpg"
+                                                    alt="Pruushkaa Avatar"
+                                                    onError={(e) => {
+                                                        e.target.onerror = null;
+                                                        e.target.src = "https://placehold.co/300x300/121212/CCFF00?text=PRUUSHKAA";
+                                                    }}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <div className="inline-block font-mono text-xs font-extrabold uppercase bg-[#FF5722] text-white px-2.5 py-0.5 border-2 border-black mb-2">
+                                                    DIGITAL ARCHIVE // DEVELOPER
+                                                </div>
+                                                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-none mb-2">
+                                                    PRUUSHKAA
+                                                </h1>
+                                                <p className="font-mono text-xs sm:text-sm text-neutral-700 font-bold max-w-xl">
+                                                    Мой личный сайт
+                                                </p>
+                                            </div>
                                         </div>
 
-                                        <div>
-                                            <div className="inline-block font-mono text-xs font-extrabold uppercase bg-[#FF5722] text-white px-2.5 py-0.5 border-2 border-black mb-2">
-                                                DIGITAL ARCHIVE // DEVELOPER
-                                            </div>
-                                            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-none mb-2">
-                                                PRUUSHKAA
-                                            </h1>
-                                            <p className="font-mono text-xs sm:text-sm text-neutral-700 font-bold max-w-xl">
-                                                Мой личный сайт
-                                            </p>
-                                        </div>
+                                        <BonsaiCorner />
                                     </div>
 
-                                    <div className="pt-4 border-t-2 border-black grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono text-xs">
+                                    <div className="relative z-10 pt-4 border-t-2 border-black grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono text-xs">
                                         <a
                                             href={CONFIG.SOCIAL_LINKS.TELEGRAM_PERSONAL}
                                             target="_blank"
@@ -5277,7 +5500,7 @@
                     <footer className="brutal-card p-4 bg-black text-white font-mono text-xs flex flex-col sm:flex-row items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 bg-[#CCFF00] inline-block"></span>
-                            <span>PRUUSHKAA_ARCHIVE // NEOBRUTALIST EDITION v3.1</span>
+                            <span>PRUUSHKAA_ARCHIVE // NEOBRUTALIST EDITION v3.2</span>
                         </div>
                         <div className="text-neutral-400">
                             VISITORS_LOG: <span className="text-[#FF5722] font-bold">#{visitorCount}</span> // PRESS <span className="text-white underline">CTRL+K</span> FOR TERMINAL
