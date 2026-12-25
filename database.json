@@ -355,6 +355,126 @@
   ],
   "mediaLog": [
     {
+      "id": "MEDIA-1798172591650",
+      "title": "Berserk",
+      "mediaType": "КНИГА",
+      "status": "PLANNED",
+      "rating": 10,
+      "year": "2024",
+      "image": "public/uploads/media_images__5__1798172591650.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798172477820",
+      "title": "Berserk",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "",
+      "image": "public/uploads/media_images__4__1798172477821.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798172374442",
+      "title": "Friren 2 сезон",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "",
+      "image": "public/uploads/media_images__3__1798172374442.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798172265590",
+      "title": "Friren 1 сезон",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2023",
+      "image": "public/uploads/media_images__2__1798172265591.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798172124435",
+      "title": "Celeste",
+      "mediaType": "ИГРА",
+      "status": "PLANNED",
+      "rating": 9,
+      "year": "2026",
+      "image": "public/uploads/media_images__8__1798172124436.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171991782",
+      "title": "Steins:gate 0",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 8,
+      "year": "2026",
+      "image": "public/uploads/media_images__7__1798171991783.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171918138",
+      "title": "Va11-Hall-11",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2025",
+      "image": "public/uploads/media_images__6__1798171918140.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171757602",
+      "title": "Half-life 2",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2021",
+      "image": "public/uploads/media_Без_названия_1798171757603.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171675388",
+      "title": "Half-life + все допы",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2020",
+      "image": "public/uploads/media_images__5__1798171675389.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171592272",
+      "title": "Evangelion + End",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 10,
+      "year": "2022",
+      "image": "public/uploads/media_images__4__1798171592273.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171509205",
+      "title": "Naruto",
+      "mediaType": "ИГРА",
+      "status": "COMPLETED",
+      "rating": 6,
+      "year": "2020",
+      "image": "public/uploads/media_images__3__1798171509206.jpg",
+      "review": ""
+    },
+    {
+      "id": "MEDIA-1798171440007",
+      "title": "Код Гиасс 2 сезона",
+      "mediaType": "АНИМЕ",
+      "status": "COMPLETED",
+      "rating": 9,
+      "year": "2025",
+      "image": "public/uploads/media_images__2__1798171440009.jpg",
+      "review": ""
+    },
+    {
       "id": "MEDIA-1798095665258",
       "title": "Steins:gate",
       "mediaType": "ИГРА",
