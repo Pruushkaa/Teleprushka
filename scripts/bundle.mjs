@@ -17,17 +17,25 @@ const TW_CLI = path.join(rootDir, 'node_modules', 'tailwindcss', 'lib', 'cli.js'
 const TW_INPUT = path.join(rootDir, 'src', 'styles', 'tailwind-input.css');
 
 function buildTailwindCss({ configPath, tmpOut, extraCssPath, finalOut }) {
-    execFileSync(
-        process.execPath,
-        [TW_CLI, '-c', configPath, '-i', TW_INPUT, '-o', tmpOut],
-        { cwd: rootDir, stdio: 'pipe' }
-    );
-    const twCss = fs.readFileSync(tmpOut, 'utf8');
     const extraCss = extraCssPath && fs.existsSync(extraCssPath)
-        ? '\n' + fs.readFileSync(extraCssPath, 'utf8')
+        ? fs.readFileSync(extraCssPath, 'utf8')
         : '';
-    const combined = twCss + extraCss;
-    return esbuild.transform(combined, { loader: 'css', minify: true }).then((result) => {
+    // Keep base/component styles BEFORE Tailwind utilities to match the original cascade
+    // where .bg-white / .bg-[#B388FF] / .bg-black override .brutal-card's default background.
+    const tmpIn = tmpOut + '.in.css';
+    const inputCss = `@tailwind base;\n@tailwind components;\n\n${extraCss}\n\n@tailwind utilities;\n`;
+    fs.writeFileSync(tmpIn, inputCss, 'utf8');
+    try {
+        execFileSync(
+            process.execPath,
+            [TW_CLI, '-c', configPath, '-i', tmpIn, '-o', tmpOut],
+            { cwd: rootDir, stdio: 'pipe' }
+        );
+    } finally {
+        fs.rmSync(tmpIn, { force: true });
+    }
+    const compiledCss = fs.readFileSync(tmpOut, 'utf8');
+    return esbuild.transform(compiledCss, { loader: 'css', minify: true }).then((result) => {
         fs.writeFileSync(finalOut, result.code, 'utf8');
         fs.rmSync(tmpOut, { force: true });
     });
