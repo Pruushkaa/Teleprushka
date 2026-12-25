@@ -2706,7 +2706,7 @@ const ReactDOM = window.ReactDOM;
                                     <div className="font-extrabold text-base sm:text-lg tracking-tight leading-none flex items-center gap-2">
                                         <span>PRUUSHKAA_ARCHIVE</span>
                                         <span className="text-[10px] font-mono bg-[#CCFF00] text-black px-1.5 py-0.5 border border-black font-black">
-                                            v3.2
+                                            v3.3
                                         </span>
                                     </div>
                                     <div className={`font-mono text-[11px] font-bold flex items-center gap-2 flex-wrap ${
@@ -3056,7 +3056,7 @@ const ReactDOM = window.ReactDOM;
                         <footer className="brutal-card p-4 bg-black text-white font-mono text-xs flex flex-col sm:flex-row items-center justify-between gap-3 mt-8">
                             <div className="flex items-center gap-2">
                                 <span className="w-2.5 h-2.5 bg-[#CCFF00] inline-block"></span>
-                                <span>PRUUSHKAA_ARCHIVE // MUSIC_RADAR ANALYTICS v3.2</span>
+                                <span>PRUUSHKAA_ARCHIVE // MUSIC_RADAR ANALYTICS v3.3</span>
                             </div>
                             <div className="text-neutral-400">
                                 LAST.FM: <span className="text-[#FF5722] font-bold">@Pruushkaa</span> // {currentStats?.count ? currentStats.count.toLocaleString() : '46,252'} SCROBBLES LOGGED

@@ -2757,7 +2757,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 <div className="font-extrabold text-base sm:text-lg tracking-tight leading-none flex items-center gap-2">
                                     <span>PRUUSHKAA_ARCHIVE</span>
                                     <span className="text-[10px] font-mono bg-[#CCFF00] px-1.5 py-0.5 border border-black">
-                                        v3.2
+                                        v3.3
                                     </span>
                                 </div>
                                 <div className="font-mono text-[11px] text-neutral-600 font-bold">
@@ -3486,7 +3486,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     <footer className="brutal-card p-4 bg-black text-white font-mono text-xs flex flex-col sm:flex-row items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 bg-[#CCFF00] inline-block"></span>
-                            <span>PRUUSHKAA_ARCHIVE // NEOBRUTALIST EDITION v3.2</span>
+                            <span>PRUUSHKAA_ARCHIVE // NEOBRUTALIST EDITION v3.3</span>
                         </div>
                         <div className="text-neutral-400">
                             VISITORS_LOG: <span className="text-[#FF5722] font-bold">#{visitorStats.totalVisits}</span> // ONLINE: <span className="text-[#CCFF00] font-bold">{visitorStats.onlineNow}</span> // PRESS <span className="text-white underline">CTRL+K</span> FOR TERMINAL
