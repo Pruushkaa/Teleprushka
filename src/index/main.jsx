@@ -1480,12 +1480,81 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             const frameWrapRef = useRef(null);
             const [iframeKey, setIframeKey] = useState(0);
             const [isFullscreen, setIsFullscreen] = useState(false);
+            const [targetRoomCode, setTargetRoomCode] = useState(() => {
+                try {
+                    return (new URLSearchParams(window.location.search).get('room') || '')
+                        .trim()
+                        .toUpperCase()
+                        .replace(/[^A-Z0-9]/g, '')
+                        .slice(0, 6);
+                } catch (e) {
+                    return '';
+                }
+            });
+            const [onlinePanelOpen, setOnlinePanelOpen] = useState(false);
+            const [joinInput, setJoinInput] = useState('');
+            const [p2pStatus, setP2pStatus] = useState({
+                roomCode: null,
+                roomStatus: 'idle',
+                myRole: null,
+                connectedPlayers: null
+            });
 
             useEffect(() => {
                 const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
                 document.addEventListener('fullscreenchange', onFsChange);
                 return () => document.removeEventListener('fullscreenchange', onFsChange);
             }, []);
+
+            useEffect(() => {
+                const onMessage = (event) => {
+                    if (event?.data?.type === 'PT_P2P_STATUS') {
+                        setP2pStatus({
+                            roomCode: event.data.roomCode || null,
+                            roomStatus: event.data.roomStatus || 'idle',
+                            myRole: event.data.myRole || null,
+                            connectedPlayers: event.data.connectedPlayers || null
+                        });
+                    }
+                };
+                window.addEventListener('message', onMessage);
+                return () => window.removeEventListener('message', onMessage);
+            }, []);
+
+            const iframeSrc = targetRoomCode
+                ? `games/pixel-tactics/index.html?room=${encodeURIComponent(targetRoomCode)}`
+                : 'games/pixel-tactics/index.html';
+
+            const handleCopyInviteLink = () => {
+                if (!p2pStatus.roomCode) return;
+                if (typeof sfx !== 'undefined' && sfx.playSuccess) sfx.playSuccess();
+                const link = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(p2pStatus.roomCode)}#pixel_tactics`;
+                copyTextToClipboard(link);
+                if (notify) notify(`ССЫЛКА НА КОМНАТУ ${p2pStatus.roomCode} СКОПИРОВАНА!`);
+            };
+
+            const handleOpenOnlineLobby = () => {
+                if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                setTargetRoomCode('');
+                setP2pStatus({ roomCode: null, roomStatus: 'idle', myRole: null, connectedPlayers: null });
+                setIframeKey(k => k + 1);
+                setOnlinePanelOpen(false);
+                if (notify) notify('ОТКРЫТО ЛОББИ ОНЛАЙН P2P // СОЗДАЙТЕ КОМНАТУ ИЛИ ВВЕДИТЕ КОД');
+            };
+
+            const handleQuickJoinSubmit = (e) => {
+                e.preventDefault();
+                const cleaned = joinInput.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+                if (cleaned.length < 4) {
+                    if (notify) notify('ВВЕДИТЕ КОД КОМНАТЫ (4–6 СИМВОЛОВ)');
+                    return;
+                }
+                if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                setTargetRoomCode(cleaned);
+                setIframeKey(k => k + 1);
+                setOnlinePanelOpen(false);
+                if (notify) notify(`КОД ${cleaned} ПОДСТАВЛЕН — НАЖМИ «ВОЙТИ В ДУЭЛЬ»`);
+            };
 
             const toggleFullscreen = async () => {
                 if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
@@ -1518,6 +1587,34 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                             <button
                                 onClick={() => {
                                     if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                                    setOnlinePanelOpen(v => !v);
+                                }}
+                                onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                className={`brutal-btn px-3 py-1.5 font-extrabold flex items-center gap-1.5 ${
+                                    p2pStatus.roomCode ? 'bg-[#CCFF00] text-black' : 'bg-[#FF5722] text-white'
+                                }`}
+                                title="Онлайн P2P мультиплеер через WebRTC (без сервера)"
+                            >
+                                <span
+                                    className={`w-2 h-2 border border-black inline-block ${
+                                        p2pStatus.roomCode ? 'bg-[#36ae48]' : 'bg-[#CCFF00]'
+                                    }`}
+                                ></span>
+                                <i className="fa-solid fa-globe"></i>
+                                {p2pStatus.roomCode ? `ОНЛАЙН: ${p2pStatus.roomCode}` : 'ОНЛАЙН P2P'}
+                            </button>
+                            {p2pStatus.roomCode && (
+                                <button
+                                    onClick={handleCopyInviteLink}
+                                    onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                    className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                >
+                                    <i className="fa-solid fa-link"></i> ССЫЛКА ДРУГУ
+                                </button>
+                            )}
+                            <button
+                                onClick={() => {
+                                    if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
                                     setIframeKey(k => k + 1);
                                 }}
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
@@ -1534,7 +1631,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 {isFullscreen ? 'СВЕРНУТЬ' : 'НА ВЕСЬ ЭКРАН'}
                             </button>
                             <a
-                                href="games/pixel-tactics/index.html"
+                                href={iframeSrc}
                                 target="_blank"
                                 rel="noreferrer"
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
@@ -1546,13 +1643,70 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                         </div>
                     </div>
 
+                    {onlinePanelOpen && (
+                        <div className="brutal-card bg-white text-black p-3 mb-4 font-mono text-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                            <div className="flex flex-col gap-1 min-w-0">
+                                <div className="font-extrabold uppercase flex flex-wrap items-center gap-2">
+                                    <span className="bg-black text-[#CCFF00] px-2 py-0.5">
+                                        ОНЛАЙН P2P (WEBRTC)
+                                    </span>
+                                    {p2pStatus.roomCode && (
+                                        <span className="bg-[#CCFF00] text-black border-2 border-black px-2 py-0.5">
+                                            КОМНАТА: {p2pStatus.roomCode}
+                                            {p2pStatus.roomStatus === 'in_game' ? ' // В ИГРЕ (2/2)' : ' // ОЖИДАНИЕ (1/2)'}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-[11px] font-bold text-neutral-700">
+                                    ОНЛАЙН P2P (WEBRTC) // БЕЗ СЕРВЕРА — СОЗДАЙ КОМНАТУ В ЛОББИ ИГРЫ ИЛИ ВВЕДИ КОД ДРУГА
+                                </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <button
+                                    type="button"
+                                    onClick={handleOpenOnlineLobby}
+                                    className="brutal-btn bg-[#FF5722] text-white px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                >
+                                    <i className="fa-solid fa-door-open"></i> В ЛОББИ ОНЛАЙН
+                                </button>
+                                <form onSubmit={handleQuickJoinSubmit} className="flex items-center gap-2">
+                                    <input
+                                        type="text"
+                                        maxLength={6}
+                                        value={joinInput}
+                                        onChange={(e) => setJoinInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+                                        placeholder="КОД (K7P4X)"
+                                        aria-label="Код комнаты для входа"
+                                        className="w-32 px-2.5 py-1.5 border-2 border-black bg-[#F4F0EA] text-black font-extrabold uppercase outline-none focus:bg-[#CCFF00]"
+                                    />
+                                    <button
+                                        type="submit"
+                                        className="brutal-btn bg-[#00E5FF] text-black px-3 py-1.5 font-extrabold"
+                                    >
+                                        ВОЙТИ ПО КОДУ
+                                    </button>
+                                </form>
+                                {p2pStatus.roomCode && (
+                                    <button
+                                        type="button"
+                                        onClick={handleCopyInviteLink}
+                                        className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                    >
+                                        <i className="fa-solid fa-link"></i> ССЫЛКА
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
                     <div
                         ref={frameWrapRef}
                         className="brutal-card bg-[#5ea83a] overflow-hidden relative w-full h-[calc(100vh-190px)] min-h-[680px]"
                     >
                         <iframe
                             key={iframeKey}
-                            src="games/pixel-tactics/index.html"
+                            src={iframeSrc}
                             title="Pixel Tactics — 16-bit Тактическая дуэль"
                             className="w-full h-full border-0 block bg-[#5ea83a]"
                             allow="autoplay; fullscreen; clipboard-write"
@@ -1588,6 +1742,8 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
 
             const getSectionFromHash = () => {
                 try {
+                    const roomParam = new URLSearchParams(window.location.search).get('room');
+                    if (roomParam && roomParam.trim()) return 'PIXEL_TACTICS';
                     const raw = (window.location.hash || '').replace(/^#\/?/, '').trim().toLowerCase();
                     if (raw === 'tracks' || raw === 'track' || raw === 'gpx') return 'TRACKS';
                     if (raw === 'photos' || raw === 'photo' || raw === 'gallery') return 'PHOTOS';
