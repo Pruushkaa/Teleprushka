@@ -7,6 +7,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
+const compression = require('compression');
 const child_process = require('child_process');
 
 const app = express();
@@ -22,9 +23,31 @@ const TRACKS_DIR = path.join(SITE_DIR, 'public', 'tracks');
 // Служебные файлы репозитория, которые не должны раздаваться как публичная статика основного сайта
 const PRIVATE_PATHS = /^\/(pruushkaa_archive|local_admin|scripts|node_modules|spotify\.local\.json|package(-lock)?\.json)(\/|$)/i;
 
+app.use(compression({ threshold: 1024 }));
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Заголовки кэширования для статики
+function setStaticCacheHeaders(res, filePath) {
+    const baseName = path.basename(filePath).toLowerCase();
+    const ext = path.extname(filePath).toLowerCase();
+    const reqUrl = String(res.req?.originalUrl || '');
+
+    if (ext === '.html') {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        return;
+    }
+    if (baseName === 'database.json' || baseName === 'manifest.json' || baseName === 'tracks.json') {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+        return;
+    }
+    if (reqUrl.includes('?v=')) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        return;
+    }
+    res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+}
 
 // --- GIT & SYSTEM HELPERS ---
 function getGitPath() {
@@ -103,10 +126,11 @@ try {
 }
 
 // --- LOCAL ADMIN DASHBOARD ROUTES ---
-app.use('/admin', express.static(ADMIN_DIR));
+app.use('/admin', express.static(ADMIN_DIR, { dotfiles: 'ignore', etag: true, lastModified: true, setHeaders: setStaticCacheHeaders }));
 app.get(/^\/admin(\/.*)?$/, (req, res) => {
     const adminIndex = path.join(ADMIN_DIR, 'index.html');
     if (fs.existsSync(adminIndex)) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(adminIndex);
     } else {
         res.status(404).send('Local Admin Panel not found at ' + adminIndex);
@@ -743,6 +767,7 @@ app.get('/api/spotify/live', async (req, res) => {
 });
 
 app.get(['/music', '/music.html'], (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     res.sendFile(path.join(SITE_DIR, 'music.html'));
 });
 
@@ -750,11 +775,17 @@ app.get(['/music', '/music.html'], (req, res) => {
 app.use((req, res, next) => (PRIVATE_PATHS.test(req.path) ? res.status(404).end() : next()));
 
 // Статические файлы из корня сайта (с отдачей public/photos и прочих ассетов)
-app.use(express.static(SITE_DIR, { dotfiles: 'ignore' }));
+app.use(express.static(SITE_DIR, {
+    dotfiles: 'ignore',
+    etag: true,
+    lastModified: true,
+    setHeaders: setStaticCacheHeaders
+}));
 
 // SPA fallback для всех остальных страниц
 app.use((req, res) => {
     if (fs.existsSync(INDEX_FILE)) {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(INDEX_FILE);
     } else {
         res.status(404).send('Not Found');

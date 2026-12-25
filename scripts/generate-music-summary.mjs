@@ -6,7 +6,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { DATA_DIR, writeJson, loadBrowserLib, rel } from './lib/common.mjs';
+import { DATA_DIR, loadBrowserLib, rel } from './lib/common.mjs';
 
 const { calculateStats, filterByPeriod } = loadBrowserLib('assets/js/music-analytics.js', 'MusicAnalytics');
 
@@ -37,8 +37,9 @@ const summary = {
 
 const jsonFile = path.join(DATA_DIR, 'music-summary.json');
 const jsFile = path.join(DATA_DIR, 'music-summary.js');
-writeJson(jsonFile, summary);
-fs.writeFileSync(jsFile, `window.MUSIC_SUMMARY_DATA = ${JSON.stringify(summary, null, 2)};\n`, 'utf8');
+const minifiedJson = JSON.stringify(summary);
+fs.writeFileSync(jsonFile, minifiedJson, 'utf8');
+fs.writeFileSync(jsFile, `window.MUSIC_SUMMARY_DATA=${minifiedJson};\n`, 'utf8');
 
 for (const file of [jsonFile, jsFile]) {
     console.log(`Saved summary to ${rel(file)} (${(fs.statSync(file).size / 1024).toFixed(1)} KB)`);

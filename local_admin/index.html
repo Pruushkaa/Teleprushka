@@ -10,129 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- FontAwesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                        display: ['"Space Grotesk"', 'sans-serif'],
-                        sans: ['"Space Grotesk"', 'sans-serif']
-                    },
-                    colors: {
-                        brand: {
-                            orange: '#FF5722',
-                            lime: '#CCFF00',
-                            cyan: '#00E5FF',
-                            violet: '#B388FF',
-                            dark: '#0D0E12',
-                            card: '#15171E',
-                            border: '#232631'
-                        }
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        body {
-            background-color: #0D0E12;
-            color: #FFFFFF;
-            font-family: 'Space Grotesk', sans-serif;
-            background-image: 
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 32px 32px;
-        }
-
-        .brutal-card,
-        .brutal-panel {
-            border: 2px solid #232631;
-            background: #14161D;
-            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
-            transition: all 0.15s ease;
-        }
-        .brutal-card:hover {
-            border-color: #383D4E;
-        }
-
-        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-        textarea,
-        select {
-            background-color: #0A0B0E;
-            color: #FFFFFF;
-            border: 1px solid #232631;
-            outline: none;
-            transition: border-color 0.15s ease;
-        }
-        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
-        textarea:focus,
-        select:focus {
-            border-color: #CCFF00;
-        }
-        input::placeholder,
-        textarea::placeholder {
-            color: #6B7280;
-        }
-        select option {
-            background-color: #0A0B0E;
-            color: #FFFFFF;
-        }
-
-        .brutal-btn {
-            border: 2px solid #000;
-            box-shadow: 3px 3px 0px #000;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: -0.02em;
-            transition: all 0.1s ease;
-            cursor: pointer;
-            user-select: none;
-        }
-        .brutal-btn:hover {
-            transform: translate(-1px, -1px);
-            box-shadow: 4px 4px 0px #000;
-        }
-        .brutal-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0px #000;
-        }
-
-        .tab-btn {
-            border-bottom: 3px solid transparent;
-            transition: all 0.15s ease;
-        }
-        .tab-btn.active {
-            border-bottom-color: #CCFF00;
-            color: #CCFF00;
-            background: rgba(204, 255, 0, 0.08);
-        }
-
-        .terminal-box {
-            background: #08090C;
-            border: 2px solid #232631;
-            font-family: 'JetBrains Mono', monospace;
-            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
-        }
-
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0D0E12;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #232631;
-            border: 1px solid #000;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #FF5722;
-        }
-    </style>
+    <!-- Precompiled Admin Tailwind CSS -->
+    <link rel="stylesheet" href="/assets/dist/admin.min.css">
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-[#CCFF00] selection:text-black">
 
@@ -1213,7 +1092,11 @@
                         canvas.height = height;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        let dataUrl = canvas.toDataURL('image/webp', quality);
+                        if (!dataUrl || !dataUrl.startsWith('data:image/webp')) {
+                            dataUrl = canvas.toDataURL('image/jpeg', quality);
+                        }
+                        resolve(dataUrl);
                     };
                     img.src = e.target.result;
                 };
@@ -1228,7 +1111,7 @@
 
             document.getElementById('preview-img').src = currentPhotoFileBase64;
             document.getElementById('preview-name').textContent = file.name;
-            document.getElementById('preview-size').textContent = `${(file.size / 1024).toFixed(1)} KB (сжато в веб-формат)`;
+            document.getElementById('preview-size').textContent = `${(file.size / 1024).toFixed(1)} KB (сжато в WebP)`;
             
             document.getElementById('dropzone-prompt').classList.add('hidden');
             document.getElementById('dropzone-preview').classList.remove('hidden');

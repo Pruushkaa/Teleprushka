@@ -11,10 +11,17 @@
     "generate:music": "node scripts/generate-music-summary.mjs",
     "generate:samples": "node scripts/generate-sample-tracks.mjs",
     "validate": "node scripts/build.mjs",
-    "build": "node scripts/sync-tracks.mjs && node scripts/build.mjs"
+    "bundle": "node scripts/bundle.mjs",
+    "build": "node scripts/sync-tracks.mjs && node scripts/bundle.mjs && node scripts/build.mjs"
   },
   "devDependencies": {
-    "@babel/parser": "^7.26.9"
+    "@babel/parser": "^7.26.9",
+    "esbuild": "^0.28.2",
+    "leaflet": "^1.9.4",
+    "leaflet-gpx": "^1.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.19"
   },
   "keywords": [
     "gpx",

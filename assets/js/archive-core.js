@@ -148,12 +148,14 @@
         window.dispatchEvent(new CustomEvent('glitch-spike', { detail: { intensity } }));
     }
 
+    const reducedMotionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
     const GLITCH_COLORS = ['#FF5722', '#CCFF00', '#00E5FF', '#000000'];
     const GLITCH_PROFILES = {
         main: {
             gridColor: (dark) => (dark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.05)'),
-            strokeEachLine: true,
-            pauseWhenHidden: true,
             spikeScale: 18,
             spikeDecay: 1,
             maxBarHeight: 14,
@@ -165,8 +167,6 @@
         },
         music: {
             gridColor: (dark) => (dark ? 'rgba(255, 87, 34, 0.04)' : 'rgba(0, 0, 0, 0.03)'),
-            strokeEachLine: false,
-            pauseWhenHidden: false,
             spikeScale: 14,
             spikeDecay: 0.6,
             maxBarHeight: 12,
@@ -180,20 +180,21 @@
         }
     };
 
-    function drawGrid(ctx, canvas, p, darkMode) {
+    function drawGrid(ctx, width, height, p, darkMode) {
         const gridSize = 48;
+        ctx.clearRect(0, 0, width, height);
         ctx.strokeStyle = p.gridColor(darkMode);
         ctx.lineWidth = 1;
-        const line = (x1, y1, x2, y2) => {
-            if (p.strokeEachLine) ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            if (p.strokeEachLine) ctx.stroke();
-        };
-        if (!p.strokeEachLine) ctx.beginPath();
-        for (let x = 0; x < canvas.width; x += gridSize) line(x, 0, x, canvas.height);
-        for (let y = 0; y < canvas.height; y += gridSize) line(0, y, canvas.width, y);
-        if (!p.strokeEachLine) ctx.stroke();
+        ctx.beginPath();
+        for (let x = 0; x < width; x += gridSize) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, height);
+        }
+        for (let y = 0; y < height; y += gridSize) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+        }
+        ctx.stroke();
     }
 
     function GlitchCanvas({ darkMode, variant = 'main' }) {
@@ -205,26 +206,63 @@
             const canvas = canvasRef.current;
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            let animationFrameId;
+            if (!ctx) return;
+
+            // Offscreen canvas for static background grid (redrawn only on resize / theme change)
+            const gridCanvas = document.createElement('canvas');
+            const gridCtx = gridCanvas.getContext('2d');
+
+            let animationFrameId = null;
+            let resizeTimer = null;
+            let lastFrameTime = 0;
+            let isDisposed = false;
+            const IDLE_FRAME_MS = 50; // ~20 fps in idle mode
+
+            const rebuildGrid = () => {
+                gridCanvas.width = canvas.width;
+                gridCanvas.height = canvas.height;
+                if (gridCtx) {
+                    drawGrid(gridCtx, gridCanvas.width, gridCanvas.height, p, darkMode);
+                }
+            };
+
+            const drawStaticFrame = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(gridCanvas, 0, 0);
+            };
 
             const handleResize = () => {
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
+                rebuildGrid();
+                drawStaticFrame();
             };
-            handleResize();
-            window.addEventListener('resize', handleResize);
 
-            const handleSpike = (e) => {
-                spikeRef.current = ((e.detail && e.detail.intensity) || 1) * p.spikeScale;
+            const onResizeDebounced = () => {
+                if (resizeTimer) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(handleResize, 120);
             };
-            window.addEventListener('glitch-spike', handleSpike);
 
-            const render = () => {
-                if (!(p.pauseWhenHidden && document.hidden)) {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    drawGrid(ctx, canvas, p, darkMode);
+            const stopLoop = () => {
+                if (animationFrameId !== null) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                }
+            };
 
-                    const isSpiking = spikeRef.current > 0;
+            const shouldAnimate = () => !isDisposed && !document.hidden && !(reducedMotionQuery && reducedMotionQuery.matches);
+
+            const render = (now) => {
+                if (!shouldAnimate()) {
+                    animationFrameId = null;
+                    return;
+                }
+
+                const isSpiking = spikeRef.current > 0;
+                if (isSpiking || now - lastFrameTime >= IDLE_FRAME_MS) {
+                    lastFrameTime = now;
+                    drawStaticFrame();
+
                     if (Math.random() < (isSpiking ? 0.85 : 0.03)) {
                         const count = isSpiking ? Math.ceil(spikeRef.current / 3) : 1;
                         for (let i = 0; i < count; i++) {
@@ -236,22 +274,77 @@
                             ctx.fillStyle = bar.fill;
                             ctx.globalAlpha = bar.alpha;
                             ctx.fillRect(gx, gy, gw, gh);
-                            ctx.globalAlpha = 1.0;
                         }
+                        ctx.globalAlpha = 1.0;
                     }
 
                     if (spikeRef.current > 0) {
                         spikeRef.current = Math.max(0, spikeRef.current - p.spikeDecay);
                     }
                 }
+
                 animationFrameId = requestAnimationFrame(render);
             };
 
-            render();
+            const startLoopIfAllowed = () => {
+                if (shouldAnimate() && animationFrameId === null) {
+                    animationFrameId = requestAnimationFrame(render);
+                }
+            };
+
+            const handleSpike = (e) => {
+                if (reducedMotionQuery && reducedMotionQuery.matches) return;
+                spikeRef.current = ((e.detail && e.detail.intensity) || 1) * p.spikeScale;
+                startLoopIfAllowed();
+            };
+
+            const handleVisibility = () => {
+                if (document.hidden) {
+                    stopLoop();
+                } else {
+                    drawStaticFrame();
+                    startLoopIfAllowed();
+                }
+            };
+
+            const handleMotionChange = () => {
+                if (reducedMotionQuery && reducedMotionQuery.matches) {
+                    stopLoop();
+                    spikeRef.current = 0;
+                    drawStaticFrame();
+                } else {
+                    startLoopIfAllowed();
+                }
+            };
+
+            handleResize();
+            window.addEventListener('resize', onResizeDebounced);
+            window.addEventListener('glitch-spike', handleSpike);
+            document.addEventListener('visibilitychange', handleVisibility);
+            if (reducedMotionQuery) {
+                if (typeof reducedMotionQuery.addEventListener === 'function') {
+                    reducedMotionQuery.addEventListener('change', handleMotionChange);
+                } else if (typeof reducedMotionQuery.addListener === 'function') {
+                    reducedMotionQuery.addListener(handleMotionChange);
+                }
+            }
+
+            startLoopIfAllowed();
+
             return () => {
-                window.removeEventListener('resize', handleResize);
+                isDisposed = true;
+                stopLoop();
+                if (resizeTimer) clearTimeout(resizeTimer);
+                window.removeEventListener('resize', onResizeDebounced);
                 window.removeEventListener('glitch-spike', handleSpike);
-                cancelAnimationFrame(animationFrameId);
+                document.removeEventListener('visibilitychange', handleVisibility);
+                if (reducedMotionQuery) {
+                    if (typeof reducedMotionQuery.removeEventListener === 'function') {
+                        reducedMotionQuery.removeEventListener('change', handleMotionChange);
+                    } else if (typeof reducedMotionQuery.removeListener === 'function') {
+                        reducedMotionQuery.removeListener(handleMotionChange);
+                    }
+                }
             };
         }, [darkMode]);
 
@@ -270,14 +363,24 @@
             const canvas = canvasRef.current;
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
-            let animationFrameId;
+            if (!ctx) return;
+
+            let animationFrameId = null;
+            let resizeTimer = null;
+            let isDisposed = false;
 
             const handleResize = () => {
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
             };
+
+            const onResizeDebounced = () => {
+                if (resizeTimer) clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(handleResize, 120);
+            };
+
             handleResize();
-            window.addEventListener('resize', handleResize);
+            window.addEventListener('resize', onResizeDebounced);
 
             const count = Math.min(95, Math.max(45, Math.floor(window.innerWidth / 16)));
             const flakes = Array.from({ length: count }, () => ({
@@ -291,52 +394,111 @@
                 tint: Math.random() > 0.8 ? '#00E5FF' : (Math.random() > 0.85 ? '#CCFF00' : '#FFFFFF')
             }));
 
+            const stopLoop = () => {
+                if (animationFrameId !== null) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                }
+            };
+
+            const shouldAnimate = () => !isDisposed && !document.hidden && !(reducedMotionQuery && reducedMotionQuery.matches);
+
             const render = () => {
-                if (!document.hidden) {
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    for (let i = 0; i < flakes.length; i++) {
-                        const f = flakes[i];
-                        f.phase += 0.015;
-                        f.y += f.speedY;
-                        f.x += f.speedX + Math.sin(f.phase) * 0.45;
+                if (!shouldAnimate()) {
+                    animationFrameId = null;
+                    return;
+                }
 
-                        if (f.y > canvas.height + 10) {
-                            f.y = -10;
-                            f.x = Math.random() * canvas.width;
-                        }
-                        if (f.x > canvas.width + 10) f.x = -10;
-                        if (f.x < -10) f.x = canvas.width + 10;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = darkMode ? 0.78 : 0.9;
+                if (!darkMode) {
+                    ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+                    ctx.lineWidth = 1;
+                }
 
-                        ctx.save();
-                        if (darkMode) {
-                            ctx.fillStyle = f.tint;
-                            ctx.globalAlpha = 0.78;
-                        } else {
-                            ctx.fillStyle = f.tint === '#FFFFFF' ? '#FFFFFF' : '#00B8D4';
-                            ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-                            ctx.lineWidth = 1;
-                            ctx.globalAlpha = 0.9;
-                        }
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.phase += 0.015;
+                    f.y += f.speedY;
+                    f.x += f.speedX + Math.sin(f.phase) * 0.45;
 
-                        if (f.square) {
-                            ctx.fillRect(f.x, f.y, f.size, f.size);
-                            if (!darkMode) ctx.strokeRect(f.x, f.y, f.size, f.size);
-                        } else {
-                            ctx.beginPath();
-                            ctx.arc(f.x, f.y, f.size * 0.55, 0, Math.PI * 2);
-                            ctx.fill();
-                            if (!darkMode) ctx.stroke();
-                        }
-                        ctx.restore();
+                    if (f.y > canvas.height + 10) {
+                        f.y = -10;
+                        f.x = Math.random() * canvas.width;
+                    }
+                    if (f.x > canvas.width + 10) f.x = -10;
+                    if (f.x < -10) f.x = canvas.width + 10;
+
+                    ctx.fillStyle = darkMode
+                        ? f.tint
+                        : (f.tint === '#FFFFFF' ? '#FFFFFF' : '#00B8D4');
+
+                    if (f.square) {
+                        ctx.fillRect(f.x, f.y, f.size, f.size);
+                        if (!darkMode) ctx.strokeRect(f.x, f.y, f.size, f.size);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.size * 0.55, 0, Math.PI * 2);
+                        ctx.fill();
+                        if (!darkMode) ctx.stroke();
                     }
                 }
+                ctx.globalAlpha = 1.0;
+
                 animationFrameId = requestAnimationFrame(render);
             };
-            render();
+
+            const startLoopIfAllowed = () => {
+                if (shouldAnimate() && animationFrameId === null) {
+                    animationFrameId = requestAnimationFrame(render);
+                }
+            };
+
+            const handleVisibility = () => {
+                if (document.hidden) {
+                    stopLoop();
+                } else {
+                    startLoopIfAllowed();
+                }
+            };
+
+            const handleMotionChange = () => {
+                if (reducedMotionQuery && reducedMotionQuery.matches) {
+                    stopLoop();
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                } else {
+                    startLoopIfAllowed();
+                }
+            };
+
+            document.addEventListener('visibilitychange', handleVisibility);
+            if (reducedMotionQuery) {
+                if (typeof reducedMotionQuery.addEventListener === 'function') {
+                    reducedMotionQuery.addEventListener('change', handleMotionChange);
+                } else if (typeof reducedMotionQuery.addListener === 'function') {
+                    reducedMotionQuery.addListener(handleMotionChange);
+                }
+            }
+
+            if (reducedMotionQuery && reducedMotionQuery.matches) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            } else {
+                startLoopIfAllowed();
+            }
 
             return () => {
-                window.removeEventListener('resize', handleResize);
-                cancelAnimationFrame(animationFrameId);
+                isDisposed = true;
+                stopLoop();
+                if (resizeTimer) clearTimeout(resizeTimer);
+                window.removeEventListener('resize', onResizeDebounced);
+                document.removeEventListener('visibilitychange', handleVisibility);
+                if (reducedMotionQuery) {
+                    if (typeof reducedMotionQuery.removeEventListener === 'function') {
+                        reducedMotionQuery.removeEventListener('change', handleMotionChange);
+                    } else if (typeof reducedMotionQuery.removeListener === 'function') {
+                        reducedMotionQuery.removeListener(handleMotionChange);
+                    }
+                }
             };
         }, [enabled, darkMode]);
 
