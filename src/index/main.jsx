@@ -1497,6 +1497,238 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             );
         };
 
+        const HERO_AVATARS = [
+            {
+                id: 'main-photo',
+                webp: 'image_718c24.webp',
+                jpg: 'image_718c24.jpg',
+                alt: 'Pruushkaa Avatar',
+                title: 'Аватар 1 / 3 — Фото',
+                bg: 'bg-neutral-900',
+                priority: true
+            },
+            {
+                id: 'chibi-smoke',
+                webp: 'public/avatars/avatar-chibi-smoke.webp',
+                jpg: 'public/avatars/avatar-chibi-smoke.jpg',
+                alt: 'Pruushkaa Chibi Avatar 1',
+                title: 'Аватар 2 / 3 — Chibi',
+                bg: 'bg-white',
+                priority: false
+            },
+            {
+                id: 'chibi-pruushkaa',
+                webp: 'public/avatars/avatar-chibi-pruushkaa.webp',
+                jpg: 'public/avatars/avatar-chibi-pruushkaa.jpg',
+                alt: 'Pruushkaa Chibi Avatar 2',
+                title: 'Аватар 3 / 3 — Pruushkaa Chibi',
+                bg: 'bg-white',
+                priority: false
+            }
+        ];
+
+        const HERO_AVATAR_STORAGE_KEY = 'pruushkaa_hero_avatar_idx';
+
+        const HeroAvatarScroller = () => {
+            const [avatarIdx, setAvatarIdx] = useState(() => {
+                try {
+                    const saved = parseInt(localStorage.getItem(HERO_AVATAR_STORAGE_KEY), 10);
+                    if (Number.isInteger(saved) && saved >= 0 && saved < HERO_AVATARS.length) {
+                        return saved;
+                    }
+                } catch (e) {}
+                return 0;
+            });
+
+            const frameRef = useRef(null);
+            const lastWheelRef = useRef(0);
+            const touchStartXRef = useRef(null);
+            const didSwipeRef = useRef(false);
+
+            useEffect(() => {
+                try {
+                    localStorage.setItem(HERO_AVATAR_STORAGE_KEY, String(avatarIdx));
+                } catch (e) {}
+            }, [avatarIdx]);
+
+            const playAvatarFeedback = useCallback(() => {
+                if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                if (typeof triggerGlitchSpike === 'function') triggerGlitchSpike(0.35);
+            }, []);
+
+            const selectAvatar = useCallback((idx) => {
+                const count = HERO_AVATARS.length;
+                const next = ((idx % count) + count) % count;
+                setAvatarIdx((prev) => {
+                    if (prev === next) return prev;
+                    playAvatarFeedback();
+                    return next;
+                });
+            }, [playAvatarFeedback]);
+
+            const nextAvatar = useCallback(() => {
+                setAvatarIdx((prev) => (prev + 1) % HERO_AVATARS.length);
+                playAvatarFeedback();
+            }, [playAvatarFeedback]);
+
+            const prevAvatar = useCallback(() => {
+                setAvatarIdx((prev) => (prev - 1 + HERO_AVATARS.length) % HERO_AVATARS.length);
+                playAvatarFeedback();
+            }, [playAvatarFeedback]);
+
+            useEffect(() => {
+                const el = frameRef.current;
+                if (!el) return undefined;
+                const handleWheel = (e) => {
+                    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+                    if (!delta) return;
+                    e.preventDefault();
+                    const now = Date.now();
+                    if (now - lastWheelRef.current < 180) return;
+                    lastWheelRef.current = now;
+                    if (delta > 0) {
+                        nextAvatar();
+                    } else {
+                        prevAvatar();
+                    }
+                };
+                el.addEventListener('wheel', handleWheel, { passive: false });
+                return () => el.removeEventListener('wheel', handleWheel);
+            }, [nextAvatar, prevAvatar]);
+
+            const handleTouchStart = (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    touchStartXRef.current = e.touches[0].clientX;
+                    didSwipeRef.current = false;
+                }
+            };
+
+            const handleTouchEnd = (e) => {
+                if (touchStartXRef.current === null || !e.changedTouches || e.changedTouches.length === 0) return;
+                const diffX = e.changedTouches[0].clientX - touchStartXRef.current;
+                touchStartXRef.current = null;
+                if (Math.abs(diffX) >= 24) {
+                    didSwipeRef.current = true;
+                    if (diffX < 0) {
+                        nextAvatar();
+                    } else {
+                        prevAvatar();
+                    }
+                }
+            };
+
+            const handleFrameClick = () => {
+                if (didSwipeRef.current) {
+                    didSwipeRef.current = false;
+                    return;
+                }
+                nextAvatar();
+            };
+
+            const handleKeyDown = (e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    nextAvatar();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    prevAvatar();
+                } else if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    nextAvatar();
+                }
+            };
+
+            const current = HERO_AVATARS[avatarIdx] || HERO_AVATARS[0];
+
+            return (
+                <div className="shrink-0 flex flex-col items-center">
+                    <div
+                        ref={frameRef}
+                        role="button"
+                        tabIndex={0}
+                        onClick={handleFrameClick}
+                        onKeyDown={handleKeyDown}
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={handleTouchEnd}
+                        title={`${current.title} — клик, колёсико или свайп`}
+                        aria-label={`${current.title}. Нажмите или прокрутите для смены аватарки`}
+                        className="w-24 h-24 sm:w-28 sm:h-28 rounded-none border-4 border-black shadow-[5px_5px_0px_#FF5722] overflow-hidden relative bg-white cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-[#FF5722]"
+                    >
+                        <div
+                            className="flex w-full h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+                            style={{ transform: `translateX(-${avatarIdx * 100}%)` }}
+                        >
+                            {HERO_AVATARS.map((item) => (
+                                <div key={item.id} className={`w-full h-full shrink-0 ${item.bg}`}>
+                                    <picture>
+                                        <source srcSet={item.webp} type="image/webp" />
+                                        <img
+                                            src={item.jpg}
+                                            alt={item.alt}
+                                            width="112"
+                                            height="112"
+                                            fetchpriority={item.priority ? 'high' : undefined}
+                                            decoding={item.priority ? 'sync' : 'async'}
+                                            loading="eager"
+                                            draggable="false"
+                                            onError={(e) => {
+                                                e.target.onerror = null;
+                                                e.target.src = 'https://placehold.co/300x300/121212/CCFF00?text=PRUUSHKAA';
+                                            }}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    </picture>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="w-24 sm:w-28 mt-2.5 flex items-center justify-between gap-1">
+                        <button
+                            type="button"
+                            onClick={prevAvatar}
+                            onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                            aria-label="Предыдущая аватарка"
+                            title="Предыдущая аватарка"
+                            className="w-6 h-5 border-2 border-black bg-[#F4F0EA] hover:bg-[#CCFF00] text-black flex items-center justify-center shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-colors cursor-pointer"
+                        >
+                            <i className="fa-solid fa-chevron-left text-[10px]"></i>
+                        </button>
+
+                        <div className="flex items-center gap-1" role="group" aria-label="Выбор аватарки">
+                            {HERO_AVATARS.map((item, idx) => (
+                                <button
+                                    key={item.id}
+                                    type="button"
+                                    onClick={() => selectAvatar(idx)}
+                                    onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                    aria-label={item.title}
+                                    aria-pressed={idx === avatarIdx}
+                                    title={item.title}
+                                    className={`transition-all cursor-pointer border border-black ${
+                                        idx === avatarIdx
+                                            ? 'w-4 h-2 bg-[#FF5722]'
+                                            : 'w-2 h-2 bg-neutral-300 hover:bg-black'
+                                    }`}
+                                />
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={nextAvatar}
+                            onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                            aria-label="Следующая аватарка"
+                            title="Следующая аватарка"
+                            className="w-6 h-5 border-2 border-black bg-[#F4F0EA] hover:bg-[#CCFF00] text-black flex items-center justify-center shadow-[2px_2px_0px_#000] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-colors cursor-pointer"
+                        >
+                            <i className="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
         const PixelTacticsSection = ({ onBack, notify }) => {
             const frameWrapRef = useRef(null);
             const [iframeKey, setIframeKey] = useState(0);
@@ -2882,24 +3114,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 <div className="lg:col-span-8 brutal-card p-6 bg-white text-black relative flex flex-col justify-between overflow-hidden">
                                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mb-5 relative z-10">
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 min-w-0">
-                                            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-none border-4 border-black shadow-[5px_5px_0px_#FF5722] overflow-hidden shrink-0 bg-neutral-900">
-                                                <picture>
-                                                    <source srcSet="image_718c24.webp" type="image/webp" />
-                                                    <img
-                                                        src="image_718c24.jpg"
-                                                        alt="Pruushkaa Avatar"
-                                                        width="112"
-                                                        height="112"
-                                                        fetchpriority="high"
-                                                        decoding="sync"
-                                                        onError={(e) => {
-                                                            e.target.onerror = null;
-                                                            e.target.src = "https://placehold.co/300x300/121212/CCFF00?text=PRUUSHKAA";
-                                                        }}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                </picture>
-                                            </div>
+                                            <HeroAvatarScroller />
 
                                             <div className="min-w-0">
                                                 <div className="inline-block font-mono text-xs font-extrabold uppercase bg-[#FF5722] text-white px-2.5 py-0.5 border-2 border-black mb-2">
