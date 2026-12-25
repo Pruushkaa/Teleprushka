@@ -1,0 +1,403 @@
+/* ==========================================================================
+   PIXEL TACTICS — MOBILE & TOUCH ADAPTATION
+   Loaded after index-CIrcUa1k.css to adapt portrait & landscape phones
+   without altering desktop layout (>= 768px and height > 520px).
+   ========================================================================== */
+
+/* 1. Global mobile / touch polish (all viewports) */
+html,
+body,
+#root {
+  height: 100%;
+  height: 100dvh;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#root > .h-screen.w-screen {
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Smooth subtle scrollbars for horizontal hand tray */
+section.relative.z-20 > div:last-child > div:nth-child(2) {
+  scrollbar-width: thin;
+  scrollbar-color: #7d4a24 transparent;
+}
+
+/* ==========================================================================
+   2. PORTRAIT & NARROW PHONES (<= 767px)
+   ========================================================================== */
+@media (max-width: 767px) {
+  :root {
+    --pt-tile: clamp(46px, 13.5vw, 72px);
+  }
+
+  /* --- TopHud: compact 2-row stack --- */
+  header.relative.z-40 {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    padding: 4px 6px 2px !important;
+  }
+
+  header.relative.z-40 > div {
+    gap: 4px !important;
+    justify-content: space-between !important;
+  }
+
+  header.relative.z-40 .pixel-ribbon {
+    padding: 2px 6px !important;
+    gap: 4px !important;
+  }
+
+  header.relative.z-40 .pixel-ribbon .font-pixel-body.text-sm {
+    font-size: 12px !important;
+    max-width: 96px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  header.relative.z-40 .pixel-plaque-wood {
+    padding: 2px 4px !important;
+    gap: 3px !important;
+  }
+
+  header.relative.z-40 .pixel-btn {
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* --- Battlefield 3x3 + River --- */
+  main.flex-1 {
+    padding: 2px 4px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  [data-testid="bottom-squad"],
+  [data-testid="top-squad"] {
+    gap: 3px !important;
+  }
+
+  [data-testid="bottom-squad"] > div,
+  [data-testid="top-squad"] > div {
+    gap: 3px !important;
+  }
+
+  [data-testid="bottom-squad"] > div > div:nth-child(2),
+  [data-testid="top-squad"] > div > div:nth-child(2) {
+    gap: 3px !important;
+  }
+
+  /* Rank badges above columns */
+  [data-testid="bottom-squad"] > div > div:first-child,
+  [data-testid="top-squad"] > div > div:first-child {
+    padding: 1px 3px !important;
+    font-size: 6px !important;
+    border-width: 1px !important;
+  }
+
+  /* Center river divider */
+  [data-testid="bottom-squad"] + div {
+    width: 24px !important;
+  }
+
+  [data-testid="bottom-squad"] + div > div:first-child {
+    font-size: 5px !important;
+    padding: 1px 2px !important;
+    border-width: 1px !important;
+  }
+
+  /* Vanguard bottom sword/shield badge container */
+  [data-testid="bottom-squad"] > div > div:last-child,
+  [data-testid="top-squad"] > div > div:last-child {
+    height: 16px !important;
+  }
+
+  /* Battlefield tiles */
+  [data-tile-key] {
+    width: var(--pt-tile) !important;
+    height: var(--pt-tile) !important;
+    padding: 2px !important;
+  }
+
+  /* Scale hero sprite wrapper & image proportionally inside tiles */
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex,
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex img.pixel-art {
+    width: calc(var(--pt-tile) * 0.58) !important;
+    height: calc(var(--pt-tile) * 0.58) !important;
+  }
+
+  /* Compact top micro icons / action buttons on tiles */
+  [data-tile-key] > div:first-child {
+    min-height: 14px !important;
+  }
+
+  [data-tile-key] > div:first-child button.pixel-btn {
+    width: 17px !important;
+    height: 17px !important;
+  }
+
+  [data-tile-key] > div:first-child svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  /* Crisp compact ATK / Armor / HP stats row */
+  [data-tile-key] .font-stat {
+    font-size: 8px !important;
+  }
+
+  [data-tile-key] > div:last-child svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  /* Empty slot labels */
+  [data-tile-key] span.font-pixel {
+    font-size: 6px !important;
+  }
+
+  [data-tile-key] span.font-pixel-body {
+    font-size: 9px !important;
+  }
+
+  /* --- HandDock: 2-row touch layout --- */
+  section.relative.z-20 {
+    padding-left: 4px !important;
+    padding-right: 4px !important;
+    padding-bottom: calc(4px + env(safe-area-inset-bottom)) !important;
+    gap: 2px !important;
+  }
+
+  /* Pending action prompt bar */
+  section.relative.z-20 > .pixel-panel-parchment {
+    margin-bottom: 4px !important;
+    padding: 4px 8px !important;
+    max-width: calc(100vw - 12px) !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  /* Convert bottom row to 2-row grid */
+  section.relative.z-20 > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 4px 6px !important;
+    align-items: end !important;
+  }
+
+  /* Row 1: full-width swipeable hand tray */
+  section.relative.z-20 > div:last-child > div:nth-child(2) {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    min-height: 104px !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding: 12px 4px 4px !important;
+    gap: 6px !important;
+  }
+
+  /* Hand card sizing for thumbs */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face,
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    width: 96px !important;
+    height: 100px !important;
+    scroll-snap-align: center;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) button.pixel-btn {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    font-size: 10px !important;
+  }
+
+  /* Row 2 left: Deck + 2x2 tactical actions */
+  section.relative.z-20 > div:last-child > div:nth-child(1) {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .pixel-plaque-wood {
+    padding: 3px 5px !important;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn {
+    min-height: 26px !important;
+    padding: 3px 5px !important;
+    font-size: 10px !important;
+  }
+
+  /* Row 2 right: Stone END TURN button */
+  section.relative.z-20 > div:last-child > div:nth-child(3) {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .pixel-btn-stone {
+    width: 86px !important;
+    height: 54px !important;
+    padding: 4px !important;
+  }
+
+  .pixel-btn-stone span.font-pixel {
+    font-size: 8px !important;
+  }
+
+  /* --- CardInspector: compact bottom sheet --- */
+  aside[aria-label="Инспектор карты"] {
+    left: 6px !important;
+    right: 6px !important;
+    width: auto !important;
+    top: auto !important;
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    max-height: 48dvh !important;
+    z-index: 60 !important;
+  }
+
+  aside[aria-label="Инспектор карты"] button.pixel-btn-red {
+    padding: 4px 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* --- LobbyScreen --- */
+  .relative.min-h-screen {
+    min-height: 100dvh !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+    justify-content: flex-start !important;
+  }
+
+  h1.font-pixel {
+    font-size: 18px !important;
+    line-height: 1.35 !important;
+  }
+
+  /* --- LeaderDraftModal --- */
+  .fixed.inset-0.z-50.overflow-y-auto {
+    justify-content: flex-start !important;
+    padding: 8px !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fixed.inset-0.z-50.overflow-y-auto .grid.grid-cols-1 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .fixed.inset-0.z-50.overflow-y-auto .h-\[88px\] {
+    height: 62px !important;
+  }
+
+  /* --- AudioControls & BattleLogDrawer --- */
+  [data-testid="audio-settings-menu"] {
+    width: min(256px, calc(100vw - 16px)) !important;
+  }
+
+  motion-aside,
+  aside.fixed.left-2 {
+    width: min(296px, calc(100vw - 16px)) !important;
+  }
+}
+
+/* ==========================================================================
+   3. ULTRA-NARROW PHONES (<= 380px)
+   ========================================================================== */
+@media (max-width: 380px) {
+  :root {
+    --pt-tile: clamp(44px, 13.2vw, 50px);
+  }
+}
+
+/* ==========================================================================
+   4. LANDSCAPE PHONES (max-height: 520px and orientation: landscape)
+   ========================================================================== */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root {
+    --pt-tile: clamp(42px, calc((100dvh - 158px) / 3.15), 68px);
+  }
+
+  header.relative.z-40 {
+    padding: 2px 6px !important;
+    gap: 4px !important;
+  }
+
+  header.relative.z-40 .pixel-ribbon {
+    padding: 2px 6px !important;
+  }
+
+  header.relative.z-40 .pixel-plaque-wood {
+    padding: 2px 4px !important;
+  }
+
+  main.flex-1 {
+    padding: 2px 4px !important;
+  }
+
+  [data-testid="bottom-squad"],
+  [data-testid="top-squad"],
+  [data-testid="bottom-squad"] > div > div:nth-child(2),
+  [data-testid="top-squad"] > div > div:nth-child(2) {
+    gap: 3px !important;
+  }
+
+  [data-testid="bottom-squad"] + div {
+    width: 32px !important;
+  }
+
+  [data-tile-key] {
+    width: var(--pt-tile) !important;
+    height: var(--pt-tile) !important;
+    padding: 2px !important;
+  }
+
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex,
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex img.pixel-art {
+    width: calc(var(--pt-tile) * 0.58) !important;
+    height: calc(var(--pt-tile) * 0.58) !important;
+  }
+
+  [data-tile-key] .font-stat {
+    font-size: 8px !important;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) {
+    height: 86px !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face,
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    width: 88px !important;
+    height: 84px !important;
+  }
+
+  .pixel-btn-stone {
+    width: 88px !important;
+    height: 50px !important;
+  }
+
+  .pixel-btn-stone span.font-pixel {
+    font-size: 8px !important;
+  }
+
+  aside[aria-label="Инспектор карты"] {
+    width: 220px !important;
+    top: 42px !important;
+    max-height: calc(100dvh - 100px) !important;
+  }
+}
