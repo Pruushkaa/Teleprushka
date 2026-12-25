@@ -424,3 +424,35 @@ body.theme-cyber ::-webkit-scrollbar-track {
 .tiles-light .leaflet-tile {
     filter: contrast(105%) !important;
 }
+
+/* ==========================================================================
+   6. GUESTBOOK STICKY-NOTE TILT
+   ========================================================================== */
+.guestbook-note-tilt-0 {
+    transform: rotate(-0.7deg);
+}
+
+.guestbook-note-tilt-1 {
+    transform: rotate(0.6deg);
+}
+
+.guestbook-note-tilt-2 {
+    transform: rotate(-0.3deg);
+}
+
+.guestbook-note-tilt-0:hover,
+.guestbook-note-tilt-1:hover,
+.guestbook-note-tilt-2:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .guestbook-note-tilt-0,
+    .guestbook-note-tilt-1,
+    .guestbook-note-tilt-2,
+    .guestbook-note-tilt-0:hover,
+    .guestbook-note-tilt-1:hover,
+    .guestbook-note-tilt-2:hover {
+        transform: none !important;
+    }
+}

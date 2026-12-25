@@ -72,11 +72,55 @@ function runSyncTracks() {
 
 const str = (value, fallback) => (value !== undefined && value !== null ? String(value).trim() : fallback);
 
+// --- LIVE WIDGETS & GUESTBOOK CONSTANTS ---
+const ALLOWED_EMOJIS = new Set(['fire', 'heart', 'zap', 'star', 'party', 'skull']);
+const ALLOWED_STICKERS = new Set(['none', 'cassette', 'bonsai', 'bolt', 'ghost', 'cat', 'disc', 'snow']);
+const ALLOWED_NOTE_COLORS = new Set(['white', 'lime', 'cyan', 'violet', 'cream']);
+const DEFAULT_REACTIONS = { fire: 42, heart: 31, zap: 19, star: 27, party: 15, skull: 12 };
+const DEFAULT_VISITOR_STATS = { totalVisits: 1428 };
+const PRESENCE_TTL_MS = 90000;
+const GUESTBOOK_COOLDOWN_MS = 10000;
+const GUESTBOOK_MAX_NOTES = 120;
+
+const activeVisitorSessions = new Map();
+const guestbookRateLimits = new Map();
+
+function pruneActiveVisitors(now = Date.now()) {
+    for (const [sid, ts] of activeVisitorSessions.entries()) {
+        if (now - ts > PRESENCE_TTL_MS) {
+            activeVisitorSessions.delete(sid);
+        }
+    }
+    return Math.max(1, activeVisitorSessions.size);
+}
+
+function normalizeReactionsServer(raw) {
+    const merged = { ...DEFAULT_REACTIONS };
+    if (raw && typeof raw === 'object') {
+        for (const id of ALLOWED_EMOJIS) {
+            const n = Number(raw[id]);
+            if (Number.isFinite(n) && n >= 0) {
+                merged[id] = Math.floor(n);
+            }
+        }
+    }
+    return merged;
+}
+
+function sanitizeLiveText(raw, maxLen) {
+    return String(raw || '')
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+        .replace(/\r\n/g, '\n')
+        .trim()
+        .slice(0, maxLen);
+}
+
 // Приводит любые данные к полной схеме БД
 function normalizeDB(data = {}) {
     const discord = data.discord || {};
     const discordId = discord.discordId !== undefined ? String(discord.discordId) : (discord.id ? String(discord.id) : '');
     const id = discord.id !== undefined ? String(discord.id) : (discord.discordId ? String(discord.discordId) : '');
+    const totalVisitsRaw = Number(data.visitorStats?.totalVisits);
     return {
         photos: Array.isArray(data.photos) ? data.photos : [],
         wiki: Array.isArray(data.wiki) ? data.wiki : (Array.isArray(data.articles) ? data.articles : []),
@@ -84,6 +128,13 @@ function normalizeDB(data = {}) {
         wishlist: Array.isArray(data.wishlist) ? data.wishlist : [],
         mediaLog: Array.isArray(data.mediaLog) ? data.mediaLog : [],
         gear: Array.isArray(data.gear) ? data.gear : [],
+        guestbook: Array.isArray(data.guestbook) ? data.guestbook : [],
+        reactions: normalizeReactionsServer(data.reactions),
+        visitorStats: {
+            totalVisits: Number.isFinite(totalVisitsRaw) && totalVisitsRaw >= DEFAULT_VISITOR_STATS.totalVisits
+                ? Math.floor(totalVisitsRaw)
+                : DEFAULT_VISITOR_STATS.totalVisits
+        },
         discord: {
             status: discord.status || 'online',
             text: discord.text || 'В сети',
@@ -621,6 +672,11 @@ app.post('/api/data', (req, res) => {
         wishlist: Array.isArray(newData.wishlist) ? newData.wishlist : currentDB.wishlist,
         mediaLog: Array.isArray(newData.mediaLog) ? newData.mediaLog : currentDB.mediaLog,
         gear: Array.isArray(newData.gear) ? newData.gear : currentDB.gear,
+        guestbook: Array.isArray(newData.guestbook) ? newData.guestbook : currentDB.guestbook,
+        reactions: newData.reactions ? normalizeReactionsServer(newData.reactions) : currentDB.reactions,
+        visitorStats: newData.visitorStats && Number.isFinite(Number(newData.visitorStats.totalVisits))
+            ? { totalVisits: Math.max(DEFAULT_VISITOR_STATS.totalVisits, Math.floor(Number(newData.visitorStats.totalVisits))) }
+            : currentDB.visitorStats,
         discord: {
             status: newData.discord?.status || currentDB.discord.status,
             text: newData.discord?.text || currentDB.discord.text,
@@ -637,6 +693,136 @@ app.post('/api/data', (req, res) => {
         return res.json({ success: true, message: 'Данные успешно сохранены в database.json', data: updatedDB });
     } else {
         return res.status(500).json({ error: 'Не удалось записать database.json' });
+    }
+});
+
+// --- LIVE WIDGETS, GUESTBOOK & REACTIONS API (mirrors scripts/live-worker.js) ---
+app.get('/api/live/state', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const db = readDB();
+    const onlineNow = pruneActiveVisitors();
+    res.json({
+        ok: true,
+        mode: 'live',
+        stats: {
+            totalVisits: db.visitorStats.totalVisits,
+            onlineNow
+        },
+        reactions: db.reactions,
+        notes: db.guestbook
+    });
+});
+
+app.post('/api/live/visit', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const now = Date.now();
+    const sessionId = sanitizeLiveText(req.body?.sessionId || '', 64) || `s_${now}_${Math.random().toString(36).slice(2, 8)}`;
+    const isNewSession = Boolean(req.body?.isNewSession);
+
+    activeVisitorSessions.set(sessionId, now);
+    const onlineNow = pruneActiveVisitors(now);
+
+    const db = readDB();
+    if (isNewSession) {
+        db.visitorStats.totalVisits += 1;
+        writeDB(db);
+    }
+
+    res.json({
+        ok: true,
+        totalVisits: db.visitorStats.totalVisits,
+        onlineNow
+    });
+});
+
+app.post('/api/live/reactions', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const emojiId = String(req.body?.emojiId || '').trim();
+    if (!ALLOWED_EMOJIS.has(emojiId)) {
+        return res.status(400).json({ ok: false, error: 'Unsupported emojiId' });
+    }
+    const delta = Number(req.body?.delta) < 0 ? -1 : 1;
+    const db = readDB();
+    db.reactions[emojiId] = Math.max(0, (Number(db.reactions[emojiId]) || 0) + delta);
+    writeDB(db);
+    res.json({ ok: true, reactions: db.reactions });
+});
+
+app.post('/api/live/guestbook', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const now = Date.now();
+    const ip = req.ip || req.socket?.remoteAddress || 'local';
+    const lastTs = guestbookRateLimits.get(ip) || 0;
+    if (lastTs && now - lastTs < GUESTBOOK_COOLDOWN_MS) {
+        const retryAfterSec = Math.ceil((GUESTBOOK_COOLDOWN_MS - (now - lastTs)) / 1000);
+        return res.status(429).json({
+            ok: false,
+            error: `Подождите ${retryAfterSec} сек. перед следующей запиской`,
+            retryAfterSec
+        });
+    }
+
+    const author = sanitizeLiveText(req.body?.author, 24) || 'АНОНИМ';
+    const text = sanitizeLiveText(req.body?.text, 240);
+    const sticker = ALLOWED_STICKERS.has(req.body?.sticker) ? req.body.sticker : 'none';
+    const color = ALLOWED_NOTE_COLORS.has(req.body?.color) ? req.body.color : 'white';
+
+    if (!text) {
+        return res.status(400).json({ ok: false, error: 'Текст записки не может быть пустым' });
+    }
+
+    const db = readDB();
+    const note = {
+        id: `GB-${now}-${Math.random().toString(36).slice(2, 7)}`,
+        author,
+        text,
+        sticker,
+        color,
+        createdAt: new Date(now).toISOString(),
+        likes: 0
+    };
+    db.guestbook = [note, ...db.guestbook].slice(0, GUESTBOOK_MAX_NOTES);
+    writeDB(db);
+    guestbookRateLimits.set(ip, now);
+
+    res.status(201).json({ ok: true, note, notes: db.guestbook });
+});
+
+app.post('/api/live/guestbook/like', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    const noteId = String(req.body?.id || '').trim();
+    if (!noteId) {
+        return res.status(400).json({ ok: false, error: 'Missing note id' });
+    }
+    const delta = Number(req.body?.delta) < 0 ? -1 : 1;
+    const db = readDB();
+    let updatedLikes = null;
+    db.guestbook = db.guestbook.map((n) => {
+        if (n && n.id === noteId) {
+            updatedLikes = Math.max(0, (Number(n.likes) || 0) + delta);
+            return { ...n, likes: updatedLikes };
+        }
+        return n;
+    });
+    if (updatedLikes === null) {
+        return res.status(404).json({ ok: false, error: 'Note not found' });
+    }
+    writeDB(db);
+    res.json({ ok: true, id: noteId, likes: updatedLikes });
+});
+
+app.post('/api/admin/guestbook/delete', (req, res) => {
+    try {
+        const noteId = String(req.body?.id || '').trim();
+        if (!noteId) {
+            return res.status(400).json({ success: false, error: 'Missing note id' });
+        }
+        const db = readDB();
+        db.guestbook = db.guestbook.filter((n) => n && n.id !== noteId);
+        writeDB(db);
+        res.json({ success: true, notes: db.guestbook });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
     }
 });
 

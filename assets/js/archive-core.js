@@ -26,6 +26,15 @@
         DISCORD_USER_ID: '655742532772429834',
         DISCORD_TAG: 'pruushkaa',
         DISCORD_POLL_INTERVAL_MS: 15000,
+        LIVE_API_BASE: '',
+        LIVE_POLL_INTERVAL_MS: 20000,
+        LIVE_WEATHER: {
+            OWNER_CITY: 'Москва',
+            OWNER_LAT: 55.7558,
+            OWNER_LON: 37.6173,
+            OWNER_TIMEZONE: 'Europe/Moscow',
+            REFRESH_INTERVAL_MS: 600000
+        },
         DEFAULT_DISCORD_STATUS: 'offline',
         DEFAULT_DISCORD_TEXT: 'Автономный режим',
         DEFAULT_ADMIN_PASSWORD: 'admin',

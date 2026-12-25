@@ -22,6 +22,27 @@ import {
     INITIAL_GEAR,
     INITIAL_TRACKS
 } from './data.js';
+import {
+    REACTION_ITEMS,
+    resolveLiveApiBase,
+    getOrCreateSessionId,
+    hasCountedSessionVisit,
+    markSessionVisitCounted,
+    loadLocalLiveState,
+    saveLocalLiveState,
+    loadUserReacted,
+    saveUserReacted,
+    loadUserLikedNotes,
+    saveUserLikedNotes,
+    fetchLiveState,
+    postLiveVisit,
+    postLiveReaction,
+    postGuestbookNote,
+    postGuestbookLike,
+    fetchOpenMeteoWeather,
+    getOwnerLocation,
+    resolveVisitorLocation
+} from './live-api.js';
 
 const React = window.React;
 const ReactDOM = window.ReactDOM;
@@ -1576,9 +1597,9 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-4 font-mono text-xs">
                         <button
                             onClick={onBack}
-                            className="brutal-btn bg-black text-[#CCFF00] px-3.5 py-1.5 font-extrabold flex items-center gap-2"
+                            className="brutal-btn bg-black text-[#CCFF00] px-2.5 sm:px-3.5 py-1.5 font-extrabold flex items-center gap-2"
                         >
-                            <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ (МУЗЫКА И СОЦСЕТИ)
+                            <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ<span className="hidden sm:inline"> (МУЗЫКА И СОЦСЕТИ)</span>
                         </button>
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="hidden md:inline-block bg-black text-[#CCFF00] border-2 border-black px-2.5 py-1 font-extrabold">
@@ -1590,7 +1611,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                     setOnlinePanelOpen(v => !v);
                                 }}
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
-                                className={`brutal-btn px-3 py-1.5 font-extrabold flex items-center gap-1.5 ${
+                                className={`brutal-btn px-2.5 py-1.5 sm:px-3 font-extrabold flex items-center gap-1.5 ${
                                     p2pStatus.roomCode ? 'bg-[#CCFF00] text-black' : 'bg-[#FF5722] text-white'
                                 }`}
                                 title="Онлайн P2P мультиплеер через WebRTC (без сервера)"
@@ -1607,7 +1628,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 <button
                                     onClick={handleCopyInviteLink}
                                     onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
-                                    className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                    className="brutal-btn bg-[#CCFF00] text-black px-2.5 py-1.5 sm:px-3 font-extrabold flex items-center gap-1.5"
                                 >
                                     <i className="fa-solid fa-link"></i> ССЫЛКА ДРУГУ
                                 </button>
@@ -1618,14 +1639,14 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                     setIframeKey(k => k + 1);
                                 }}
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
-                                className="brutal-btn bg-[#F4F0EA] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                className="brutal-btn bg-[#F4F0EA] text-black px-2.5 py-1.5 sm:px-3 font-extrabold flex items-center gap-1.5"
                             >
                                 <i className="fa-solid fa-rotate-right"></i> ПЕРЕЗАПУСТИТЬ
                             </button>
                             <button
                                 onClick={toggleFullscreen}
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
-                                className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                className="brutal-btn bg-[#CCFF00] text-black px-2.5 py-1.5 sm:px-3 font-extrabold flex items-center gap-1.5"
                             >
                                 <i className={`fa-solid ${isFullscreen ? 'fa-compress' : 'fa-expand'}`}></i>
                                 {isFullscreen ? 'СВЕРНУТЬ' : 'НА ВЕСЬ ЭКРАН'}
@@ -1636,7 +1657,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 rel="noreferrer"
                                 onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
                                 onClick={() => { if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick(); }}
-                                className="brutal-btn bg-[#00E5FF] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                                className="brutal-btn bg-[#00E5FF] text-black px-2.5 py-1.5 sm:px-3 font-extrabold flex items-center gap-1.5"
                             >
                                 В НОВОЙ ВКЛАДКЕ <i className="fa-solid fa-up-right-from-square"></i>
                             </a>
@@ -1678,7 +1699,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                         onChange={(e) => setJoinInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
                                         placeholder="КОД (K7P4X)"
                                         aria-label="Код комнаты для входа"
-                                        className="w-32 px-2.5 py-1.5 border-2 border-black bg-[#F4F0EA] text-black font-extrabold uppercase outline-none focus:bg-[#CCFF00]"
+                                        className="w-28 sm:w-32 px-2.5 py-1.5 border-2 border-black bg-[#F4F0EA] text-black font-extrabold uppercase outline-none focus:bg-[#CCFF00]"
                                     />
                                     <button
                                         type="submit"
@@ -1702,7 +1723,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
 
                     <div
                         ref={frameWrapRef}
-                        className="brutal-card bg-[#5ea83a] overflow-hidden relative w-full h-[calc(100vh-190px)] min-h-[680px]"
+                        className="brutal-card bg-[#5ea83a] overflow-hidden relative w-full h-[82dvh] min-h-[540px] sm:h-[calc(100vh-190px)] sm:min-h-[680px]"
                     >
                         <iframe
                             key={iframeKey}
@@ -1714,6 +1735,308 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                         />
                     </div>
                 </div>
+            );
+        };
+
+        const LiveWidgetsBar = ({
+            visitorStats,
+            reactions,
+            userReacted,
+            notesCount,
+            liveMode,
+            onToggleReaction,
+            onOpenGuestbook,
+            notify
+        }) => {
+            const ownerLoc = useMemo(() => getOwnerLocation(), []);
+            const [locationMode, setLocationMode] = useState('owner'); // 'owner' | 'visitor'
+            const [activeLoc, setActiveLoc] = useState(ownerLoc);
+            const [weather, setWeather] = useState(null);
+            const [weatherLoading, setWeatherLoading] = useState(true);
+            const [weatherError, setWeatherError] = useState(null);
+            const [nowTs, setNowTs] = useState(() => Date.now());
+
+            // 1-second live clock tick
+            useEffect(() => {
+                const timer = setInterval(() => setNowTs(Date.now()), 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const loadWeatherForLoc = useCallback(async (loc, force = false) => {
+                setWeatherLoading(true);
+                setWeatherError(null);
+                try {
+                    const data = await fetchOpenMeteoWeather({
+                        lat: loc.lat,
+                        lon: loc.lon,
+                        city: loc.city,
+                        timezone: loc.timezone,
+                        force
+                    });
+                    setWeather(data);
+                } catch (e) {
+                    setWeatherError('Нет связи с Open-Meteo');
+                } finally {
+                    setWeatherLoading(false);
+                }
+            }, []);
+
+            useEffect(() => {
+                loadWeatherForLoc(activeLoc, false);
+                const refreshMs = Number(CONFIG.LIVE_WEATHER?.REFRESH_INTERVAL_MS) || 600000;
+                const timer = setInterval(() => {
+                    if (!document.hidden) loadWeatherForLoc(activeLoc, false);
+                }, refreshMs);
+                return () => clearInterval(timer);
+            }, [activeLoc, loadWeatherForLoc]);
+
+            const handleToggleLocation = async () => {
+                sfx.playClick();
+                if (locationMode === 'owner') {
+                    setLocationMode('visitor');
+                    setWeatherLoading(true);
+                    const visLoc = await resolveVisitorLocation();
+                    setActiveLoc(visLoc);
+                    if (visLoc.isFallback && notify) {
+                        notify('ГОРОД НЕ ОПРЕДЕЛЁН — ПОКАЗАНЫ КООРДИНАТЫ МОСКВЫ', 'warn');
+                    } else if (notify) {
+                        notify(`ПОГОДА И ВРЕМЯ: ${visLoc.city.toUpperCase()}`);
+                    }
+                } else {
+                    setLocationMode('owner');
+                    setActiveLoc(ownerLoc);
+                    if (notify) notify(`ПОГОДА И ВРЕМЯ: ${ownerLoc.city.toUpperCase()}`);
+                }
+            };
+
+            const timeInfo = useMemo(() => {
+                const dt = new Date(nowTs);
+                const tz = activeLoc.timezone || 'Europe/Moscow';
+                try {
+                    const timeStr = new Intl.DateTimeFormat('ru-RU', {
+                        timeZone: tz,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    }).format(dt);
+                    const dateStr = new Intl.DateTimeFormat('ru-RU', {
+                        timeZone: tz,
+                        weekday: 'short',
+                        day: '2-digit',
+                        month: 'short'
+                    }).format(dt).toUpperCase();
+                    const hourNum = Number(new Intl.DateTimeFormat('en-GB', {
+                        timeZone: tz,
+                        hour: '2-digit',
+                        hour12: false
+                    }).format(dt));
+                    let offsetLabel = tz;
+                    try {
+                        const parts = new Intl.DateTimeFormat('en-US', {
+                            timeZone: tz,
+                            timeZoneName: 'shortOffset'
+                        }).formatToParts(dt);
+                        const tzPart = parts.find((p) => p.type === 'timeZoneName')?.value;
+                        if (tzPart) offsetLabel = tzPart.replace('GMT', 'UTC');
+                    } catch (e) {}
+                    return { timeStr, dateStr, offsetLabel, isDay: hourNum >= 6 && hourNum < 21 };
+                } catch (e) {
+                    return {
+                        timeStr: dt.toTimeString().slice(0, 8),
+                        dateStr: dt.toLocaleDateString('ru-RU').toUpperCase(),
+                        offsetLabel: 'LOCAL',
+                        isDay: dt.getHours() >= 6 && dt.getHours() < 21
+                    };
+                }
+            }, [nowTs, activeLoc.timezone]);
+
+            return (
+                <section aria-label="Живые виджеты и быстрые реакции" className="mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {/* 1. Local Time Clock */}
+                        <div className="brutal-card p-4 bg-white text-black flex flex-col justify-between">
+                            <div className="flex items-center justify-between gap-2 border-b-2 border-black pb-2 mb-3 font-mono text-[10px] font-extrabold uppercase">
+                                <span className="bg-black text-[#CCFF00] px-1.5 py-0.5">
+                                    ЛОКАЛЬНОЕ ВРЕМЯ // CLOCK
+                                </span>
+                                <span className={`px-1.5 py-0.5 border border-black ${timeInfo.isDay ? 'bg-[#FFD54F] text-black' : 'bg-[#141416] text-[#00E5FF]'}`}>
+                                    {timeInfo.isDay ? '☀ ДЕНЬ' : '☾ НОЧЬ'}
+                                </span>
+                            </div>
+
+                            <div className="mb-3">
+                                <div className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums leading-none mb-1.5">
+                                    {timeInfo.timeStr}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold text-neutral-700">
+                                    <span>{timeInfo.dateStr}</span>
+                                    <span className="bg-[#F4F0EA] border border-black px-1.5 py-0.2 text-[10px]">
+                                        {timeInfo.offsetLabel}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={handleToggleLocation}
+                                onMouseEnter={() => sfx.playHover()}
+                                className={`brutal-btn w-full py-1.5 px-2 font-mono text-[11px] font-extrabold uppercase flex items-center justify-center gap-1.5 ${
+                                    locationMode === 'visitor' ? 'bg-[#00E5FF] text-black' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                                title="Переключить время и погоду между городом владельца и вашим"
+                            >
+                                <i className={`fa-solid ${locationMode === 'visitor' ? 'fa-location-crosshairs' : 'fa-location-dot'} text-[#FF5722]`}></i>
+                                <span>
+                                    {locationMode === 'owner'
+                                        ? `МОЙ: ${ownerLoc.city.toUpperCase()} → ТВОЙ ГОРОД`
+                                        : `ТВОЙ: ${activeLoc.city.toUpperCase()} → ${ownerLoc.city.toUpperCase()}`}
+                                </span>
+                            </button>
+                        </div>
+
+                        {/* 2. Open-Meteo Weather */}
+                        <div className="brutal-card p-4 bg-[#00E5FF] text-black flex flex-col justify-between">
+                            <div className="flex items-center justify-between gap-2 border-b-2 border-black pb-2 mb-3 font-mono text-[10px] font-extrabold uppercase">
+                                <span className="bg-white border border-black px-1.5 py-0.5">
+                                    ПОГОДА // METEO
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                    <span className="bg-black text-white px-1.5 py-0.5 truncate max-w-[120px]">
+                                        {activeLoc.city.toUpperCase()}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playClick();
+                                            loadWeatherForLoc(activeLoc, true);
+                                        }}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className="w-6 h-6 bg-white border border-black flex items-center justify-center hover:bg-[#CCFF00] cursor-pointer"
+                                        title="Обновить погоду"
+                                        aria-label="Обновить погоду"
+                                    >
+                                        <i className={`fa-solid fa-rotate-right text-[10px] ${weatherLoading ? 'fa-spin' : ''}`}></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {weatherError && !weather ? (
+                                <div className="font-mono text-xs font-extrabold py-3">
+                                    <i className="fa-solid fa-triangle-exclamation mr-1.5"></i>
+                                    {weatherError}
+                                </div>
+                            ) : weather ? (
+                                <>
+                                    <div className="flex items-center gap-3 mb-2">
+                                        <div className="w-12 h-12 bg-white border-2 border-black shadow-[3px_3px_0px_#000] flex items-center justify-center text-2xl shrink-0">
+                                            <i className={`fa-solid ${weather.conditionIcon}`}></i>
+                                        </div>
+                                        <div className="min-w-0">
+                                            <div className="font-mono text-3xl font-extrabold leading-none tabular-nums">
+                                                {weather.temp > 0 ? `+${weather.temp}` : weather.temp}°C
+                                            </div>
+                                            <div className="font-mono text-xs font-extrabold truncate mt-1">
+                                                {weather.conditionLabel}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-extrabold bg-white/80 border-2 border-black px-2 py-1">
+                                        <span>ОЩУЩ.: {weather.feelsLike > 0 ? `+${weather.feelsLike}` : weather.feelsLike}°C</span>
+                                        <span>ВЕТЕР: {weather.windMs} м/с</span>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className="font-mono text-xs font-extrabold py-4 flex items-center gap-2">
+                                    <i className="fa-solid fa-spinner fa-spin"></i>
+                                    <span>ЗАГРУЗКА OPEN-METEO...</span>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* 3. Live Visitor Counter */}
+                        <div className="brutal-card p-4 bg-[#CCFF00] text-black flex flex-col justify-between">
+                            <div className="flex items-center justify-between gap-2 border-b-2 border-black pb-2 mb-3 font-mono text-[10px] font-extrabold uppercase">
+                                <span className="bg-black text-[#CCFF00] px-1.5 py-0.5">
+                                    ПУЛЬС // VISITORS
+                                </span>
+                                <span className={`px-1.5 py-0.5 border border-black ${liveMode === 'live' ? 'bg-white text-black' : 'bg-amber-200 text-black'}`}>
+                                    {liveMode === 'live' ? '● LIVE' : '◌ LOCAL'}
+                                </span>
+                            </div>
+
+                            <div className="space-y-2 mb-3 font-mono">
+                                <div className="flex items-center justify-between bg-white border-2 border-black px-2.5 py-1.5 shadow-[2px_2px_0px_#000]">
+                                    <span className="text-[11px] font-extrabold flex items-center gap-1.5">
+                                        <span className="relative flex h-2 w-2">
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF5722] opacity-75"></span>
+                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF5722]"></span>
+                                        </span>
+                                        СЕЙЧАС ОНЛАЙН
+                                    </span>
+                                    <span className="text-lg font-extrabold tabular-nums">
+                                        {visitorStats.onlineNow}
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs font-extrabold px-1">
+                                    <span>ВСЕГО ВИЗИТОВ:</span>
+                                    <span className="bg-black text-[#CCFF00] px-2 py-0.5 tabular-nums">
+                                        #{visitorStats.totalVisits}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={onOpenGuestbook}
+                                onMouseEnter={() => sfx.playHover()}
+                                className="brutal-btn w-full py-1.5 px-2 bg-black text-white hover:bg-[#FF5722] font-mono text-[11px] font-extrabold uppercase flex items-center justify-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-note-sticky text-[#CCFF00]"></i>
+                                <span>СТЕНА ({notesCount}) →</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Quick Emoji Reactions Strip */}
+                    <div className="brutal-card p-3 mt-4 bg-white text-black flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-extrabold uppercase bg-black text-[#CCFF00] px-2 py-1 border border-black">
+                                РЕАКЦИИ СТЕНЫ // ОСТАВЬ ВАЙБ
+                            </span>
+                            {REACTION_ITEMS.map((item) => {
+                                const isActive = userReacted.includes(item.id);
+                                const count = Number(reactions[item.id]) || 0;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => onToggleReaction && onToggleReaction(item.id)}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className={`brutal-btn px-2.5 py-1 font-mono text-xs font-extrabold flex items-center gap-1.5 ${
+                                            isActive ? 'bg-[#CCFF00] text-black' : 'bg-[#F4F0EA] text-black hover:bg-white'
+                                        }`}
+                                        title={item.label}
+                                        aria-pressed={isActive}
+                                    >
+                                        <span className="text-sm leading-none">{item.emoji}</span>
+                                        <span className="tabular-nums">{count}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={onOpenGuestbook}
+                            onMouseEnter={() => sfx.playHover()}
+                            className="brutal-btn bg-[#FF5722] text-white hover:bg-black hover:text-[#CCFF00] px-3 py-1.5 font-mono text-xs font-extrabold uppercase flex items-center gap-1.5"
+                        >
+                            <span>НАПИСАТЬ НА СТЕНЕ</span>
+                            <i className="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </section>
             );
         };
 
@@ -1738,7 +2061,15 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             const [toast, setToast] = useState(null);
             const [discordCopied, setDiscordCopied] = useState(false);
             const [cmdOpen, setCmdOpen] = useState(false);
-            const [visitorCount, setVisitorCount] = useState(1428);
+
+            const initialLive = useMemo(() => loadLocalLiveState(), []);
+            const liveApiBase = useMemo(() => resolveLiveApiBase(), []);
+            const [liveMode, setLiveMode] = useState('local'); // 'live' | 'local'
+            const [visitorStats, setVisitorStats] = useState(initialLive.stats);
+            const [reactions, setReactions] = useState(initialLive.reactions);
+            const [userReacted, setUserReacted] = useState(() => loadUserReacted());
+            const [guestbookNotes, setGuestbookNotes] = useState(initialLive.notes);
+            const [userLikedNotes, setUserLikedNotes] = useState(() => loadUserLikedNotes());
 
             const getSectionFromHash = () => {
                 try {
@@ -1752,6 +2083,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     if (raw === 'media' || raw === 'medialog' || raw === 'backlog') return 'MEDIA_LOG';
                     if (raw === 'gear' || raw === 'setup') return 'GEAR';
                     if (raw === 'tools' || raw === 'utilities' || raw === 'terminal') return 'TOOLS';
+                    if (raw === 'guestbook' || raw === 'wall' || raw === 'board' || raw === 'stena') return 'GUESTBOOK';
                     if (raw === 'game' || raw === 'games' || raw === 'pixeltactics' || raw === 'pixel-tactics' || raw === 'pixel_tactics') return 'PIXEL_TACTICS';
                     if (raw === 'all') return 'ALL';
                     return 'HOME';
@@ -1762,7 +2094,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
 
             const [activeSection, setActiveSection] = useState(getSectionFromHash);
             const gpxChunk = useLazyChunk('gpx', 'assets/dist/chunk-gpx.min.js', 'assets/dist/leaflet.min.css', activeSection === 'TRACKS');
-            const sectionsChunk = useLazyChunk('sections', 'assets/dist/chunk-sections.min.js', null, ['PHOTOS', 'WIKI', 'WISHLIST', 'MEDIA_LOG', 'GEAR', 'TOOLS'].includes(activeSection));
+            const sectionsChunk = useLazyChunk('sections', 'assets/dist/chunk-sections.min.js', null, ['PHOTOS', 'WIKI', 'WISHLIST', 'MEDIA_LOG', 'GEAR', 'TOOLS', 'GUESTBOOK'].includes(activeSection));
 
             const changeSection = useCallback((sectionId) => {
                 const target = String(sectionId || '').toUpperCase();
@@ -1842,6 +2174,167 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     setToast((current) => (current?.msg === msg ? null : current));
                 }, 3200);
             }, []);
+
+            // Persist local live snapshot so offline/local preview survives reloads
+            useEffect(() => {
+                saveLocalLiveState({
+                    stats: visitorStats,
+                    reactions,
+                    notes: guestbookNotes
+                });
+            }, [visitorStats, reactions, guestbookNotes]);
+
+            // Sync Guestbook, Reactions & Live Visitors (Cloudflare Worker / local Express / localStorage fallback)
+            useEffect(() => {
+                let isMounted = true;
+                const sessionId = getOrCreateSessionId();
+                const isNew = !hasCountedSessionVisit();
+
+                if (!liveApiBase) {
+                    if (isNew) {
+                        markSessionVisitCounted();
+                        setVisitorStats((prev) => ({
+                            totalVisits: prev.totalVisits + 1,
+                            onlineNow: 1
+                        }));
+                    }
+                    setLiveMode('local');
+                    return () => { isMounted = false; };
+                }
+
+                const syncRemote = async (countVisit = false) => {
+                    if (countVisit) {
+                        const visitRes = await postLiveVisit(liveApiBase, sessionId, isNew);
+                        if (visitRes && isMounted) {
+                            markSessionVisitCounted();
+                            setVisitorStats({
+                                totalVisits: Number(visitRes.totalVisits) || 1428,
+                                onlineNow: Math.max(1, Number(visitRes.onlineNow) || 1)
+                            });
+                            setLiveMode('live');
+                        }
+                    } else {
+                        await postLiveVisit(liveApiBase, sessionId, false);
+                    }
+
+                    const stateRes = await fetchLiveState(liveApiBase);
+                    if (stateRes && isMounted) {
+                        setLiveMode('live');
+                        if (stateRes.stats) {
+                            setVisitorStats({
+                                totalVisits: Number(stateRes.stats.totalVisits) || 1428,
+                                onlineNow: Math.max(1, Number(stateRes.stats.onlineNow) || 1)
+                            });
+                        }
+                        if (stateRes.reactions && typeof stateRes.reactions === 'object') {
+                            setReactions((prev) => ({ ...prev, ...stateRes.reactions }));
+                        }
+                        if (Array.isArray(stateRes.notes)) {
+                            setGuestbookNotes(stateRes.notes);
+                        }
+                    }
+                };
+
+                syncRemote(true).catch(() => {});
+
+                const pollMs = Number(CONFIG.LIVE_POLL_INTERVAL_MS) || 20000;
+                const timer = setInterval(() => {
+                    if (!document.hidden) syncRemote(false).catch(() => {});
+                }, pollMs);
+
+                const onVisibility = () => {
+                    if (document.visibilityState === 'visible') syncRemote(false).catch(() => {});
+                };
+                document.addEventListener('visibilitychange', onVisibility);
+
+                return () => {
+                    isMounted = false;
+                    clearInterval(timer);
+                    document.removeEventListener('visibilitychange', onVisibility);
+                };
+            }, [liveApiBase]);
+
+            const handleToggleReaction = useCallback(async (emojiId) => {
+                sfx.playClick();
+                triggerGlitchSpike(0.45);
+                const already = userReacted.includes(emojiId);
+                const delta = already ? -1 : 1;
+                const nextReacted = already
+                    ? userReacted.filter((id) => id !== emojiId)
+                    : [...userReacted, emojiId];
+
+                setUserReacted(nextReacted);
+                saveUserReacted(nextReacted);
+                setReactions((prev) => ({
+                    ...prev,
+                    [emojiId]: Math.max(0, (Number(prev[emojiId]) || 0) + delta)
+                }));
+
+                if (liveApiBase) {
+                    const remote = await postLiveReaction(liveApiBase, emojiId, delta);
+                    if (remote?.reactions) {
+                        setReactions((prev) => ({ ...prev, ...remote.reactions }));
+                        setLiveMode('live');
+                    }
+                }
+            }, [userReacted, liveApiBase]);
+
+            const handleAddGuestbookNote = useCallback(async (payload) => {
+                if (liveApiBase) {
+                    const remote = await postGuestbookNote(liveApiBase, payload);
+                    if (remote?.ok && Array.isArray(remote.notes)) {
+                        setGuestbookNotes(remote.notes);
+                        setLiveMode('live');
+                        notify('ЗАПИСКА ПРИКЛЕЕНА НА СТЕНУ!');
+                        return { ok: true };
+                    }
+                    if (remote?.status === 429 || remote?.status === 400) {
+                        notify(remote.error || 'НЕ УДАЛОСЬ ОТПРАВИТЬ ЗАПИСКУ', 'warn');
+                        return { ok: false, retryAfterSec: remote.retryAfterSec };
+                    }
+                }
+
+                // Fallback to localStorage wall when offline or LIVE_API_BASE is unset
+                const localNote = {
+                    id: `GB-LOCAL-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    author: payload.author || 'АНОНИМ',
+                    text: payload.text,
+                    sticker: payload.sticker || 'none',
+                    color: payload.color || 'white',
+                    createdAt: new Date().toISOString(),
+                    likes: 0
+                };
+                setGuestbookNotes((prev) => [localNote, ...prev].slice(0, 120));
+                notify('ЗАПИСКА СОХРАНЕНА ЛОКАЛЬНО (LOCAL PREVIEW)');
+                return { ok: true };
+            }, [liveApiBase, notify]);
+
+            const handleToggleNoteLike = useCallback(async (noteId) => {
+                sfx.playClick();
+                const already = userLikedNotes.includes(noteId);
+                const delta = already ? -1 : 1;
+                const nextLiked = already
+                    ? userLikedNotes.filter((id) => id !== noteId)
+                    : [...userLikedNotes, noteId];
+
+                setUserLikedNotes(nextLiked);
+                saveUserLikedNotes(nextLiked);
+                setGuestbookNotes((prev) => prev.map((n) => (
+                    n && n.id === noteId
+                        ? { ...n, likes: Math.max(0, (Number(n.likes) || 0) + delta) }
+                        : n
+                )));
+
+                if (liveApiBase) {
+                    const remote = await postGuestbookLike(liveApiBase, noteId, delta);
+                    if (remote?.ok && Number.isFinite(Number(remote.likes))) {
+                        setGuestbookNotes((prev) => prev.map((n) => (
+                            n && n.id === noteId ? { ...n, likes: Number(remote.likes) } : n
+                        )));
+                        setLiveMode('live');
+                    }
+                }
+            }, [userLikedNotes, liveApiBase]);
 
             useEffect(() => {
                 let isMounted = true;
@@ -2136,6 +2629,14 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     }
                 },
                 {
+                    label: "Открыть Гостевую книгу (стена, стикеры, реакции)",
+                    cmd: "view --guestbook",
+                    run: () => {
+                        changeSection('GUESTBOOK');
+                        notify("ОТКРЫТА ГОСТЕВАЯ КНИГА // СТЕНА");
+                    }
+                },
+                {
                     label: "Открыть игру: PIXEL TACTICS (16-bit тактическая дуэль)",
                     cmd: "play --pixel-tactics",
                     run: () => {
@@ -2220,7 +2721,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             ];
 
             return (
-                <div className={`relative z-10 ${activeSection === 'PIXEL_TACTICS' ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 sm:px-6 py-6 sm:py-10`}>
+                <div className={`relative z-10 ${activeSection === 'PIXEL_TACTICS' ? 'max-w-7xl px-2 sm:px-6 py-3 sm:py-10' : 'max-w-5xl px-4 sm:px-6 py-6 sm:py-10'} mx-auto`}>
                     <NewYearGarland enabled={newYearMode} />
                     <GlitchCanvas darkMode={darkMode} />
                     <SnowCanvas enabled={newYearMode} darkMode={darkMode} />
@@ -2335,6 +2836,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 { id: 'WISHLIST', label: `WISHLIST (${wishlistItems.length})`, icon: 'fa-gift' },
                                 { id: 'MEDIA_LOG', label: `MEDIA_LOG (${mediaLogItems.length})`, icon: 'fa-gamepad' },
                                 { id: 'GEAR', label: `GEAR (${gearItems.length})`, icon: 'fa-microchip' },
+                                { id: 'GUESTBOOK', label: `СТЕНА (${guestbookNotes.length})`, icon: 'fa-note-sticky' },
                                 { id: 'TOOLS', label: 'ТЕРМИНАЛ УТИЛИТ', icon: 'fa-screwdriver-wrench' },
                                 { id: 'PIXEL_TACTICS', label: 'PIXEL TACTICS', icon: 'fa-chess-knight' }
                             ].map((tab) => (
@@ -2475,6 +2977,21 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                     notify={notify}
                                 />
                             </div>
+
+                            <LiveWidgetsBar
+                                visitorStats={visitorStats}
+                                reactions={reactions}
+                                userReacted={userReacted}
+                                notesCount={guestbookNotes.length}
+                                liveMode={liveMode}
+                                onToggleReaction={handleToggleReaction}
+                                onOpenGuestbook={() => {
+                                    sfx.playClick();
+                                    changeSection('GUESTBOOK');
+                                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                                }}
+                                notify={notify}
+                            />
 
                             <div className="mb-6">
                                 <LastFmWidget
@@ -2914,6 +3431,43 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                         </div>
                     )}
 
+                    {activeSection === 'GUESTBOOK' && (
+                        <div className="mb-8">
+                            <div className="flex items-center justify-between mb-4 font-mono text-xs">
+                                <button
+                                    onClick={() => {
+                                        sfx.playClick();
+                                        changeSection('HOME');
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    className="brutal-btn bg-black text-[#CCFF00] px-3.5 py-1.5 font-extrabold flex items-center gap-2"
+                                >
+                                    <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ (МУЗЫКА И СОЦСЕТИ)
+                                </button>
+                                <span className="text-neutral-600 font-bold hidden sm:inline">
+                                    РАЗДЕЛ: ГОСТЕВАЯ КНИГА // СТЕНА ({guestbookNotes.length} ЗАПИСОК)
+                                </span>
+                            </div>
+                            {sectionsChunk.mod?.GuestbookSection ? (
+                                <sectionsChunk.mod.GuestbookSection
+                                    notes={guestbookNotes}
+                                    reactions={reactions}
+                                    userReacted={userReacted}
+                                    userLikedNotes={userLikedNotes}
+                                    liveMode={liveMode}
+                                    onToggleReaction={handleToggleReaction}
+                                    onAddNote={handleAddGuestbookNote}
+                                    onToggleLike={handleToggleNoteLike}
+                                    notify={notify}
+                                />
+                            ) : sectionsChunk.error ? (
+                                <ChunkErrorCard label="ГОСТЕВАЯ КНИГА" error={sectionsChunk.error} onRetry={sectionsChunk.retry} />
+                            ) : (
+                                <ChunkLoadingCard label="ГОСТЕВАЯ КНИГА" />
+                            )}
+                        </div>
+                    )}
+
                     {activeSection === 'PIXEL_TACTICS' && (
                         <div className="mb-8">
                             <PixelTacticsSection
@@ -2935,7 +3489,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                             <span>PRUUSHKAA_ARCHIVE // NEOBRUTALIST EDITION v3.2</span>
                         </div>
                         <div className="text-neutral-400">
-                            VISITORS_LOG: <span className="text-[#FF5722] font-bold">#{visitorCount}</span> // PRESS <span className="text-white underline">CTRL+K</span> FOR TERMINAL
+                            VISITORS_LOG: <span className="text-[#FF5722] font-bold">#{visitorStats.totalVisits}</span> // ONLINE: <span className="text-[#CCFF00] font-bold">{visitorStats.onlineNow}</span> // PRESS <span className="text-white underline">CTRL+K</span> FOR TERMINAL
                         </div>
                     </footer>
                 </div>

@@ -1,4 +1,5 @@
-/* Lazy chunk: Secondary archive sections (Photos, Wiki, Wishlist, MediaLog, Gear, UtilityDeck) */
+/* Lazy chunk: Secondary archive sections (Photos, Wiki, Wishlist, MediaLog, Gear, UtilityDeck, Guestbook) */
+import { REACTION_ITEMS, STICKER_ITEMS, NOTE_COLORS, formatGuestbookTime } from './live-api.js';
 const React = window.React;
 const { useState, useEffect, useMemo } = React;
 const { triggerGlitchSpike, copyTextToClipboard } = window.ArchiveCore;
@@ -1496,6 +1497,427 @@ const sfx = window.__ARCHIVE_MAIN_SFX__ || new window.ArchiveCore.SoundEngine('m
             );
         };
 
+        const GuestbookSection = ({
+            notes = [],
+            reactions = {},
+            userReacted = [],
+            userLikedNotes = [],
+            liveMode = 'local',
+            onToggleReaction,
+            onAddNote,
+            onToggleLike,
+            notify
+        }) => {
+            const [author, setAuthor] = useState('');
+            const [text, setText] = useState('');
+            const [sticker, setSticker] = useState('bonsai');
+            const [color, setColor] = useState('white');
+            const [submitting, setSubmitting] = useState(false);
+            const [cooldownSec, setCooldownSec] = useState(0);
+            const [filterSticker, setFilterSticker] = useState('ALL');
+            const [sortBy, setSortBy] = useState('NEWEST');
+
+            useEffect(() => {
+                if (cooldownSec <= 0) return;
+                const t = setInterval(() => {
+                    setCooldownSec((prev) => (prev <= 1 ? 0 : prev - 1));
+                }, 1000);
+                return () => clearInterval(t);
+            }, [cooldownSec]);
+
+            const stickerMap = useMemo(() => {
+                const map = {};
+                STICKER_ITEMS.forEach((s) => { map[s.id] = s; });
+                return map;
+            }, []);
+
+            const colorMap = useMemo(() => {
+                const map = {};
+                NOTE_COLORS.forEach((c) => { map[c.id] = c; });
+                return map;
+            }, []);
+
+            const totalReactions = useMemo(
+                () => REACTION_ITEMS.reduce((acc, r) => acc + (Number(reactions[r.id]) || 0), 0),
+                [reactions]
+            );
+
+            const visibleNotes = useMemo(() => {
+                const list = filterSticker === 'ALL'
+                    ? [...notes]
+                    : notes.filter((n) => (n?.sticker || 'none') === filterSticker);
+                if (sortBy === 'LIKES') {
+                    list.sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0));
+                } else {
+                    list.sort((a, b) => {
+                        const ta = new Date(a.createdAt || 0).getTime() || 0;
+                        const tb = new Date(b.createdAt || 0).getTime() || 0;
+                        return tb - ta;
+                    });
+                }
+                return list;
+            }, [notes, filterSticker, sortBy]);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (submitting || cooldownSec > 0) return;
+
+                const cleanText = text.trim();
+                const cleanAuthor = author.trim().slice(0, 24) || 'АНОНИМ';
+                if (!cleanText) {
+                    if (notify) notify('НАПИШИТЕ ТЕКСТ ЗАПИСКИ!', 'warn');
+                    return;
+                }
+
+                setSubmitting(true);
+                try {
+                    const result = onAddNote
+                        ? await onAddNote({ author: cleanAuthor, text: cleanText.slice(0, 240), sticker, color })
+                        : { ok: false };
+                    if (result && result.ok) {
+                        sfx.playSuccess();
+                        triggerGlitchSpike(0.8);
+                        setText('');
+                        setCooldownSec(10);
+                    } else if (result && result.retryAfterSec) {
+                        setCooldownSec(result.retryAfterSec);
+                    }
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            const activeColor = colorMap[color] || NOTE_COLORS[0];
+
+            return (
+                <section className="space-y-6">
+                    {/* Header Card */}
+                    <div className="brutal-card p-5 bg-white text-black">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black pb-3 mb-4">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-2 py-0.5 bg-[#FF5722] text-white font-mono text-xs font-extrabold border-2 border-black">
+                                    GUESTBOOK // СТЕНА
+                                </span>
+                                <h2 className="font-extrabold text-xl sm:text-2xl uppercase tracking-tight">
+                                    ГОСТЕВАЯ КНИГА АРХИВА
+                                </h2>
+                                <span
+                                    className={`font-mono text-[10px] font-extrabold uppercase px-2 py-0.5 border-2 border-black ${
+                                        liveMode === 'live' ? 'bg-[#CCFF00] text-black' : 'bg-amber-200 text-black'
+                                    }`}
+                                >
+                                    {liveMode === 'live' ? '● LIVE SYNC' : '◌ LOCAL PREVIEW'}
+                                </span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-extrabold">
+                                <span className="bg-[#F4F0EA] border-2 border-black px-2 py-0.5">
+                                    ЗАПИСОК: {notes.length}
+                                </span>
+                                <span className="bg-black text-[#CCFF00] border-2 border-black px-2 py-0.5">
+                                    РЕАКЦИЙ: {totalReactions}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Shared Emoji Reaction Strip */}
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-extrabold uppercase text-neutral-600 mr-1">
+                                РЕАКЦИИ:
+                            </span>
+                            {REACTION_ITEMS.map((item) => {
+                                const isActive = userReacted.includes(item.id);
+                                const count = Number(reactions[item.id]) || 0;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => onToggleReaction && onToggleReaction(item.id)}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className={`brutal-btn px-2.5 py-1 font-mono text-xs font-extrabold flex items-center gap-1.5 ${
+                                            isActive ? 'bg-[#CCFF00] text-black' : 'bg-[#F4F0EA] text-black hover:bg-white'
+                                        }`}
+                                        title={item.label}
+                                        aria-pressed={isActive}
+                                    >
+                                        <span className="text-sm leading-none">{item.emoji}</span>
+                                        <span className="tabular-nums">{count}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Composer Form */}
+                    <form onSubmit={handleSubmit} className="brutal-card p-5 text-black transition-colors duration-200" style={{ backgroundColor: activeColor.bg }}>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-2.5 mb-4">
+                            <div className="font-mono text-xs font-extrabold uppercase flex items-center gap-2">
+                                <span className="bg-black text-[#CCFF00] px-2 py-0.5">NEW_NOTE.EXE</span>
+                                <span>ПРИКЛЕИТЬ ЗАПИСКУ ИЛИ СТИКЕР</span>
+                            </div>
+                            <span className="font-mono text-[10px] font-bold text-neutral-700">
+                                {text.length}/240 СИМВОЛОВ
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div className="lg:col-span-7 space-y-3">
+                                <div>
+                                    <label className="block font-mono text-[10px] font-extrabold uppercase mb-1">
+                                        НИКНЕЙМ (НЕОБЯЗАТЕЛЬНО)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        maxLength={24}
+                                        value={author}
+                                        onChange={(e) => setAuthor(e.target.value)}
+                                        placeholder="АНОНИМ"
+                                        className="w-full px-3 py-2 border-2 border-black bg-white text-black font-mono text-xs font-bold focus:outline-none focus:bg-[#CCFF00]/30 shadow-[3px_3px_0px_#000]"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-mono text-[10px] font-extrabold uppercase mb-1">
+                                        СООБЩЕНИЕ НА СТЕНЕ *
+                                    </label>
+                                    <textarea
+                                        rows={3}
+                                        maxLength={240}
+                                        value={text}
+                                        onChange={(e) => setText(e.target.value)}
+                                        placeholder="Оставь привет, отзыв о маршруте, совет по треку или просто пару тёплых слов..."
+                                        className="w-full px-3 py-2 border-2 border-black bg-white text-black font-mono text-xs font-bold resize-none focus:outline-none focus:bg-[#CCFF00]/30 shadow-[3px_3px_0px_#000]"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+                                <div>
+                                    <div className="font-mono text-[10px] font-extrabold uppercase mb-1.5">
+                                        ВЫБЕРИ СТИКЕР
+                                    </div>
+                                    <div className="grid grid-cols-4 gap-1.5">
+                                        {STICKER_ITEMS.map((st) => {
+                                            const selected = sticker === st.id;
+                                            return (
+                                                <button
+                                                    key={st.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        sfx.playClick();
+                                                        setSticker(st.id);
+                                                    }}
+                                                    onMouseEnter={() => sfx.playHover()}
+                                                    className={`border-2 border-black px-1.5 py-1.5 font-mono text-[10px] font-extrabold flex flex-col items-center gap-0.5 transition-transform cursor-pointer ${
+                                                        selected
+                                                            ? 'bg-black text-[#CCFF00] shadow-[3px_3px_0px_#FF5722] -translate-y-0.5'
+                                                            : 'bg-white text-black hover:bg-[#F4F0EA]'
+                                                    }`}
+                                                    title={st.label}
+                                                >
+                                                    <span className="text-base leading-none">{st.emoji}</span>
+                                                    <span className="text-[9px] truncate max-w-full">{st.badge}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-end justify-between gap-3">
+                                    <div>
+                                        <div className="font-mono text-[10px] font-extrabold uppercase mb-1.5">
+                                            ЦВЕТ БУМАГИ
+                                        </div>
+                                        <div className="flex items-center gap-1.5">
+                                            {NOTE_COLORS.map((c) => {
+                                                const active = color === c.id;
+                                                return (
+                                                    <button
+                                                        key={c.id}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            sfx.playClick();
+                                                            setColor(c.id);
+                                                        }}
+                                                        style={{ backgroundColor: c.bg }}
+                                                        className={`w-7 h-7 border-2 border-black cursor-pointer transition-transform ${
+                                                            active ? 'scale-110 shadow-[3px_3px_0px_#000] ring-2 ring-black' : 'hover:scale-105'
+                                                        }`}
+                                                        title={c.label}
+                                                        aria-label={`Цвет записки: ${c.label}`}
+                                                    />
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={submitting || cooldownSec > 0}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className={`brutal-btn px-4 py-2 font-mono text-xs font-extrabold uppercase flex items-center gap-2 ${
+                                            cooldownSec > 0 || submitting
+                                                ? 'bg-neutral-300 text-neutral-700 cursor-not-allowed'
+                                                : 'bg-[#FF5722] text-white hover:bg-black hover:text-[#CCFF00]'
+                                        }`}
+                                    >
+                                        <i className={`fa-solid ${submitting ? 'fa-spinner fa-spin' : 'fa-thumbtack'}`}></i>
+                                        <span>
+                                            {submitting
+                                                ? 'ОТПРАВКА...'
+                                                : cooldownSec > 0
+                                                ? `ЖДИТЕ ${cooldownSec}С`
+                                                : 'ПРИКЛЕИТЬ НА СТЕНУ'}
+                                        </span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    {/* Filters & Sort */}
+                    <div className="brutal-card p-3 bg-white text-black flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    sfx.playClick();
+                                    setFilterSticker('ALL');
+                                }}
+                                className={`brutal-btn px-2.5 py-1 font-extrabold uppercase ${
+                                    filterSticker === 'ALL' ? 'bg-black text-[#CCFF00]' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                            >
+                                ВСЕ ({notes.length})
+                            </button>
+                            {STICKER_ITEMS.map((st) => {
+                                const count = notes.filter((n) => (n?.sticker || 'none') === st.id).length;
+                                if (count === 0 && filterSticker !== st.id) return null;
+                                return (
+                                    <button
+                                        key={st.id}
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playClick();
+                                            setFilterSticker(st.id);
+                                        }}
+                                        className={`brutal-btn px-2 py-1 font-extrabold flex items-center gap-1 ${
+                                            filterSticker === st.id ? 'bg-[#00E5FF] text-black' : 'bg-white text-black'
+                                        }`}
+                                    >
+                                        <span>{st.emoji}</span>
+                                        <span>{count}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    sfx.playClick();
+                                    setSortBy('NEWEST');
+                                }}
+                                className={`brutal-btn px-2.5 py-1 font-extrabold uppercase ${
+                                    sortBy === 'NEWEST' ? 'bg-[#CCFF00] text-black' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                            >
+                                СНАЧАЛА НОВЫЕ
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    sfx.playClick();
+                                    setSortBy('LIKES');
+                                }}
+                                className={`brutal-btn px-2.5 py-1 font-extrabold uppercase ${
+                                    sortBy === 'LIKES' ? 'bg-[#CCFF00] text-black' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                            >
+                                ПО ЛАЙКАМ
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Sticky-Note Wall */}
+                    {visibleNotes.length === 0 ? (
+                        <div className="brutal-card p-8 bg-white text-black text-center font-mono">
+                            <div className="text-3xl mb-2">📭</div>
+                            <p className="text-sm font-extrabold uppercase mb-1">НА СТЕНЕ ПОКА ПУСТО</p>
+                            <p className="text-xs text-neutral-600">
+                                {filterSticker === 'ALL'
+                                    ? 'Оставьте первую записку выше!'
+                                    : 'Записок с этим стикером пока нет.'}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {visibleNotes.map((note, idx) => {
+                                const st = stickerMap[note?.sticker] || stickerMap.none;
+                                const noteColor = colorMap[note?.color] || NOTE_COLORS[0];
+                                const isLiked = userLikedNotes.includes(note.id);
+                                const tiltClass = `guestbook-note-tilt-${idx % 3}`;
+                                return (
+                                    <article
+                                        key={note.id || idx}
+                                        className={`brutal-card ${tiltClass} p-4 text-black flex flex-col justify-between transition-all duration-150`}
+                                        style={{ backgroundColor: noteColor.bg }}
+                                    >
+                                        <div>
+                                            <div className="flex items-start justify-between gap-2 border-b-2 border-black pb-2 mb-3">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <span
+                                                        className="w-8 h-8 border-2 border-black flex items-center justify-center text-base shrink-0 shadow-[2px_2px_0px_#000]"
+                                                        style={{ backgroundColor: noteColor.badgeBg }}
+                                                        title={st.label}
+                                                    >
+                                                        {st.emoji}
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <div className="font-mono text-xs font-extrabold uppercase truncate">
+                                                            {note.author || 'АНОНИМ'}
+                                                        </div>
+                                                        <div className="font-mono text-[10px] font-bold text-neutral-700">
+                                                            {formatGuestbookTime(note.createdAt)}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <span className="font-mono text-[9px] font-extrabold bg-black text-white px-1.5 py-0.5 shrink-0">
+                                                    #{String(notes.length - idx).padStart(2, '0')}
+                                                </span>
+                                            </div>
+
+                                            <p className="font-mono text-xs sm:text-[13px] font-bold leading-relaxed whitespace-pre-line break-words mb-4">
+                                                {note.text}
+                                            </p>
+                                        </div>
+
+                                        <div className="pt-2.5 border-t-2 border-black flex items-center justify-between gap-2 font-mono">
+                                            <span className="text-[10px] font-extrabold uppercase bg-white border border-black px-1.5 py-0.5">
+                                                {st.badge}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => onToggleLike && onToggleLike(note.id)}
+                                                onMouseEnter={() => sfx.playHover()}
+                                                className={`brutal-btn px-2.5 py-1 text-xs font-extrabold flex items-center gap-1.5 ${
+                                                    isLiked ? 'bg-[#FF5722] text-white' : 'bg-white text-black'
+                                                }`}
+                                                aria-pressed={isLiked}
+                                                title="Поставить лайк записке"
+                                            >
+                                                <i className={`${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart`}></i>
+                                                <span className="tabular-nums">{Number(note.likes) || 0}</span>
+                                            </button>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
 window.__ARCHIVE_CHUNKS__ = window.__ARCHIVE_CHUNKS__ || {};
 window.__ARCHIVE_CHUNKS__.sections = {
     PhotoArchive,
@@ -1503,5 +1925,6 @@ window.__ARCHIVE_CHUNKS__.sections = {
     WishlistSection,
     MediaLogSection,
     GearSection,
-    UtilityDeck
+    UtilityDeck,
+    GuestbookSection
 };
