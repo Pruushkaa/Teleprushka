@@ -1261,6 +1261,13 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             K: '#1A1A1D'  // crisp thin pot outline
         };
 
+        const BONSAI_SNOW_PALETTE = {
+            o: '#68A8D1', // crisp icy-blue frost outline (keeps snow readable against white hero card)
+            S: '#FFFFFF', // pure bright snow highlight
+            s: '#E0F4FF', // cool snow body
+            i: '#9CD4F2'  // icy shadow where snow drapes onto green foliage
+        };
+
         const BONSAI_PIXEL_ART = [
             "....................................",
             "..........LLLL......................",
@@ -1294,6 +1301,38 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             "......KKKKKKKKKKKKK................."
         ];
 
+        const BONSAI_SNOW_CAP_ART = [
+            "..........oooo......................",
+            ".........oSSSSo.....................",
+            "........oSSssSSo....ooooooo.........",
+            "....oo..oSssiiiso..oSSSSSSSo........",
+            "...oSSooii..ii.iiooSSssSSSSSo.......",
+            ".ooSSssSi.......iSSssiiisSSSSo......",
+            "oSSsiii..........ii......iiisSoo....",
+            "oi...........................iSSo...",
+            "..............................iio...",
+            "....................................",
+            "....................................",
+            "....oo..............................",
+            "...oSSo.............................",
+            ".ooSSsi.............................",
+            "oSSsii..............................",
+            "oi.................................."
+        ];
+
+        const BONSAI_STATIC_SNOW_PIXELS = [
+            { x: 7,  y: 23, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-7-23' },
+            { x: 8,  y: 23, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-8-23' },
+            { x: 16, y: 23, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-16-23' },
+            { x: 17, y: 23, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-17-23' },
+            { x: 6,  y: 24, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-6-24' },
+            { x: 7,  y: 24, fill: BONSAI_SNOW_PALETTE.S, key: 'ss-7-24' },
+            { x: 8,  y: 24, fill: BONSAI_SNOW_PALETTE.s, key: 'ss-8-24' },
+            { x: 16, y: 24, fill: BONSAI_SNOW_PALETTE.s, key: 'ss-16-24' },
+            { x: 17, y: 24, fill: BONSAI_SNOW_PALETTE.S, key: 'ss-17-24' },
+            { x: 18, y: 24, fill: BONSAI_SNOW_PALETTE.o, key: 'ss-18-24' }
+        ];
+
         const BONSAI_AMBIENT_LEAVES = [
             { id: 'l1', x: 3,  y: 9,  color: '#6CE619', delay: '0s',   dur: '5.4s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 20 },
             { id: 'l2', x: 11, y: 10, color: '#D8F800', delay: '1.3s', dur: '6.0s', d1: '2px',  d2: '-2px', d3: '2px',  dend: '-1px', fy: 19 },
@@ -1305,6 +1344,22 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             { id: 'l8', x: 28, y: 11, color: '#D8F800', delay: '4.9s', dur: '5.9s', d1: '-2px', d2: '2px',  d3: '-1px', dend: '1px',  fy: 18 },
             { id: 'l9', x: 31, y: 9,  color: '#6CE619', delay: '3.0s', dur: '5.3s', d1: '1px',  d2: '-2px', d3: '1px',  dend: '-1px', fy: 20 }
         ];
+
+        const BONSAI_AMBIENT_SNOW = BONSAI_AMBIENT_LEAVES.map((leaf, idx) => {
+            const winterColors = ['#68A8D1', '#9CD4F2', '#00B8D4', '#7EC4E8'];
+            return { ...leaf, id: `s-${leaf.id}`, color: winterColors[idx % winterColors.length] };
+        });
+
+        const BONSAI_SNOW_CAP_PIXELS = (() => {
+            const pixels = [];
+            BONSAI_SNOW_CAP_ART.forEach((row, y) => {
+                for (let x = 0; x < row.length; x++) {
+                    const fill = BONSAI_SNOW_PALETTE[row[x]];
+                    if (fill) pixels.push({ x, y, fill, key: `sc-${x}-${y}` });
+                }
+            });
+            return pixels;
+        })();
 
         const { staticPixels: BONSAI_STATIC_PIXELS, canopyPixels: BONSAI_CANOPY_PIXELS } = (() => {
             const staticPixels = [];
@@ -1326,13 +1381,15 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             return { staticPixels, canopyPixels };
         })();
 
-        const BonsaiCorner = () => {
+        const BonsaiCorner = ({ winterMode = false }) => {
             const [gustLeaves, setGustLeaves] = useState([]);
 
             const triggerGust = useCallback(() => {
                 if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover();
                 const now = Date.now();
-                const palette = ['#D8F800', '#6CE619', '#18B838', '#008732'];
+                const palette = winterMode
+                    ? ['#68A8D1', '#9CD4F2', '#00B8D4', '#7EC4E8']
+                    : ['#D8F800', '#6CE619', '#18B838', '#008732'];
                 const extra = Array.from({ length: 8 }, (_, i) => {
                     const isLeftPad = i % 3 === 0;
                     const baseX = isLeftPad ? 2 + Math.floor(Math.random() * 5) : 10 + Math.floor(Math.random() * 21);
@@ -1355,7 +1412,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                 setTimeout(() => {
                     setGustLeaves((prev) => prev.filter((item) => !item.id.startsWith(`${now}-`)));
                 }, 4000);
-            }, []);
+            }, [winterMode]);
 
             const renderPixelLeaf = (leaf, isBurst = false) => (
                 <g key={leaf.id} transform={`translate(${leaf.x}, ${leaf.y})`}>
@@ -1382,7 +1439,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             return (
                 <div
                     onClick={triggerGust}
-                    title="Пиксельный бонсай // нажми, чтобы стряхнуть листья"
+                    title={winterMode ? "Пиксельный бонсай в снежной шапке // нажми, чтобы стряхнуть снег" : "Пиксельный бонсай // нажми, чтобы стряхнуть листья"}
                     className="hidden sm:block shrink-0 self-end -mb-6 -mr-2 cursor-pointer select-none group"
                     aria-hidden="true"
                 >
@@ -1397,16 +1454,22 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                         {BONSAI_STATIC_PIXELS.map((px) => (
                             <rect key={px.key} x={px.x} y={px.y} width="1" height="1" fill={px.fill} />
                         ))}
+                        {winterMode && BONSAI_STATIC_SNOW_PIXELS.map((px) => (
+                            <rect key={px.key} x={px.x} y={px.y} width="1" height="1" fill={px.fill} />
+                        ))}
 
                         {/* Canopy foliage with subtle stepped pixel breeze */}
                         <g className="bonsai-canopy-sway">
                             {BONSAI_CANOPY_PIXELS.map((px) => (
                                 <rect key={px.key} x={px.x} y={px.y} width="1" height="1" fill={px.fill} />
                             ))}
+                            {winterMode && BONSAI_SNOW_CAP_PIXELS.map((px) => (
+                                <rect key={px.key} x={px.x} y={px.y} width="1" height="1" fill={px.fill} />
+                            ))}
                         </g>
 
                         {/* Falling pixel leaves */}
-                        {BONSAI_AMBIENT_LEAVES.map((leaf) => renderPixelLeaf(leaf, false))}
+                        {(winterMode ? BONSAI_AMBIENT_SNOW : BONSAI_AMBIENT_LEAVES).map((leaf) => renderPixelLeaf(leaf, false))}
                         {gustLeaves.map((leaf) => renderPixelLeaf(leaf, true))}
                     </svg>
                 </div>
@@ -2096,7 +2159,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                             </div>
                                         </div>
 
-                                        <BonsaiCorner />
+                                        <BonsaiCorner winterMode={newYearMode} />
                                     </div>
 
                                     <div className="relative z-10 pt-4 border-t-2 border-black grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 font-mono text-xs">
