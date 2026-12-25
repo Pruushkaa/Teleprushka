@@ -1476,6 +1476,93 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             );
         };
 
+        const PixelTacticsSection = ({ onBack, notify }) => {
+            const frameWrapRef = useRef(null);
+            const [iframeKey, setIframeKey] = useState(0);
+            const [isFullscreen, setIsFullscreen] = useState(false);
+
+            useEffect(() => {
+                const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+                document.addEventListener('fullscreenchange', onFsChange);
+                return () => document.removeEventListener('fullscreenchange', onFsChange);
+            }, []);
+
+            const toggleFullscreen = async () => {
+                if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                try {
+                    if (document.fullscreenElement) {
+                        await document.exitFullscreen();
+                    } else if (frameWrapRef.current?.requestFullscreen) {
+                        await frameWrapRef.current.requestFullscreen();
+                    } else if (notify) {
+                        notify('ПОЛНОЭКРАННЫЙ РЕЖИМ НЕ ПОДДЕРЖИВАЕТСЯ');
+                    }
+                } catch (e) {
+                    if (notify) notify('НЕ УДАЛОСЬ ПЕРЕКЛЮЧИТЬ ПОЛНЫЙ ЭКРАН');
+                }
+            };
+
+            return (
+                <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-4 font-mono text-xs">
+                        <button
+                            onClick={onBack}
+                            className="brutal-btn bg-black text-[#CCFF00] px-3.5 py-1.5 font-extrabold flex items-center gap-2"
+                        >
+                            <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ (МУЗЫКА И СОЦСЕТИ)
+                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="hidden md:inline-block bg-black text-[#CCFF00] border-2 border-black px-2.5 py-1 font-extrabold">
+                                PIXEL TACTICS // 16-BIT ДУЭЛЬ
+                            </span>
+                            <button
+                                onClick={() => {
+                                    if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick();
+                                    setIframeKey(k => k + 1);
+                                }}
+                                onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                className="brutal-btn bg-[#F4F0EA] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                            >
+                                <i className="fa-solid fa-rotate-right"></i> ПЕРЕЗАПУСТИТЬ
+                            </button>
+                            <button
+                                onClick={toggleFullscreen}
+                                onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                            >
+                                <i className={`fa-solid ${isFullscreen ? 'fa-compress' : 'fa-expand'}`}></i>
+                                {isFullscreen ? 'СВЕРНУТЬ' : 'НА ВЕСЬ ЭКРАН'}
+                            </button>
+                            <a
+                                href="games/pixel-tactics/index.html"
+                                target="_blank"
+                                rel="noreferrer"
+                                onMouseEnter={() => { if (typeof sfx !== 'undefined' && sfx.playHover) sfx.playHover(); }}
+                                onClick={() => { if (typeof sfx !== 'undefined' && sfx.playClick) sfx.playClick(); }}
+                                className="brutal-btn bg-[#00E5FF] text-black px-3 py-1.5 font-extrabold flex items-center gap-1.5"
+                            >
+                                В НОВОЙ ВКЛАДКЕ <i className="fa-solid fa-up-right-from-square"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div
+                        ref={frameWrapRef}
+                        className="brutal-card bg-[#5ea83a] overflow-hidden relative w-full h-[calc(100vh-190px)] min-h-[680px]"
+                    >
+                        <iframe
+                            key={iframeKey}
+                            src="games/pixel-tactics/index.html"
+                            title="Pixel Tactics — 16-bit Тактическая дуэль"
+                            className="w-full h-full border-0 block bg-[#5ea83a]"
+                            allow="autoplay; fullscreen; clipboard-write"
+                            allowFullScreen
+                        />
+                    </div>
+                </div>
+            );
+        };
+
         const App = () => {
             const [sfxEnabled, setSfxEnabled] = useState(true);
             const [darkMode, setDarkMode] = useState(() => {
@@ -1509,6 +1596,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     if (raw === 'media' || raw === 'medialog' || raw === 'backlog') return 'MEDIA_LOG';
                     if (raw === 'gear' || raw === 'setup') return 'GEAR';
                     if (raw === 'tools' || raw === 'utilities' || raw === 'terminal') return 'TOOLS';
+                    if (raw === 'game' || raw === 'games' || raw === 'pixeltactics' || raw === 'pixel-tactics' || raw === 'pixel_tactics') return 'PIXEL_TACTICS';
                     if (raw === 'all') return 'ALL';
                     return 'HOME';
                 } catch (e) {
@@ -1892,6 +1980,14 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     }
                 },
                 {
+                    label: "Открыть игру: PIXEL TACTICS (16-bit тактическая дуэль)",
+                    cmd: "play --pixel-tactics",
+                    run: () => {
+                        changeSection('PIXEL_TACTICS');
+                        notify("ЗАПУСК PIXEL TACTICS // 16-BIT DUEL");
+                    }
+                },
+                {
                     label: "Показать все блоки портфолио",
                     cmd: "view --all",
                     run: () => {
@@ -1968,7 +2064,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             ];
 
             return (
-                <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+                <div className={`relative z-10 ${activeSection === 'PIXEL_TACTICS' ? 'max-w-7xl' : 'max-w-5xl'} mx-auto px-4 sm:px-6 py-6 sm:py-10`}>
                     <NewYearGarland enabled={newYearMode} />
                     <GlitchCanvas darkMode={darkMode} />
                     <SnowCanvas enabled={newYearMode} darkMode={darkMode} />
@@ -2083,7 +2179,8 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 { id: 'WISHLIST', label: `WISHLIST (${wishlistItems.length})`, icon: 'fa-gift' },
                                 { id: 'MEDIA_LOG', label: `MEDIA_LOG (${mediaLogItems.length})`, icon: 'fa-gamepad' },
                                 { id: 'GEAR', label: `GEAR (${gearItems.length})`, icon: 'fa-microchip' },
-                                { id: 'TOOLS', label: 'ТЕРМИНАЛ УТИЛИТ', icon: 'fa-screwdriver-wrench' }
+                                { id: 'TOOLS', label: 'ТЕРМИНАЛ УТИЛИТ', icon: 'fa-screwdriver-wrench' },
+                                { id: 'PIXEL_TACTICS', label: 'PIXEL TACTICS', icon: 'fa-chess-knight' }
                             ].map((tab) => (
                                 <button
                                     key={tab.id}
@@ -2658,6 +2755,19 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                             ) : (
                                 <ChunkLoadingCard label="ТЕРМИНАЛ УТИЛИТ" />
                             )}
+                        </div>
+                    )}
+
+                    {activeSection === 'PIXEL_TACTICS' && (
+                        <div className="mb-8">
+                            <PixelTacticsSection
+                                onBack={() => {
+                                    sfx.playClick();
+                                    changeSection('HOME');
+                                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                                }}
+                                notify={notify}
+                            />
                         </div>
                     )}
 
