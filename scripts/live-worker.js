@@ -28,12 +28,12 @@ const ALLOWED_STICKERS = new Set(['none', 'cassette', 'bonsai', 'bolt', 'ghost',
 const ALLOWED_COLORS = new Set(['white', 'lime', 'cyan', 'violet', 'cream']);
 
 const DEFAULT_REACTIONS = {
-    fire: 42,
-    heart: 31,
-    zap: 19,
-    star: 27,
-    party: 15,
-    skull: 12
+    fire: 0,
+    heart: 0,
+    zap: 0,
+    star: 0,
+    party: 0,
+    skull: 0
 };
 
 const SEED_VISITS = 1428;
@@ -208,6 +208,19 @@ export default {
                 const reactions = normalizeReactions(currentRaw);
                 reactions[emojiId] = Math.max(0, (reactions[emojiId] || 0) + delta);
 
+                await kv.put(KV_KEYS.REACTIONS, JSON.stringify(reactions));
+                return jsonResponse({ ok: true, reactions });
+            }
+
+            // POST /reactions/reset
+            if (request.method === 'POST' && route === '/reactions/reset') {
+                if (env.ADMIN_TOKEN) {
+                    const provided = request.headers.get('X-Admin-Token') || '';
+                    if (provided !== String(env.ADMIN_TOKEN)) {
+                        return jsonResponse({ ok: false, error: 'Forbidden' }, 403);
+                    }
+                }
+                const reactions = { ...DEFAULT_REACTIONS };
                 await kv.put(KV_KEYS.REACTIONS, JSON.stringify(reactions));
                 return jsonResponse({ ok: true, reactions });
             }

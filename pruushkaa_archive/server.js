@@ -76,7 +76,7 @@ const str = (value, fallback) => (value !== undefined && value !== null ? String
 const ALLOWED_EMOJIS = new Set(['fire', 'heart', 'zap', 'star', 'party', 'skull']);
 const ALLOWED_STICKERS = new Set(['none', 'cassette', 'bonsai', 'bolt', 'ghost', 'cat', 'disc', 'snow']);
 const ALLOWED_NOTE_COLORS = new Set(['white', 'lime', 'cyan', 'violet', 'cream']);
-const DEFAULT_REACTIONS = { fire: 42, heart: 31, zap: 19, star: 27, party: 15, skull: 12 };
+const DEFAULT_REACTIONS = { fire: 0, heart: 0, zap: 0, star: 0, party: 0, skull: 0 };
 const DEFAULT_VISITOR_STATS = { totalVisits: 1428 };
 const PRESENCE_TTL_MS = 90000;
 const GUESTBOOK_COOLDOWN_MS = 10000;
@@ -809,6 +809,17 @@ app.post('/api/live/guestbook/like', (req, res) => {
     }
     writeDB(db);
     res.json({ ok: true, id: noteId, likes: updatedLikes });
+});
+
+app.post('/api/admin/reactions/reset', (req, res) => {
+    try {
+        const db = readDB();
+        db.reactions = { ...DEFAULT_REACTIONS };
+        writeDB(db);
+        res.json({ success: true, reactions: db.reactions });
+    } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+    }
 });
 
 app.post('/api/admin/guestbook/delete', (req, res) => {

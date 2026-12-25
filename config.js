@@ -27,7 +27,7 @@ window.APP_CONFIG = {
     // Guestbook, Emoji Reactions & Live Visitors (scripts/live-worker.js + KV)
     // Укажите URL Cloudflare Worker, например: 'https://archive-live.your-subdomain.workers.dev'
     // На localhost автоматически используется /api/live (server.js), на GitHub Pages без URL — localStorage fallback.
-    LIVE_API_BASE: '',
+    LIVE_API_BASE: 'https://archive-live.imoziev66.workers.dev',
     LIVE_POLL_INTERVAL_MS: 20000,
 
     // Живой виджет времени и погоды (Open-Meteo, без API-ключей)

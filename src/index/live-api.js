@@ -29,12 +29,12 @@ const NOTE_COLORS = [
 ];
 
 const INITIAL_REACTIONS = {
-    fire: 42,
-    heart: 31,
-    zap: 19,
-    star: 27,
-    party: 15,
-    skull: 12
+    fire: 0,
+    heart: 0,
+    zap: 0,
+    star: 0,
+    party: 0,
+    skull: 0
 };
 
 const INITIAL_VISITOR_STATS = {
@@ -75,8 +75,8 @@ const INITIAL_GUESTBOOK_NOTES = [
 const STORAGE_KEYS = {
     SESSION_ID: 'pruushkaa_live_session_id',
     SESSION_COUNTED: 'pruushkaa_live_session_counted',
-    LOCAL_STATE: 'pruushkaa_live_local_state_v1',
-    USER_REACTED: 'pruushkaa_user_reacted_v1',
+    LOCAL_STATE: 'pruushkaa_live_local_state_v2',
+    USER_REACTED: 'pruushkaa_user_reacted_v2',
     USER_LIKED_NOTES: 'pruushkaa_user_liked_notes_v1',
     WEATHER_CACHE_PREFIX: 'pruushkaa_weather_cache_v1_'
 };
