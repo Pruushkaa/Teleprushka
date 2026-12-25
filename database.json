@@ -366,7 +366,7 @@
       "id": "MEDIA-1798172124435",
       "title": "Celeste",
       "mediaType": "ИГРА",
-      "status": "PLANNED",
+      "status": "COMPLETED",
       "rating": 9,
       "year": "2026",
       "image": "public/uploads/media_images__8__1798172124436.webp",
@@ -575,18 +575,6 @@
       "note": "Главный транспорт для маршрутов из раздела TRACKS."
     }
   ],
-  "guestbook": [],
-  "reactions": {
-    "fire": 0,
-    "heart": 0,
-    "zap": 0,
-    "star": 0,
-    "party": 0,
-    "skull": 0
-  },
-  "visitorStats": {
-    "totalVisits": 1428
-  },
   "discord": {
     "status": "online",
     "text": "В сети",
