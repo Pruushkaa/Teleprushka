@@ -1970,6 +1970,269 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             );
         };
 
+        const WeeklyMusicCard = ({ notify, darkMode }) => {
+            const [summary, setSummary] = useState(() => (typeof window !== 'undefined' && window.MUSIC_SUMMARY_DATA) || null);
+            const [period, setPeriod] = useState('last7Days'); // 'last7Days' | 'last30Days' | 'allTime'
+            const [mode, setMode] = useState('artists'); // 'artists' | 'tracks'
+            const [error, setError] = useState(null);
+
+            useEffect(() => {
+                if (summary) return;
+                let cancelled = false;
+                fetch('./public/data/music-summary.json', { cache: 'no-store' })
+                    .then((r) => {
+                        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                        return r.json();
+                    })
+                    .then((data) => {
+                        if (!cancelled) setSummary(data);
+                    })
+                    .catch((err) => {
+                        if (!cancelled) setError(err.message || 'load error');
+                    });
+                return () => { cancelled = true; };
+            }, [summary]);
+
+            const periodData = summary ? (summary[period] || summary.allTime || summary.last7Days) : null;
+            const periodLabel = period === 'last7Days' ? 'НЕДЕЛЯ (7D)' : period === 'last30Days' ? 'МЕСЯЦ (30D)' : 'ВСЁ ВРЕМЯ';
+            const topArtist = periodData?.topArtists?.[0] || null;
+            const topTrack = periodData?.topTracks?.[0] || null;
+            const streakTrack = periodData?.maxStreakTrack || null;
+            const list = mode === 'artists'
+                ? (periodData?.topArtists || []).slice(0, 5)
+                : (periodData?.topTracks || []).slice(0, 5);
+            const maxCount = Math.max(1, ...list.map((it) => Number(it.count) || 0));
+
+            const formatSnapDate = (ms) => {
+                if (!ms) return '';
+                try {
+                    return new Date(ms).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                } catch {
+                    return '';
+                }
+            };
+
+            const copyText = (text) => {
+                sfx.playClick();
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                }
+                if (notify) notify(`СКОПИРОВАНО: ${text.toUpperCase()}`);
+            };
+
+            if (error && !summary) {
+                return null;
+            }
+
+            return (
+                <section
+                    id="weekly-music-card"
+                    aria-label="Карточка недели — топ прослушиваний"
+                    className={`brutal-card p-4 sm:p-5 mb-6 font-mono ${darkMode ? 'bg-[#121216] text-white border-[#3f3f46]' : 'bg-white text-black'}`}
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-current">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 bg-[#CCFF00] text-black border-2 border-black shadow-[2px_2px_0px_#000] flex items-center justify-center shrink-0">
+                                <i className="fa-solid fa-fire text-sm"></i>
+                            </div>
+                            <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h2 className="text-sm sm:text-base font-extrabold uppercase tracking-tight leading-none">
+                                        КАРТОЧКА {periodLabel}
+                                    </h2>
+                                    {summary?.latestDate && (
+                                        <span className={`text-[10px] font-bold px-1.5 py-0.5 border border-black ${darkMode ? 'bg-[#27272a] text-[#CCFF00]' : 'bg-[#F4F0EA] text-neutral-700'}`}>
+                                            СНИМОК {formatSnapDate(summary.latestDate)}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className={`text-[11px] font-bold mt-0.5 ${darkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                                    {periodData
+                                        ? `${periodData.count.toLocaleString('ru-RU')} скробблов · ${periodData.totalHours} ч · ${periodData.uniqueArtists} артистов`
+                                        : 'Загрузка сводки Last.fm...'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            {[
+                                { id: 'last7Days', label: '7D' },
+                                { id: 'last30Days', label: '30D' },
+                                { id: 'allTime', label: 'ALL' }
+                            ].map((p) => (
+                                <button
+                                    key={p.id}
+                                    type="button"
+                                    onClick={() => { sfx.playClick(); setPeriod(p.id); }}
+                                    onMouseEnter={() => sfx.playHover()}
+                                    className={`brutal-btn px-2.5 py-1 font-extrabold ${
+                                        period === p.id
+                                            ? 'bg-[#FF5722] text-white'
+                                            : darkMode ? 'bg-[#27272a] text-neutral-200' : 'bg-[#F4F0EA] text-black'
+                                    }`}
+                                >
+                                    {p.label}
+                                </button>
+                            ))}
+
+                            <span className={`mx-1 ${darkMode ? 'text-neutral-600' : 'text-neutral-400'}`}>|</span>
+
+                            <button
+                                type="button"
+                                onClick={() => { sfx.playClick(); setMode('artists'); }}
+                                onMouseEnter={() => sfx.playHover()}
+                                className={`brutal-btn px-2.5 py-1 font-extrabold ${
+                                    mode === 'artists'
+                                        ? 'bg-[#00E5FF] text-black'
+                                        : darkMode ? 'bg-[#27272a] text-neutral-200' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                            >
+                                АРТИСТЫ
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => { sfx.playClick(); setMode('tracks'); }}
+                                onMouseEnter={() => sfx.playHover()}
+                                className={`brutal-btn px-2.5 py-1 font-extrabold ${
+                                    mode === 'tracks'
+                                        ? 'bg-[#00E5FF] text-black'
+                                        : darkMode ? 'bg-[#27272a] text-neutral-200' : 'bg-[#F4F0EA] text-black'
+                                }`}
+                            >
+                                ТРЕКИ
+                            </button>
+                        </div>
+                    </div>
+
+                    {!periodData ? (
+                        <div className="py-6 text-center text-xs font-bold opacity-70">
+                            <i className="fa-solid fa-spinner fa-spin mr-2"></i>
+                            Читаем music-summary.json...
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                            <div className="lg:col-span-5 flex flex-col justify-between gap-3">
+                                <div className={`border-2 border-black p-3.5 shadow-[3px_3px_0px_#000] ${darkMode ? 'bg-[#1d1d24]' : 'bg-[#CCFF00] text-black'}`}>
+                                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                                        <span className="text-[10px] font-extrabold uppercase bg-black text-[#CCFF00] px-1.5 py-0.5">
+                                            #1 АРТИСТ // {periodLabel}
+                                        </span>
+                                        {topArtist && (
+                                            <span className="text-xs font-extrabold">
+                                                {topArtist.count}× ({topArtist.pct}%)
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight truncate">
+                                        {topArtist?.name || '—'}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                                    {topTrack && (
+                                        <button
+                                            type="button"
+                                            onClick={() => copyText(`${topTrack.artist} - ${topTrack.track}`)}
+                                            onMouseEnter={() => sfx.playHover()}
+                                            className={`text-left border-2 border-black p-2.5 transition-transform hover:-translate-y-0.5 cursor-pointer ${darkMode ? 'bg-[#1a1a20] hover:bg-[#23232c]' : 'bg-[#F4F0EA] hover:bg-[#fff6d6]'}`}
+                                            title="Нажмите, чтобы скопировать трек"
+                                        >
+                                            <div className="text-[10px] font-extrabold uppercase text-[#FF5722] flex items-center justify-between">
+                                                <span><i className="fa-solid fa-music mr-1"></i>ТОП-1 ТРЕК</span>
+                                                <span>{topTrack.count}×</span>
+                                            </div>
+                                            <div className="text-xs font-extrabold truncate mt-0.5">{topTrack.track}</div>
+                                            <div className={`text-[11px] font-bold truncate ${darkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>{topTrack.artist}</div>
+                                        </button>
+                                    )}
+
+                                    {streakTrack && (
+                                        <div className={`border-2 border-black p-2.5 ${darkMode ? 'bg-[#1a1a20]' : 'bg-[#00E5FF]/20'}`}>
+                                            <div className="text-[10px] font-extrabold uppercase flex items-center justify-between">
+                                                <span><i className="fa-solid fa-bolt text-[#FF5722] mr-1"></i>МАКС. СЕРИЯ</span>
+                                                <span className="bg-black text-[#CCFF00] px-1.5 py-0.2">{streakTrack.streak} ПОДРЯД</span>
+                                            </div>
+                                            <div className="text-xs font-extrabold truncate mt-0.5">{streakTrack.track}</div>
+                                            <div className={`text-[11px] font-bold truncate ${darkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>{streakTrack.artist}</div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="lg:col-span-7 flex flex-col justify-between gap-2">
+                                <div className="flex flex-col gap-2">
+                                    {list.map((item, idx) => {
+                                        const isArtist = mode === 'artists';
+                                        const title = isArtist ? item.name : item.track;
+                                        const sub = isArtist ? `${item.pct}% от периода` : item.artist;
+                                        const widthPct = Math.max(8, Math.round(((Number(item.count) || 0) / maxCount) * 100));
+                                        const copyVal = isArtist ? item.name : `${item.artist} - ${item.track}`;
+                                        return (
+                                            <button
+                                                key={`${mode}-${idx}-${title}`}
+                                                type="button"
+                                                onClick={() => copyText(copyVal)}
+                                                onMouseEnter={() => sfx.playHover()}
+                                                className={`group text-left border-2 border-black p-2 cursor-pointer transition-colors ${
+                                                    darkMode ? 'bg-[#18181f] hover:bg-[#23232c]' : 'bg-[#F4F0EA] hover:bg-white'
+                                                }`}
+                                                title={`Скопировать: ${copyVal}`}
+                                            >
+                                                <div className="flex items-center justify-between gap-2 text-xs mb-1">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <span className={`w-5 h-5 flex items-center justify-center text-[10px] font-extrabold border border-black shrink-0 ${
+                                                            idx === 0 ? 'bg-[#FF5722] text-white' : 'bg-black text-[#CCFF00]'
+                                                        }`}>
+                                                            {idx + 1}
+                                                        </span>
+                                                        <span className="font-extrabold truncate">{title}</span>
+                                                        <span className={`text-[10px] font-bold truncate hidden sm:inline ${darkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                                                            — {sub}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex items-center gap-1.5 shrink-0">
+                                                        {!isArtist && item.streak >= 3 && (
+                                                            <span className="text-[9px] font-extrabold bg-[#FF5722] text-white px-1 py-0.2 border border-black">
+                                                                {item.streak}×
+                                                            </span>
+                                                        )}
+                                                        <span className="font-extrabold text-xs">{item.count}</span>
+                                                    </div>
+                                                </div>
+                                                <div className={`w-full h-2 border border-black overflow-hidden ${darkMode ? 'bg-black' : 'bg-white'}`}>
+                                                    <div
+                                                        className={`h-full transition-all duration-300 ${
+                                                            idx === 0 ? 'bg-[#FF5722]' : idx === 1 ? 'bg-[#00E5FF]' : 'bg-[#CCFF00]'
+                                                        }`}
+                                                        style={{ width: `${widthPct}%` }}
+                                                    />
+                                                </div>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                                    <span className={`font-bold ${darkMode ? 'text-neutral-400' : 'text-neutral-600'}`}>
+                                        Клик по строке копирует название
+                                    </span>
+                                    <a
+                                        href="music.html"
+                                        onClick={() => sfx.playClick()}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className="brutal-btn bg-[#CCFF00] text-black px-3 py-1 font-extrabold uppercase flex items-center gap-1.5"
+                                    >
+                                        <span>ПОЛНАЯ АНАЛИТИКА</span>
+                                        <i className="fa-solid fa-arrow-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
         const LiveWidgetsBar = ({
             visitorStats,
             reactions,
@@ -2798,6 +3061,17 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
 
             const commandActions = [
                 {
+                    label: "Карточка недели: топ артистов и треков",
+                    cmd: "music --week",
+                    run: () => {
+                        changeSection('HOME');
+                        setTimeout(() => {
+                            const el = document.getElementById('weekly-music-card');
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }, 80);
+                    }
+                },
+                {
                     label: "Открыть страницу музыкальной аналитики (46,000+ скробблов)",
                     cmd: "view --music",
                     run: () => {
@@ -3215,6 +3489,8 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                     lastFmUser={lastFmUser}
                                 />
                             </div>
+
+                            <WeeklyMusicCard notify={notify} darkMode={darkMode} />
 
                             <section aria-label="Разделы архива" className="mb-8">
                             <h2 className="sr-only">Разделы архива</h2>

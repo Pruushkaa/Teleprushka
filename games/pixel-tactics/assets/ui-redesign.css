@@ -1,0 +1,746 @@
+/* ==========================================================================
+   PIXEL TACTICS — UI/UX REDESIGN LAYER
+   Loaded after index-CIrcUa1k.css and before mobile.css.
+   No game logic or React bundle modifications required.
+   ========================================================================== */
+
+:root {
+  --pt-ink: #141013;
+  --pt-ink-deep: #0c080a;
+  --pt-cream: #fff6df;
+  --pt-parchment: #f4e6c6;
+  --pt-parchment-header: #e6d2a8;
+  --pt-parchment-edge: #b5894c;
+  --pt-wood-dark: #3b200d;
+  --pt-wood-mid: #5a3317;
+  --pt-wood-base: #764420;
+  --pt-wood-light: #b87f44;
+  --pt-gold: #ffe047;
+  --pt-gold-mid: #e2931b;
+  --pt-gold-dark: #8c4c07;
+  --pt-red: #d63e34;
+  --pt-red-light: #ff7e73;
+  --pt-red-dark: #7d1b15;
+  --pt-green: #2fa842;
+  --pt-green-light: #76e386;
+  --pt-green-dark: #195f24;
+  --pt-teal: #1fa3ad;
+  --pt-teal-light: #70e0e8;
+  --pt-teal-dark: #105b61;
+  --pt-disabled-bg: #59524a;
+  --pt-disabled-hi: #736b61;
+  --pt-disabled-lo: #3b352f;
+}
+
+/* --------------------------------------------------------------------------
+   1. Crisp pixel rendering & stronger typography outlines
+   -------------------------------------------------------------------------- */
+canvas.pixel-art,
+img.pixel-art,
+svg {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+.pixel-text-outline {
+  text-shadow:
+    -1px -1px 0 var(--pt-ink-deep),
+     0   -1px 0 var(--pt-ink-deep),
+     1px -1px 0 var(--pt-ink-deep),
+    -1px  0   0 var(--pt-ink-deep),
+     1px  0   0 var(--pt-ink-deep),
+    -1px  1px 0 var(--pt-ink-deep),
+     0    1px 0 var(--pt-ink-deep),
+     1px  1px 0 var(--pt-ink-deep),
+     0    2px 0 var(--pt-ink-deep);
+}
+
+.pixel-text-outline-lg {
+  text-shadow:
+    -2px -2px 0 var(--pt-ink-deep),
+     0   -2px 0 var(--pt-ink-deep),
+     2px -2px 0 var(--pt-ink-deep),
+    -2px  0   0 var(--pt-ink-deep),
+     2px  0   0 var(--pt-ink-deep),
+    -2px  2px 0 var(--pt-ink-deep),
+     0    2px 0 var(--pt-ink-deep),
+     2px  2px 0 var(--pt-ink-deep),
+     0    4px 0 var(--pt-ink-deep);
+}
+
+/* Global tactile pixel buttons — no blurry shadows */
+.pixel-btn {
+  border: 2px solid var(--pt-ink);
+  transition:
+    transform 70ms steps(2, end),
+    background-color 90ms steps(2, end),
+    box-shadow 70ms steps(2, end),
+    filter 90ms steps(2, end);
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 2px 2px rgba(0, 0, 0, 0.34), 0 1px 0 var(--pt-ink) !important;
+}
+
+.pixel-btn:disabled {
+  background-color: var(--pt-disabled-bg) !important;
+  color: #e6ddd0 !important;
+  border-color: #2b2621 !important;
+  box-shadow:
+    inset 1px 1px var(--pt-disabled-hi),
+    inset -1px -1px var(--pt-disabled-lo),
+    0 1px 0 var(--pt-ink) !important;
+  opacity: 0.8;
+  filter: grayscale(0.55) brightness(0.9);
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   2. Battlefield grids (3×3), rank badges & river indicator
+   -------------------------------------------------------------------------- */
+[data-testid="bottom-squad"] > div > div:first-child,
+[data-testid="top-squad"] > div > div:first-child {
+  min-width: 78px;
+  text-align: center;
+  padding: 3px 8px;
+  border: 2px solid var(--pt-ink);
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 var(--pt-ink-deep);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 2px 0 var(--pt-ink);
+  opacity: 1;
+}
+
+[data-testid="bottom-squad"] > div > div:first-child.ring-2,
+[data-testid="top-squad"] > div > div:first-child.ring-2 {
+  border-color: var(--pt-gold);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 0 0 1px var(--pt-ink),
+    0 3px 0 var(--pt-ink);
+}
+
+/* Center river badge ("МИР" / "БОЙ") */
+[data-testid="bottom-squad"] + div > div:first-child {
+  min-width: 50px;
+  padding: 3px 8px;
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  border: 2px solid var(--pt-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.22),
+    0 3px 0 var(--pt-ink);
+}
+
+/* Clean, low-noise EMPTY tiles (buttons) */
+button[data-tile-key] {
+  border: 2px solid rgba(255, 246, 223, 0.52);
+  box-shadow:
+    0 0 0 1px rgba(20, 16, 19, 0.85),
+    inset 0 0 0 1px rgba(20, 16, 19, 0.22);
+  transition:
+    background-color 110ms ease-out,
+    border-color 110ms ease-out,
+    box-shadow 110ms ease-out,
+    transform 110ms ease-out;
+}
+
+button[data-tile-key].tile-vanguard {
+  background: linear-gradient(180deg, rgba(214, 62, 52, 0.16) 0%, rgba(18, 12, 14, 0.24) 100%);
+  border-color: rgba(255, 134, 124, 0.62);
+}
+
+button[data-tile-key].tile-flank {
+  background: linear-gradient(180deg, rgba(47, 168, 66, 0.16) 0%, rgba(12, 20, 14, 0.24) 100%);
+  border-color: rgba(132, 232, 146, 0.62);
+}
+
+button[data-tile-key].tile-rear {
+  background: linear-gradient(180deg, rgba(31, 163, 173, 0.17) 0%, rgba(10, 18, 22, 0.24) 100%);
+  border-color: rgba(122, 228, 235, 0.62);
+}
+
+button[data-tile-key]:hover {
+  border-color: var(--pt-cream);
+  box-shadow:
+    0 0 0 1px var(--pt-ink),
+    inset 0 0 0 2px rgba(255, 240, 179, 0.72),
+    0 2px 0 rgba(20, 16, 19, 0.85);
+}
+
+button[data-tile-key].tile-active-wave {
+  border-color: rgba(255, 224, 71, 0.88);
+  box-shadow:
+    0 0 0 1px var(--pt-ink),
+    inset 0 0 0 1px rgba(255, 224, 71, 0.42);
+}
+
+button[data-tile-key].tile-order {
+  background: linear-gradient(180deg, rgba(240, 154, 34, 0.48) 0%, rgba(130, 74, 10, 0.56) 100%) !important;
+  border: 2px solid var(--pt-gold) !important;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 2px rgba(255, 244, 186, 0.65),
+    0 3px 0 var(--pt-ink) !important;
+}
+
+button[data-tile-key].tile-order > div > span:first-child {
+  background: rgba(20, 16, 19, 0.86);
+  border: 1px solid var(--pt-gold);
+  padding: 2px 5px;
+}
+
+button[data-tile-key].tile-order > div > span:last-child {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+/* Occupied tiles: LIVING UNITS clearly lifted off the map */
+div[data-tile-key]:has([title^="HP:"]) {
+  border: 2px solid var(--pt-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 246, 223, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 3px 0 var(--pt-ink);
+}
+
+div[data-tile-key].tile-vanguard:has([title^="HP:"]) {
+  background: linear-gradient(180deg, rgba(58, 24, 22, 0.72) 0%, rgba(20, 12, 14, 0.88) 100%);
+  border-color: #f06e64;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 1px rgba(255, 200, 194, 0.35),
+    0 4px 0 var(--pt-ink);
+}
+
+div[data-tile-key].tile-flank:has([title^="HP:"]) {
+  background: linear-gradient(180deg, rgba(22, 54, 28, 0.72) 0%, rgba(12, 20, 14, 0.88) 100%);
+  border-color: #62d474;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 1px rgba(196, 255, 206, 0.35),
+    0 4px 0 var(--pt-ink);
+}
+
+div[data-tile-key].tile-rear:has([title^="HP:"]) {
+  background: linear-gradient(180deg, rgba(16, 48, 56, 0.72) 0%, rgba(10, 18, 22, 0.88) 100%);
+  border-color: #54ced8;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 1px rgba(196, 250, 255, 0.35),
+    0 4px 0 var(--pt-ink);
+}
+
+/* LEADER tile: distinct royal golden frame & crown medallion */
+div[data-tile-key]:has([title="Лидер отряда"]) {
+  border: 2px solid var(--pt-gold) !important;
+  background-image: linear-gradient(180deg, rgba(255, 212, 71, 0.24) 0%, rgba(26, 17, 10, 0.88) 72%) !important;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 2px #c98812,
+    0 4px 0 var(--pt-ink) !important;
+}
+
+div[data-tile-key] [title="Лидер отряда"] {
+  background: #2b180b;
+  border: 1px solid var(--pt-gold);
+  padding: 2px;
+  box-shadow: 0 1px 0 var(--pt-ink-deep);
+}
+
+/* Corpse tiles: muted so living units pop */
+div[data-tile-key]:not(:has([title^="HP:"])) {
+  background: linear-gradient(180deg, rgba(56, 48, 42, 0.62) 0%, rgba(26, 22, 20, 0.82) 100%) !important;
+  border: 2px solid #7c7166 !important;
+  box-shadow: 0 0 0 1px var(--pt-ink), 0 2px 0 var(--pt-ink);
+}
+
+/* Attack / heal / selected highlights */
+div[data-tile-key].tile-attack-target {
+  background: linear-gradient(180deg, rgba(214, 38, 38, 0.72) 0%, rgba(92, 16, 16, 0.9) 100%) !important;
+  border: 2px solid var(--pt-gold) !important;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 2px rgba(255, 240, 180, 0.55),
+    0 4px 0 var(--pt-ink) !important;
+}
+
+div[data-tile-key].tile-heal-target {
+  background: linear-gradient(180deg, rgba(46, 182, 76, 0.66) 0%, rgba(16, 68, 28, 0.88) 100%) !important;
+  border: 2px solid #e6ff99 !important;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 4px 0 var(--pt-ink) !important;
+}
+
+div[data-tile-key].tile-selected {
+  border-color: var(--pt-gold) !important;
+  box-shadow:
+    0 0 0 2px var(--pt-ink),
+    inset 0 0 0 2px var(--pt-gold),
+    0 4px 0 var(--pt-ink) !important;
+}
+
+/* Unit stats pills on the battlefield — never blend into background */
+div[data-tile-key] > div:last-child {
+  gap: 2px;
+}
+
+div[data-tile-key] > div:last-child > [title^="Сила атаки:"],
+div[data-tile-key] > div:last-child > [title^="Броня:"],
+div[data-tile-key] > div:last-child > [title^="HP:"] {
+  background: rgba(16, 11, 13, 0.9);
+  border: 1px solid rgba(244, 230, 198, 0.52);
+  padding: 2px 4px;
+  box-shadow: 0 1px 0 var(--pt-ink-deep);
+}
+
+div[data-tile-key] > div:last-child > [title^="Сила атаки:"] {
+  border-color: rgba(255, 138, 128, 0.72);
+}
+
+div[data-tile-key] > div:last-child > [title^="Броня:"] {
+  border-color: rgba(255, 224, 71, 0.72);
+}
+
+div[data-tile-key] > div:last-child > [title^="HP:"] {
+  border-color: rgba(126, 232, 146, 0.72);
+}
+
+div[data-tile-key] .font-stat {
+  font-size: 11px;
+  line-height: 1;
+}
+
+/* Tile action micro buttons (attack / skill) */
+div[data-tile-key] > div:first-child button.pixel-btn {
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 2px 0 var(--pt-ink);
+}
+
+/* --------------------------------------------------------------------------
+   3. Top HUD polish & readability
+   -------------------------------------------------------------------------- */
+.pixel-ribbon {
+  background: linear-gradient(180deg, rgba(32, 24, 34, 0.94) 0%, rgba(18, 14, 22, 0.96) 100%);
+  border: 2px solid var(--pt-parchment);
+  box-shadow: 0 0 0 2px var(--pt-ink), 0 3px 0 2px rgba(20, 16, 19, 0.55);
+}
+
+.pixel-plaque-wood {
+  background-color: var(--pt-wood-mid);
+  background-image: repeating-linear-gradient(
+    0deg,
+    #63391a 0 5px,
+    #573116 5px 7px
+  );
+  border: 2px solid var(--pt-ink);
+  box-shadow:
+    inset 2px 2px 0 var(--pt-wood-light),
+    inset -2px -2px 0 var(--pt-wood-dark),
+    0 3px 0 var(--pt-ink);
+}
+
+header.relative.z-40 .pixel-ribbon .font-pixel {
+  font-size: 7.5px;
+  letter-spacing: 0.04em;
+}
+
+header.relative.z-40 .pixel-plaque-wood .font-pixel {
+  font-size: 7.5px;
+}
+
+/* --------------------------------------------------------------------------
+   4. Left Battle Log tab ("ЛОГ")
+   -------------------------------------------------------------------------- */
+button[title="Открыть журнал боя"] {
+  border-left: 0 !important;
+  background: linear-gradient(180deg, #693b1a 0%, #4d2a12 100%) !important;
+  color: var(--pt-gold) !important;
+  box-shadow:
+    inset 0 2px 0 var(--pt-wood-light),
+    inset -2px -2px 0 var(--pt-wood-dark),
+    3px 3px 0 var(--pt-ink) !important;
+  padding: 10px 7px !important;
+  transition: transform 90ms steps(2, end), filter 90ms steps(2, end);
+}
+
+button[title="Открыть журнал боя"]:hover {
+  transform: translateX(3px);
+  filter: brightness(1.1);
+}
+
+button[title="Открыть журнал боя"] span.font-pixel:first-of-type {
+  color: var(--pt-cream) !important;
+  font-size: 8px !important;
+  letter-spacing: 0.08em;
+}
+
+button[title="Открыть журнал боя"] span.font-stat {
+  font-size: 8px !important;
+  background: #1f1108 !important;
+  border-color: var(--pt-gold) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Desktop HUD: unified left action panel, tactile cards, accent END TURN
+   Scoped to >= 768px so mobile.css keeps full control on phones.
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  header.relative.z-40 {
+    padding: 6px 10px 2px;
+  }
+
+  main.flex-1 {
+    padding: 4px 10px;
+  }
+
+  section.relative.z-20 {
+    padding: 0 10px 8px;
+    gap: 2px;
+  }
+
+  /* Unified left RPG panel (faction toggle + deck + 2×2 action buttons) */
+  section.relative.z-20 > div:last-child > div:nth-child(1) {
+    background-color: var(--pt-wood-mid);
+    background-image: repeating-linear-gradient(
+      0deg,
+      #593216 0 6px,
+      #4e2b12 6px 9px
+    );
+    border: 2px solid var(--pt-ink);
+    padding: 7px 8px;
+    gap: 5px;
+    box-shadow:
+      inset 2px 2px 0 var(--pt-wood-light),
+      inset -2px -2px 0 #2e180a,
+      0 4px 0 var(--pt-ink);
+  }
+
+  /* Deck slot recessed inside the left panel */
+  section.relative.z-20 > div:last-child > div:nth-child(1) .pixel-plaque-wood {
+    background: #2f190b;
+    background-image: none;
+    border: 2px solid var(--pt-ink);
+    box-shadow:
+      inset 2px 2px 0 #1b0e06,
+      inset -1px -1px 0 rgba(204, 148, 87, 0.35);
+    min-width: 56px;
+    padding: 5px 6px !important;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .pixel-plaque-wood .font-stat {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .pixel-plaque-wood .font-pixel {
+    font-size: 6.5px;
+    color: var(--pt-parchment);
+  }
+
+  /* 2×2 action buttons grid ("Взять", "Тело", "Ход", "Обмен") */
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid {
+    gap: 5px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn {
+    min-height: 30px;
+    min-width: 88px;
+    padding: 4px 8px;
+    font-size: 12px;
+    justify-content: space-between;
+    gap: 5px;
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 224, 178, 0.25),
+      inset -2px -2px 0 rgba(20, 10, 4, 0.45),
+      0 2px 0 var(--pt-ink);
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn .font-stat {
+    background: #1f1108;
+    border: 1px solid var(--pt-ink);
+    padding: 2px 4px;
+    font-size: 8px;
+    line-height: 1;
+    color: var(--pt-gold);
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn:disabled .font-stat {
+    background: #2f2a25;
+    color: #bfb5a8;
+  }
+
+  /* Hand tray */
+  section.relative.z-20 > div:last-child > div:nth-child(2) {
+    height: 132px;
+    gap: 8px;
+    padding: 0 6px;
+  }
+
+  /* Tactile RPG unit cards */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face,
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    width: 130px;
+    height: 124px;
+    background: linear-gradient(180deg, #faf2de 0%, #ede0be 100%);
+    border: 2px solid #fffdf5;
+    box-shadow:
+      0 0 0 2px var(--pt-ink),
+      inset 0 0 0 1px #c9a870,
+      0 5px 0 2px rgba(20, 16, 19, 0.78);
+    transition:
+      scale 120ms steps(3, end),
+      translate 120ms steps(3, end),
+      box-shadow 120ms ease-out,
+      border-color 120ms ease-out;
+  }
+
+  /* 4-role top bar on card */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:first-child {
+    height: 6px;
+  }
+
+  /* Card title strip */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:nth-child(2) {
+    background: var(--pt-parchment-header);
+    border-bottom: 2px solid var(--pt-parchment-edge);
+    padding: 3px 4px;
+    font-size: 13px;
+    color: #1c120c;
+  }
+
+  /* Card artwork + stats row */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:nth-child(3) {
+    gap: 6px;
+    padding: 2px 6px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:nth-child(3) [title="Атака"],
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:nth-child(3) [title="HP"] {
+    background: #23140c;
+    border: 1px solid var(--pt-ink);
+    padding: 2px 5px;
+    box-shadow: 0 1px 0 var(--pt-ink-deep);
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:nth-child(3) .font-stat {
+    font-size: 10px;
+  }
+
+  /* Card action buttons ("Найм" / "Пр.") */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div > div:last-child {
+    gap: 4px;
+    padding: 4px;
+    padding-top: 2px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) button.pixel-btn {
+    min-height: 25px;
+    font-size: 11px;
+    padding: 3px 4px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.35),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+      0 2px 0 var(--pt-ink);
+  }
+
+  /* Tactile card hover & selected — uses individual translate/scale to compose cleanly with Framer Motion */
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face:hover {
+    translate: 0 -8px;
+    scale: 1.03;
+    border-color: var(--pt-gold);
+    box-shadow:
+      0 0 0 2px var(--pt-ink),
+      0 0 0 4px var(--pt-gold),
+      0 8px 0 2px rgba(20, 16, 19, 0.85);
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    translate: 0 -6px;
+    scale: 1.03;
+    background: linear-gradient(180deg, #fffbe8 0%, #f5e5b5 100%);
+    border-color: var(--pt-gold);
+    box-shadow:
+      0 0 0 2px var(--pt-ink),
+      0 0 0 4px var(--pt-gold),
+      0 8px 0 2px rgba(20, 16, 19, 0.88);
+  }
+
+  /* Primary END TURN button — golden RPG centerpiece */
+  .pixel-btn-stone {
+    width: 144px !important;
+    height: 76px !important;
+    background-color: var(--pt-gold-mid);
+    background-image: linear-gradient(180deg, #f3ab2a 0%, #d47e11 100%);
+    border: 2px solid var(--pt-ink);
+    box-shadow:
+      inset 3px 3px 0 #ffe066,
+      inset -3px -3px 0 var(--pt-gold-dark),
+      0 5px 0 #4f2a04,
+      0 7px 0 var(--pt-ink);
+  }
+
+  .pixel-btn-stone:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #ffbe3b 0%, #e08d1a 100%);
+    filter: brightness(1.06);
+  }
+
+  .pixel-btn-stone:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      inset 3px 3px 0 var(--pt-gold-dark),
+      inset -3px -3px 0 #ffe066,
+      0 1px 0 #4f2a04,
+      0 2px 0 var(--pt-ink);
+  }
+
+  .pixel-btn-stone span.font-pixel {
+    color: #ffffff !important;
+    font-size: 11px !important;
+    letter-spacing: 0.04em;
+    text-shadow:
+      -1px -1px 0 var(--pt-ink-deep),
+       1px -1px 0 var(--pt-ink-deep),
+      -1px  1px 0 var(--pt-ink-deep),
+       1px  1px 0 var(--pt-ink-deep),
+       0    2px 0 var(--pt-ink-deep);
+  }
+
+  .pixel-btn-stone svg {
+    opacity: 0.22 !important;
+  }
+
+  .pixel-btn-stone:disabled {
+    background-color: #696259;
+    background-image: none;
+    box-shadow:
+      inset 2px 2px 0 #8a8277,
+      inset -2px -2px 0 #45403a,
+      0 3px 0 #2e2a25,
+      0 5px 0 var(--pt-ink);
+    opacity: 0.8;
+  }
+
+  .pixel-btn-stone:disabled span.font-pixel {
+    color: #d6cec2 !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. Responsive desktop breakpoints (1366×768 & 1920×1080)
+   -------------------------------------------------------------------------- */
+/* Compact laptop screens (~1366×768 with browser chrome: height <= 780px) */
+@media (min-width: 1024px) and (max-height: 780px) {
+  header.relative.z-40 {
+    padding: 4px 8px 2px;
+  }
+
+  [data-tile-key] {
+    width: 86px !important;
+    height: 86px !important;
+  }
+
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex,
+  [data-tile-key] .pointer-events-none > div.relative.inline-flex img.pixel-art {
+    width: 50px !important;
+    height: 50px !important;
+  }
+
+  div[data-tile-key] .font-stat {
+    font-size: 10px;
+  }
+
+  [data-testid="bottom-squad"] + div {
+    width: 66px !important;
+  }
+
+  section.relative.z-20 {
+    padding: 0 8px 6px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) {
+    height: 120px;
+    gap: 6px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face,
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    width: 118px;
+    height: 116px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn {
+    min-width: 80px;
+    min-height: 27px;
+    font-size: 11px;
+  }
+
+  .pixel-btn-stone {
+    width: 126px !important;
+    height: 68px !important;
+  }
+
+  aside[aria-label="Инспектор карты"] {
+    top: 52px;
+    max-height: calc(100vh - 156px);
+  }
+}
+
+/* Full HD / Large monitors (1920×1080) */
+@media (min-width: 1536px) and (min-height: 860px) {
+  [data-tile-key] {
+    width: 106px !important;
+    height: 106px !important;
+  }
+
+  div[data-tile-key] .font-stat {
+    font-size: 12px;
+  }
+
+  [data-testid="bottom-squad"] > div > div:first-child,
+  [data-testid="top-squad"] > div > div:first-child {
+    min-width: 92px;
+    font-size: 9px;
+  }
+
+  [data-testid="bottom-squad"] + div > div:first-child {
+    font-size: 9px;
+    padding: 4px 10px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) {
+    height: 140px;
+    gap: 10px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face,
+  section.relative.z-20 > div:last-child > div:nth-child(2) > div.pixel-card-face-selected {
+    width: 138px;
+    height: 132px;
+  }
+
+  section.relative.z-20 > div:last-child > div:nth-child(1) .grid button.pixel-btn {
+    min-width: 94px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+
+  .pixel-btn-stone {
+    width: 156px !important;
+    height: 80px !important;
+  }
+}
