@@ -2574,44 +2574,6 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             const [telegramLoading, setTelegramLoading] = useState(false);
             const [telegramError, setTelegramError] = useState(null);
 
-            const refreshTelegramFeed = useCallback(async (forceRefresh = false) => {
-                if (!liveApiBase) {
-                    setTelegramError('LIVE_API_BASE не настроен');
-                    return;
-                }
-                setTelegramLoading(true);
-                setTelegramError(null);
-                try {
-                    const data = await fetchTelegramFeed(liveApiBase, { forceRefresh });
-                    if (data) {
-                        setTelegramFeed(data);
-                        if (forceRefresh && !data.throttled) {
-                            notify('TELEGRAM-ЛЕНТА ОБНОВЛЕНА');
-                        } else if (forceRefresh && data.throttled) {
-                            notify('ОБНОВЛЕНИЕ ДОСТУПНО РАЗ В 30 СЕК.');
-                        }
-                    }
-                } catch (err) {
-                    setTelegramError(err?.message || 'Ошибка загрузки');
-                    if (forceRefresh) {
-                        notify(`ОШИБКА TG-ЛЕНТЫ: ${err?.message || 'сеть'}`);
-                    }
-                } finally {
-                    setTelegramLoading(false);
-                }
-            }, [liveApiBase, notify]);
-
-            useEffect(() => {
-                refreshTelegramFeed(false);
-                const intervalMs = Math.max(60000, Number(CONFIG?.TELEGRAM_FEED?.REFRESH_INTERVAL_MS) || 300000);
-                const timer = setInterval(() => {
-                    if (!document.hidden) {
-                        refreshTelegramFeed(false);
-                    }
-                }, intervalMs);
-                return () => clearInterval(timer);
-            }, [refreshTelegramFeed]);
-
             const getSectionFromHash = () => {
                 try {
                     const roomParam = new URLSearchParams(window.location.search).get('room');
@@ -2716,6 +2678,44 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     setToast((current) => (current?.msg === msg ? null : current));
                 }, 3200);
             }, []);
+
+            const refreshTelegramFeed = useCallback(async (forceRefresh = false) => {
+                if (!liveApiBase) {
+                    setTelegramError('LIVE_API_BASE не настроен');
+                    return;
+                }
+                setTelegramLoading(true);
+                setTelegramError(null);
+                try {
+                    const data = await fetchTelegramFeed(liveApiBase, { forceRefresh });
+                    if (data) {
+                        setTelegramFeed(data);
+                        if (forceRefresh && !data.throttled) {
+                            notify('TELEGRAM-ЛЕНТА ОБНОВЛЕНА');
+                        } else if (forceRefresh && data.throttled) {
+                            notify('ОБНОВЛЕНИЕ ДОСТУПНО РАЗ В 30 СЕК.');
+                        }
+                    }
+                } catch (err) {
+                    setTelegramError(err?.message || 'Ошибка загрузки');
+                    if (forceRefresh) {
+                        notify(`ОШИБКА TG-ЛЕНТЫ: ${err?.message || 'сеть'}`);
+                    }
+                } finally {
+                    setTelegramLoading(false);
+                }
+            }, [liveApiBase, notify]);
+
+            useEffect(() => {
+                refreshTelegramFeed(false);
+                const intervalMs = Math.max(60000, Number(CONFIG?.TELEGRAM_FEED?.REFRESH_INTERVAL_MS) || 300000);
+                const timer = setInterval(() => {
+                    if (!document.hidden) {
+                        refreshTelegramFeed(false);
+                    }
+                }, intervalMs);
+                return () => clearInterval(timer);
+            }, [refreshTelegramFeed]);
 
             // Persist local live snapshot so offline/local preview survives reloads
             useEffect(() => {
