@@ -78,7 +78,8 @@ const STORAGE_KEYS = {
     LOCAL_STATE: 'pruushkaa_live_local_state_v2',
     USER_REACTED: 'pruushkaa_user_reacted_v2',
     USER_LIKED_NOTES: 'pruushkaa_user_liked_notes_v1',
-    WEATHER_CACHE_PREFIX: 'pruushkaa_weather_cache_v1_'
+    WEATHER_CACHE_PREFIX: 'pruushkaa_weather_cache_v1_',
+    TELEGRAM_CACHE: 'pruushkaa_telegram_feed_v1'
 };
 
 function getAppConfig() {
@@ -447,6 +448,93 @@ async function resolveVisitorLocation() {
     };
 }
 
+function getTelegramChannelUsername() {
+    const cfg = getAppConfig();
+    const fromFeed = String(cfg?.TELEGRAM_FEED?.CHANNEL || '').trim();
+    if (fromFeed) return fromFeed.replace(/^@/, '');
+    const fromSocial = String(cfg?.SOCIAL_LINKS?.TELEGRAM_CHANNEL || '').trim();
+    const match = fromSocial.match(/t\.me\/(s\/)?([a-zA-Z0-9_]+)/i);
+    if (match && match[2]) return match[2];
+    return 'pruuushkaa';
+}
+
+function loadCachedTelegramFeed() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEYS.TELEGRAM_CACHE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.posts)) {
+            return parsed;
+        }
+    } catch (e) {}
+    return null;
+}
+
+function saveCachedTelegramFeed(feed) {
+    try {
+        if (!feed || !Array.isArray(feed.posts)) return;
+        localStorage.setItem(STORAGE_KEYS.TELEGRAM_CACHE, JSON.stringify({
+            ok: true,
+            channel: feed.channel || getTelegramChannelUsername(),
+            meta: feed.meta || null,
+            status: feed.status || null,
+            posts: feed.posts.slice(0, 20),
+            fetchedAt: feed.fetchedAt || Date.now()
+        }));
+    } catch (e) {}
+}
+
+function formatTelegramTime(isoString) {
+    const ms = Date.parse(isoString);
+    if (!Number.isFinite(ms)) return '';
+    const diffSec = Math.floor((Date.now() - ms) / 1000);
+    if (diffSec < 60 && diffSec >= 0) return 'ТОЛЬКО ЧТО';
+    if (diffSec < 3600 && diffSec >= 0) return `${Math.floor(diffSec / 60)} МИН НАЗАД`;
+    if (diffSec < 86400 && diffSec >= 0) return `${Math.floor(diffSec / 3600)} Ч НАЗАД`;
+    try {
+        return new Date(ms).toLocaleString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            year: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch (e) {
+        return '';
+    }
+}
+
+async function fetchTelegramFeed(apiBase, options = {}) {
+    const base = String(apiBase || resolveLiveApiBase() || '').trim().replace(/\/+$/, '');
+    if (!base) return null;
+
+    const channel = getTelegramChannelUsername();
+    const params = new URLSearchParams();
+    params.set('channel', channel);
+    if (options.forceRefresh) params.set('refresh', '1');
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 9000) : null;
+    try {
+        const resp = await fetch(`${base}/telegram?${params.toString()}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: controller ? controller.signal : undefined
+        });
+        if (!resp.ok) {
+            throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = await resp.json();
+        if (!data || !data.ok || !Array.isArray(data.posts)) {
+            throw new Error(data?.error || 'Некорректный ответ Telegram-ленты');
+        }
+        saveCachedTelegramFeed(data);
+        return data;
+    } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+    }
+}
+
 export {
     REACTION_ITEMS,
     STICKER_ITEMS,
@@ -473,5 +561,10 @@ export {
     describeWmoCode,
     fetchOpenMeteoWeather,
     getOwnerLocation,
-    resolveVisitorLocation
+    resolveVisitorLocation,
+    getTelegramChannelUsername,
+    loadCachedTelegramFeed,
+    saveCachedTelegramFeed,
+    formatTelegramTime,
+    fetchTelegramFeed
 };

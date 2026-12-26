@@ -1,5 +1,5 @@
-/* Lazy chunk: Secondary archive sections (Photos, Wiki, Wishlist, MediaLog, Gear, UtilityDeck, Guestbook) */
-import { REACTION_ITEMS, STICKER_ITEMS, NOTE_COLORS, formatGuestbookTime } from './live-api.js';
+/* Lazy chunk: Secondary archive sections (Photos, Wiki, Wishlist, MediaLog, Gear, UtilityDeck, Guestbook, TelegramFeed) */
+import { REACTION_ITEMS, STICKER_ITEMS, NOTE_COLORS, formatGuestbookTime, formatTelegramTime } from './live-api.js';
 const React = window.React;
 const { useState, useEffect, useMemo } = React;
 const { triggerGlitchSpike, copyTextToClipboard } = window.ArchiveCore;
@@ -1918,6 +1918,468 @@ const sfx = window.__ARCHIVE_MAIN_SFX__ || new window.ArchiveCore.SoundEngine('m
             );
         };
 
+        const TelegramFeedSection = ({
+            feed,
+            loading,
+            error,
+            channelUsername = 'pruuushkaa',
+            onRefresh,
+            notify
+        }) => {
+            const [filter, setFilter] = useState('ALL');
+            const [tagFilter, setTagFilter] = useState('');
+            const [query, setQuery] = useState('');
+            const [lightboxUrl, setLightboxUrl] = useState(null);
+
+            const posts = useMemo(() => (Array.isArray(feed?.posts) ? feed.posts : []), [feed]);
+            const meta = feed?.meta || {
+                username: channelUsername,
+                title: `@${channelUsername}`,
+                subscribers: '',
+                avatar: '',
+                url: `https://t.me/${channelUsername}`
+            };
+            const liveStatus = feed?.status || null;
+
+            const topTags = useMemo(() => {
+                const counts = new Map();
+                for (const p of posts) {
+                    if (!Array.isArray(p.tags)) continue;
+                    for (const t of p.tags) {
+                        const clean = String(t || '').toLowerCase();
+                        if (!clean) continue;
+                        counts.set(clean, (counts.get(clean) || 0) + 1);
+                    }
+                }
+                return Array.from(counts.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 8)
+                    .map(([tag, count]) => ({ tag, count }));
+            }, [posts]);
+
+            const filteredPosts = useMemo(() => {
+                const q = query.trim().toLowerCase();
+                return posts.filter((p) => {
+                    if (filter === 'PHOTOS' && (!Array.isArray(p.photos) || p.photos.length === 0)) return false;
+                    if (filter === 'STATUS' && !p.isStatus) return false;
+                    if (tagFilter && (!Array.isArray(p.tags) || !p.tags.includes(tagFilter))) return false;
+                    if (q) {
+                        const haystack = `${p.text || ''} ${(p.tags || []).join(' ')}`.toLowerCase();
+                        if (!haystack.includes(q)) return false;
+                    }
+                    return true;
+                });
+            }, [posts, filter, tagFilter, query]);
+
+            const renderPostText = (text) => {
+                if (!text) return null;
+                const tokenRe = /(https?:\/\/[^\s<>()]+|#[\p{L}\p{N}_]+)/gu;
+                const parts = String(text).split(tokenRe);
+                return parts.map((part, idx) => {
+                    if (!part) return null;
+                    if (/^https?:\/\//i.test(part)) {
+                        return (
+                            <a
+                                key={idx}
+                                href={part}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline decoration-2 decoration-[#FF5722] hover:bg-[#CCFF00] hover:text-black break-all"
+                            >
+                                {part}
+                            </a>
+                        );
+                    }
+                    if (/^#[\p{L}\p{N}_]+$/u.test(part)) {
+                        const normalized = part.slice(1).toLowerCase();
+                        const active = tagFilter === normalized;
+                        return (
+                            <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                    sfx.playClick();
+                                    setTagFilter(active ? '' : normalized);
+                                }}
+                                className={`inline-block font-extrabold px-1 mx-0.5 border border-black ${
+                                    active ? 'bg-[#FF5722] text-white' : 'bg-[#CCFF00] text-black hover:bg-[#00E5FF]'
+                                }`}
+                            >
+                                {part}
+                            </button>
+                        );
+                    }
+                    return <React.Fragment key={idx}>{part}</React.Fragment>;
+                });
+            };
+
+            const channelUrl = meta.url || `https://t.me/${channelUsername}`;
+
+            return (
+                <section aria-label="Лента Telegram-канала" className="space-y-5">
+                    <div className="brutal-card p-5 bg-white text-black">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black pb-4">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                                {meta.avatar ? (
+                                    <img
+                                        src={meta.avatar}
+                                        alt={meta.title || channelUsername}
+                                        className="w-14 h-14 border-3 border-black object-cover shadow-[3px_3px_0px_#000] shrink-0 bg-[#F4F0EA]"
+                                    />
+                                ) : (
+                                    <div className="w-14 h-14 border-3 border-black bg-[#00E5FF] flex items-center justify-center text-2xl shadow-[3px_3px_0px_#000] shrink-0">
+                                        <i className="fa-brands fa-telegram"></i>
+                                    </div>
+                                )}
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                                        <span className="px-2 py-0.5 bg-black text-[#00E5FF] font-mono text-[10px] font-extrabold border-2 border-black">
+                                            TELEGRAM.LOG
+                                        </span>
+                                        {meta.subscribers && (
+                                            <span className="px-2 py-0.5 bg-[#CCFF00] text-black font-mono text-[10px] font-extrabold border-2 border-black">
+                                                {meta.subscribers} SUBS
+                                            </span>
+                                        )}
+                                        <span className="font-mono text-[10px] font-bold text-neutral-600">
+                                            @{meta.username || channelUsername}
+                                        </span>
+                                    </div>
+                                    <h2 className="font-extrabold text-xl sm:text-2xl uppercase tracking-tight truncate">
+                                        {meta.title || 'TELEGRAM КАНАЛ'}
+                                    </h2>
+                                    {meta.description && (
+                                        <p className="font-mono text-xs font-bold text-neutral-700 mt-0.5 line-clamp-2">
+                                            {meta.description}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
+                                <button
+                                    type="button"
+                                    disabled={loading}
+                                    onClick={() => {
+                                        sfx.playClick();
+                                        onRefresh && onRefresh(true);
+                                    }}
+                                    onMouseEnter={() => sfx.playHover()}
+                                    className="brutal-btn bg-[#F4F0EA] text-black px-3 py-2 font-extrabold flex items-center gap-1.5 disabled:opacity-60"
+                                >
+                                    <i className={`fa-solid fa-rotate ${loading ? 'fa-spin' : ''}`}></i>
+                                    <span>{loading ? 'ОБНОВЛЯЮ...' : 'ОБНОВИТЬ'}</span>
+                                </button>
+                                <a
+                                    href={channelUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onMouseEnter={() => sfx.playHover()}
+                                    onClick={() => sfx.playClick()}
+                                    className="brutal-btn bg-[#00E5FF] text-black px-3.5 py-2 font-extrabold flex items-center gap-1.5"
+                                >
+                                    <i className="fa-brands fa-telegram text-sm"></i>
+                                    <span>ОТКРЫТЬ В TG</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        {liveStatus ? (
+                            <div className="mt-4 bg-[#CCFF00] border-3 border-black p-3.5 shadow-[4px_4px_0px_#000] flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono">
+                                <div className="min-w-0">
+                                    <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase mb-1">
+                                        <span className="w-2 h-2 bg-[#FF5722] border border-black inline-block animate-pulse"></span>
+                                        <span>LIVE STATUS // #STATUS</span>
+                                        {liveStatus.date && (
+                                            <span className="text-neutral-700">• {formatTelegramTime(liveStatus.date)}</span>
+                                        )}
+                                    </div>
+                                    <p className="text-xs sm:text-sm font-extrabold break-words">
+                                        {liveStatus.text}
+                                    </p>
+                                </div>
+                                {liveStatus.url && (
+                                    <a
+                                        href={liveStatus.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="brutal-btn bg-black text-white px-2.5 py-1.5 text-[10px] font-extrabold uppercase shrink-0 text-center"
+                                    >
+                                        ПОСТ В TG ↗
+                                    </a>
+                                )}
+                            </div>
+                        ) : (
+                            <div className="mt-4 bg-[#F4F0EA] border-2 border-dashed border-black p-3 font-mono text-[11px] font-bold text-neutral-700">
+                                💡 СОВЕТ: добавь <span className="bg-[#CCFF00] text-black border border-black px-1">#status</span> к любому посту в канале — и он автоматически станет твоим живым статусом на главной.
+                            </div>
+                        )}
+
+                        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {[
+                                    { id: 'ALL', label: `ВСЕ (${posts.length})` },
+                                    { id: 'PHOTOS', label: `С ФОТО (${posts.filter((p) => p.photos?.length > 0).length})` },
+                                    { id: 'STATUS', label: `#STATUS (${posts.filter((p) => p.isStatus).length})` }
+                                ].map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playClick();
+                                            setFilter(item.id);
+                                        }}
+                                        onMouseEnter={() => sfx.playHover()}
+                                        className={`brutal-btn px-2.5 py-1 font-extrabold uppercase ${
+                                            filter === item.id ? 'bg-[#FF5722] text-white' : 'bg-[#F4F0EA] text-black'
+                                        }`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                                {tagFilter && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playClick();
+                                            setTagFilter('');
+                                        }}
+                                        className="brutal-btn px-2.5 py-1 font-extrabold bg-black text-[#CCFF00] flex items-center gap-1"
+                                    >
+                                        <span>#{tagFilter}</span>
+                                        <i className="fa-solid fa-xmark"></i>
+                                    </button>
+                                )}
+                            </div>
+
+                            <div className="relative w-full sm:w-64">
+                                <input
+                                    type="text"
+                                    value={query}
+                                    onChange={(e) => setQuery(e.target.value)}
+                                    placeholder="Поиск по постам..."
+                                    className="w-full border-2 border-black bg-[#F4F0EA] px-3 py-1.5 pr-8 font-mono text-xs font-bold outline-none focus:bg-white"
+                                />
+                                {query && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setQuery('')}
+                                        className="absolute right-2 top-1/2 -translate-y-1/2 text-black hover:text-[#FF5722]"
+                                        aria-label="Очистить поиск"
+                                    >
+                                        <i className="fa-solid fa-xmark"></i>
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+
+                        {topTags.length > 0 && (
+                            <div className="mt-3 flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                                <span className="font-extrabold text-neutral-600 uppercase mr-1">ТЕГИ:</span>
+                                {topTags.map(({ tag, count }) => (
+                                    <button
+                                        key={tag}
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playClick();
+                                            setTagFilter(tagFilter === tag ? '' : tag);
+                                        }}
+                                        className={`px-2 py-0.5 border-2 border-black font-extrabold uppercase transition-colors ${
+                                            tagFilter === tag ? 'bg-[#FF5722] text-white' : 'bg-white text-black hover:bg-[#CCFF00]'
+                                        }`}
+                                    >
+                                        #{tag} ({count})
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+
+                    {error && posts.length === 0 && (
+                        <div className="brutal-card p-6 bg-[#FFE0C2] text-black font-mono">
+                            <div className="inline-block bg-[#FF5722] text-white px-2.5 py-0.5 border-2 border-black text-xs font-extrabold mb-2">
+                                TG_SYNC // НЕТ ДАННЫХ
+                            </div>
+                            <p className="text-xs sm:text-sm font-bold mb-2">
+                                Не удалось загрузить ленту из Telegram-канала ({error}).
+                            </p>
+                            <p className="text-[11px] font-bold text-neutral-800 mb-4">
+                                Убедись, что обновлённый файл <code className="bg-white border border-black px-1">scripts/live-worker.js</code> задеплоен в Cloudflare Workers (маршрут <code className="bg-white border border-black px-1">GET /telegram</code>), а канал <code className="bg-white border border-black px-1">@{channelUsername}</code> публичный.
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => onRefresh && onRefresh(true)}
+                                    className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 text-xs font-extrabold"
+                                >
+                                    ПОВТОРИТЬ ЗАПРОС
+                                </button>
+                                <a
+                                    href={channelUrl}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="brutal-btn bg-black text-white px-3 py-1.5 text-xs font-extrabold"
+                                >
+                                    ОТКРЫТЬ @{channelUsername} В TG ↗
+                                </a>
+                            </div>
+                        </div>
+                    )}
+
+                    {loading && posts.length === 0 ? (
+                        <div className="brutal-card p-8 bg-white text-black font-mono text-center">
+                            <i className="fa-solid fa-rotate fa-spin text-2xl text-[#FF5722] mb-2"></i>
+                            <div className="text-xs font-extrabold uppercase">ЗАГРУЗКА ПОСТОВ ИЗ @{channelUsername}...</div>
+                        </div>
+                    ) : filteredPosts.length === 0 ? (
+                        posts.length > 0 && (
+                            <div className="brutal-card p-6 bg-white text-black font-mono text-center">
+                                <div className="text-xs font-extrabold uppercase mb-2">ПО ВЫБРАННЫМ ФИЛЬТРАМ ПОСТОВ НЕТ</div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        sfx.playClick();
+                                        setFilter('ALL');
+                                        setTagFilter('');
+                                        setQuery('');
+                                    }}
+                                    className="brutal-btn bg-[#CCFF00] text-black px-3 py-1.5 text-xs font-extrabold"
+                                >
+                                    СБРОСИТЬ ФИЛЬТРЫ
+                                </button>
+                            </div>
+                        )
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            {filteredPosts.map((post) => {
+                                const photos = Array.isArray(post.photos) ? post.photos : [];
+                                return (
+                                    <article
+                                        key={post.id || post.url}
+                                        className="brutal-card p-4 bg-white text-black flex flex-col justify-between gap-3"
+                                    >
+                                        <div className="space-y-3">
+                                            <div className="flex items-center justify-between gap-2 border-b-2 border-black pb-2 font-mono text-[10px]">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <span className="bg-black text-white px-1.5 py-0.5 font-extrabold">
+                                                        #{post.id}
+                                                    </span>
+                                                    {post.isStatus && (
+                                                        <span className="bg-[#CCFF00] text-black border border-black px-1.5 py-0.5 font-extrabold">
+                                                            #STATUS
+                                                        </span>
+                                                    )}
+                                                    {post.hasVideo && (
+                                                        <span className="bg-[#00E5FF] text-black border border-black px-1.5 py-0.5 font-extrabold">
+                                                            <i className="fa-solid fa-play mr-1"></i>ВИДЕО
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <span className="font-bold text-neutral-600">
+                                                    {formatTelegramTime(post.date)}
+                                                </span>
+                                            </div>
+
+                                            {photos.length > 0 && (
+                                                <div className={`grid gap-2 ${photos.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                                                    {photos.slice(0, 4).map((photoUrl, pIdx) => (
+                                                        <button
+                                                            key={photoUrl}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                sfx.playClick();
+                                                                setLightboxUrl(photoUrl);
+                                                            }}
+                                                            className="block w-full overflow-hidden border-2 border-black bg-[#F4F0EA] shadow-[2px_2px_0px_#000] hover:opacity-95 text-left"
+                                                            title="Открыть фото"
+                                                        >
+                                                            <img
+                                                                src={photoUrl}
+                                                                alt={`Фото к посту #${post.id} (${pIdx + 1})`}
+                                                                loading="lazy"
+                                                                className={`w-full object-cover ${photos.length > 1 ? 'h-36' : 'max-h-80'}`}
+                                                            />
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {post.text && (
+                                                <div className="font-mono text-xs sm:text-[13px] font-bold leading-relaxed whitespace-pre-line break-words">
+                                                    {renderPostText(post.text)}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="pt-2.5 border-t-2 border-black flex items-center justify-between gap-2 font-mono text-[11px]">
+                                            <div className="flex items-center gap-3 font-extrabold text-neutral-700">
+                                                {post.views && (
+                                                    <span title="Просмотры">
+                                                        <i className="fa-regular fa-eye mr-1"></i>
+                                                        {post.views}
+                                                    </span>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        sfx.playClick();
+                                                        copyTextToClipboard(post.url);
+                                                        notify && notify(`ССЫЛКА НА ПОСТ #${post.id} СКОПИРОВАНА`);
+                                                    }}
+                                                    className="hover:text-[#FF5722] transition-colors"
+                                                    title="Скопировать ссылку на пост"
+                                                >
+                                                    <i className="fa-regular fa-copy mr-1"></i>LINK
+                                                </button>
+                                            </div>
+
+                                            <a
+                                                href={post.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                onMouseEnter={() => sfx.playHover()}
+                                                onClick={() => sfx.playClick()}
+                                                className="brutal-btn bg-[#00E5FF] text-black px-2.5 py-1 font-extrabold text-[10px] uppercase flex items-center gap-1"
+                                            >
+                                                <span>ЧИТАТЬ В TG</span>
+                                                <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                                            </a>
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                        </div>
+                    )}
+
+                    {lightboxUrl && (
+                        <div
+                            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
+                            onClick={() => setLightboxUrl(null)}
+                        >
+                            <div
+                                className="relative max-w-4xl max-h-[90vh] bg-white border-4 border-black p-2 shadow-[8px_8px_0px_#CCFF00]"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => setLightboxUrl(null)}
+                                    className="brutal-btn bg-[#FF5722] text-white px-2.5 py-1 font-mono text-xs font-extrabold absolute -top-4 -right-4"
+                                    aria-label="Закрыть фото"
+                                >
+                                    ✕
+                                </button>
+                                <img
+                                    src={lightboxUrl}
+                                    alt="Просмотр фото из Telegram"
+                                    className="max-h-[82vh] w-auto object-contain border-2 border-black"
+                                />
+                            </div>
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
 window.__ARCHIVE_CHUNKS__ = window.__ARCHIVE_CHUNKS__ || {};
 window.__ARCHIVE_CHUNKS__.sections = {
     PhotoArchive,
@@ -1926,5 +2388,6 @@ window.__ARCHIVE_CHUNKS__.sections = {
     MediaLogSection,
     GearSection,
     UtilityDeck,
-    GuestbookSection
+    GuestbookSection,
+    TelegramFeedSection
 };

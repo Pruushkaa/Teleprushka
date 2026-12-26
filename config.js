@@ -76,6 +76,13 @@ window.APP_CONFIG = {
         DARK: '#121212'
     },
 
+    // Telegram Channel Feed & Live Status (через live-worker.js -> GET /telegram)
+    TELEGRAM_FEED: {
+        CHANNEL: 'pruuushkaa',
+        REFRESH_INTERVAL_MS: 300000, // 5 минут
+        STATUS_TAGS: ['#status', '#статус']
+    },
+
     // Social Links
     SOCIAL_LINKS: {
         TELEGRAM_PERSONAL: 'https://t.me/pruushkaa',
@@ -93,4 +100,5 @@ if (typeof Object.freeze === 'function') {
     if (window.APP_CONFIG.DATA_PATHS) Object.freeze(window.APP_CONFIG.DATA_PATHS);
     if (window.APP_CONFIG.THEME) Object.freeze(window.APP_CONFIG.THEME);
     if (window.APP_CONFIG.LIVE_WEATHER) Object.freeze(window.APP_CONFIG.LIVE_WEATHER);
+    if (window.APP_CONFIG.TELEGRAM_FEED) Object.freeze(window.APP_CONFIG.TELEGRAM_FEED);
 }

@@ -41,7 +41,11 @@ import {
     postGuestbookLike,
     fetchOpenMeteoWeather,
     getOwnerLocation,
-    resolveVisitorLocation
+    resolveVisitorLocation,
+    getTelegramChannelUsername,
+    loadCachedTelegramFeed,
+    formatTelegramTime,
+    fetchTelegramFeed
 } from './live-api.js';
 
 const React = window.React;
@@ -2565,6 +2569,48 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
             const [userReacted, setUserReacted] = useState(() => loadUserReacted());
             const [guestbookNotes, setGuestbookNotes] = useState(initialLive.notes);
             const [userLikedNotes, setUserLikedNotes] = useState(() => loadUserLikedNotes());
+            const telegramChannel = useMemo(() => getTelegramChannelUsername(), []);
+            const [telegramFeed, setTelegramFeed] = useState(() => loadCachedTelegramFeed());
+            const [telegramLoading, setTelegramLoading] = useState(false);
+            const [telegramError, setTelegramError] = useState(null);
+
+            const refreshTelegramFeed = useCallback(async (forceRefresh = false) => {
+                if (!liveApiBase) {
+                    setTelegramError('LIVE_API_BASE не настроен');
+                    return;
+                }
+                setTelegramLoading(true);
+                setTelegramError(null);
+                try {
+                    const data = await fetchTelegramFeed(liveApiBase, { forceRefresh });
+                    if (data) {
+                        setTelegramFeed(data);
+                        if (forceRefresh && !data.throttled) {
+                            notify('TELEGRAM-ЛЕНТА ОБНОВЛЕНА');
+                        } else if (forceRefresh && data.throttled) {
+                            notify('ОБНОВЛЕНИЕ ДОСТУПНО РАЗ В 30 СЕК.');
+                        }
+                    }
+                } catch (err) {
+                    setTelegramError(err?.message || 'Ошибка загрузки');
+                    if (forceRefresh) {
+                        notify(`ОШИБКА TG-ЛЕНТЫ: ${err?.message || 'сеть'}`);
+                    }
+                } finally {
+                    setTelegramLoading(false);
+                }
+            }, [liveApiBase, notify]);
+
+            useEffect(() => {
+                refreshTelegramFeed(false);
+                const intervalMs = Math.max(60000, Number(CONFIG?.TELEGRAM_FEED?.REFRESH_INTERVAL_MS) || 300000);
+                const timer = setInterval(() => {
+                    if (!document.hidden) {
+                        refreshTelegramFeed(false);
+                    }
+                }, intervalMs);
+                return () => clearInterval(timer);
+            }, [refreshTelegramFeed]);
 
             const getSectionFromHash = () => {
                 try {
@@ -2579,6 +2625,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     if (raw === 'gear' || raw === 'setup') return 'GEAR';
                     if (raw === 'tools' || raw === 'utilities' || raw === 'terminal') return 'TOOLS';
                     if (raw === 'guestbook' || raw === 'wall' || raw === 'board' || raw === 'stena') return 'GUESTBOOK';
+                    if (raw === 'telegram' || raw === 'tg' || raw === 'feed' || raw === 'lenta' || raw === 'posts') return 'TELEGRAM';
                     if (raw === 'game' || raw === 'games' || raw === 'pixeltactics' || raw === 'pixel-tactics' || raw === 'pixel_tactics') return 'PIXEL_TACTICS';
                     if (raw === 'all') return 'ALL';
                     return 'HOME';
@@ -2589,7 +2636,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
 
             const [activeSection, setActiveSection] = useState(getSectionFromHash);
             const gpxChunk = useLazyChunk('gpx', 'assets/dist/chunk-gpx.min.js', 'assets/dist/leaflet.min.css', activeSection === 'TRACKS');
-            const sectionsChunk = useLazyChunk('sections', 'assets/dist/chunk-sections.min.js', null, ['PHOTOS', 'WIKI', 'WISHLIST', 'MEDIA_LOG', 'GEAR', 'TOOLS', 'GUESTBOOK'].includes(activeSection));
+            const sectionsChunk = useLazyChunk('sections', 'assets/dist/chunk-sections.min.js', null, ['PHOTOS', 'WIKI', 'WISHLIST', 'MEDIA_LOG', 'GEAR', 'TOOLS', 'GUESTBOOK', 'TELEGRAM'].includes(activeSection));
 
             const changeSection = useCallback((sectionId) => {
                 const target = String(sectionId || '').toUpperCase();
@@ -3143,6 +3190,14 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                     }
                 },
                 {
+                    label: "Открыть ленту Telegram-канала (TELEGRAM.LOG)",
+                    cmd: "view --telegram",
+                    run: () => {
+                        changeSection('TELEGRAM');
+                        notify("ОТКРЫТА ЛЕНТА // TELEGRAM.LOG");
+                    }
+                },
+                {
                     label: "Открыть игру: PIXEL TACTICS (16-bit тактическая дуэль)",
                     cmd: "play --pixel-tactics",
                     run: () => {
@@ -3343,6 +3398,7 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 { id: 'MEDIA_LOG', label: `MEDIA_LOG (${mediaLogItems.length})`, icon: 'fa-gamepad' },
                                 { id: 'GEAR', label: `GEAR (${gearItems.length})`, icon: 'fa-microchip' },
                                 { id: 'GUESTBOOK', label: `СТЕНА (${guestbookNotes.length})`, icon: 'fa-note-sticky' },
+                                { id: 'TELEGRAM', label: `ЛЕНТА // TG${telegramFeed?.posts?.length ? ` (${telegramFeed.posts.length})` : ''}`, icon: 'fa-paper-plane' },
                                 { id: 'TOOLS', label: 'ТЕРМИНАЛ УТИЛИТ', icon: 'fa-screwdriver-wrench' },
                                 { id: 'PIXEL_TACTICS', label: 'PIXEL TACTICS', icon: 'fa-chess-knight' }
                             ].map((tab) => (
@@ -3400,6 +3456,23 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                                 <p className="font-mono text-xs sm:text-sm text-neutral-700 font-bold max-w-xl">
                                                     Мой личный сайт
                                                 </p>
+                                                {telegramFeed?.status?.text && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            sfx.playClick();
+                                                            changeSection('TELEGRAM');
+                                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                                        }}
+                                                        onMouseEnter={() => sfx.playHover()}
+                                                        className="mt-2.5 inline-flex items-center gap-2 bg-[#CCFF00] text-black border-2 border-black px-2.5 py-1 shadow-[3px_3px_0px_#000] font-mono text-[11px] font-extrabold text-left max-w-full hover:bg-[#00E5FF] transition-colors"
+                                                        title="Статус обновляется постом с тегом #status в Telegram-канале"
+                                                    >
+                                                        <span className="w-2 h-2 bg-[#FF5722] border border-black shrink-0 animate-pulse"></span>
+                                                        <span className="uppercase shrink-0">СЕЙЧАС:</span>
+                                                        <span className="truncate">{telegramFeed.status.text}</span>
+                                                    </button>
+                                                )}
                                             </div>
                                         </div>
 
@@ -3491,6 +3564,117 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                             </div>
 
                             <WeeklyMusicCard notify={notify} darkMode={darkMode} />
+
+                            {(() => {
+                                const latestPost = telegramFeed?.posts?.[0] || null;
+                                const latestPhoto = latestPost?.photos?.[0] || '';
+                                const channelUrl = telegramFeed?.meta?.url || CONFIG.SOCIAL_LINKS.TELEGRAM_CHANNEL;
+                                return (
+                                    <div className="brutal-card p-4 sm:p-5 bg-white text-black mb-6">
+                                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-2.5 mb-3">
+                                            <div className="flex flex-wrap items-center gap-2 font-mono">
+                                                <span className="px-2 py-0.5 bg-black text-[#00E5FF] text-[10px] font-extrabold border-2 border-black">
+                                                    TELEGRAM.LOG
+                                                </span>
+                                                <span className="text-xs font-extrabold uppercase">
+                                                    ПОСЛЕДНИЙ ПОСТ @{telegramChannel}
+                                                </span>
+                                                {latestPost?.date && (
+                                                    <span className="text-[10px] font-bold text-neutral-600">
+                                                        • {formatTelegramTime(latestPost.date)}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="flex items-center gap-2 font-mono text-[10px]">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        sfx.playClick();
+                                                        changeSection('TELEGRAM');
+                                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                                    }}
+                                                    onMouseEnter={() => sfx.playHover()}
+                                                    className="brutal-btn bg-[#CCFF00] text-black px-2.5 py-1 font-extrabold uppercase"
+                                                >
+                                                    ВСЯ ЛЕНТА →
+                                                </button>
+                                                <a
+                                                    href={latestPost?.url || channelUrl}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    onMouseEnter={() => sfx.playHover()}
+                                                    onClick={() => sfx.playClick()}
+                                                    className="brutal-btn bg-[#00E5FF] text-black px-2.5 py-1 font-extrabold uppercase"
+                                                >
+                                                    TG ↗
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        {latestPost ? (
+                                            <div className="flex flex-col sm:flex-row gap-4 items-start">
+                                                {latestPhoto && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            sfx.playClick();
+                                                            changeSection('TELEGRAM');
+                                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                                        }}
+                                                        className="w-full sm:w-36 h-28 shrink-0 border-2 border-black overflow-hidden bg-[#F4F0EA] shadow-[3px_3px_0px_#000]"
+                                                    >
+                                                        <img
+                                                            src={latestPhoto}
+                                                            alt={`Превью поста #${latestPost.id}`}
+                                                            loading="lazy"
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                    </button>
+                                                )}
+                                                <div className="min-w-0 flex-1 font-mono">
+                                                    {latestPost.isStatus && (
+                                                        <span className="inline-block bg-[#CCFF00] text-black border border-black px-1.5 py-0.5 text-[9px] font-extrabold uppercase mb-1.5">
+                                                            #STATUS
+                                                        </span>
+                                                    )}
+                                                    <p className="text-xs sm:text-[13px] font-bold leading-relaxed whitespace-pre-line break-words line-clamp-4">
+                                                        {latestPost.text || 'Медиа-пост в Telegram-канале'}
+                                                    </p>
+                                                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[10px] font-extrabold text-neutral-600">
+                                                        <span>#{latestPost.id}</span>
+                                                        {latestPost.views && (
+                                                            <span>
+                                                                <i className="fa-regular fa-eye mr-1"></i>
+                                                                {latestPost.views}
+                                                            </span>
+                                                        )}
+                                                        {latestPost.hasVideo && (
+                                                            <span className="text-black bg-[#00E5FF] border border-black px-1">
+                                                                <i className="fa-solid fa-play mr-1"></i>ВИДЕО
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="font-mono text-xs font-bold text-neutral-600 flex flex-wrap items-center justify-between gap-2">
+                                                <span>
+                                                    {telegramLoading
+                                                        ? `Загружаю свежие посты из @${telegramChannel}...`
+                                                        : 'Посты подтянутся сразу после деплоя обновлённого live-worker.js (/telegram).'}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => refreshTelegramFeed(true)}
+                                                    className="brutal-btn bg-[#F4F0EA] text-black px-2 py-1 text-[10px] font-extrabold uppercase"
+                                                >
+                                                    ПРОВЕРИТЬ
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })()}
 
                             <section aria-label="Разделы архива" className="mb-8">
                             <h2 className="sr-only">Разделы архива</h2>
@@ -3955,6 +4139,40 @@ window.__ARCHIVE_MAIN_SFX__ = sfx;
                                 <ChunkErrorCard label="ГОСТЕВАЯ КНИГА" error={sectionsChunk.error} onRetry={sectionsChunk.retry} />
                             ) : (
                                 <ChunkLoadingCard label="ГОСТЕВАЯ КНИГА" />
+                            )}
+                        </div>
+                    )}
+
+                    {activeSection === 'TELEGRAM' && (
+                        <div className="mb-8">
+                            <div className="flex items-center justify-between mb-4 font-mono text-xs">
+                                <button
+                                    onClick={() => {
+                                        sfx.playClick();
+                                        changeSection('HOME');
+                                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                                    }}
+                                    className="brutal-btn bg-black text-[#CCFF00] px-3.5 py-1.5 font-extrabold flex items-center gap-2"
+                                >
+                                    <i className="fa-solid fa-arrow-left"></i> НА ГЛАВНУЮ (МУЗЫКА И СОЦСЕТИ)
+                                </button>
+                                <span className="text-neutral-600 font-bold hidden sm:inline">
+                                    РАЗДЕЛ: TELEGRAM.LOG // @{telegramChannel} ({telegramFeed?.posts?.length || 0} ПОСТОВ)
+                                </span>
+                            </div>
+                            {sectionsChunk.mod?.TelegramFeedSection ? (
+                                <sectionsChunk.mod.TelegramFeedSection
+                                    feed={telegramFeed}
+                                    loading={telegramLoading}
+                                    error={telegramError}
+                                    channelUsername={telegramChannel}
+                                    onRefresh={refreshTelegramFeed}
+                                    notify={notify}
+                                />
+                            ) : sectionsChunk.error ? (
+                                <ChunkErrorCard label="TELEGRAM.LOG" error={sectionsChunk.error} onRetry={sectionsChunk.retry} />
+                            ) : (
+                                <ChunkLoadingCard label="TELEGRAM.LOG" />
                             )}
                         </div>
                     )}
